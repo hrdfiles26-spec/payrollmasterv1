@@ -14382,11 +14382,16 @@ function parseSheet(sh,fname){
  if(!hr)return null;if(d)nc=1;
  const known=new Map();if(d)d.rows.forEach(x=>known.set(x.key,(known.get(x.key)||0)+1));
  const skip=/^((grand\s*)?total\b|sub\s*-?\s*total\b)|^(checked|approved|noted|certified|received|prepared)\b/i;
- let cls='',cnt=0;const map=new Map();
+ let cls='',cnt=0,zero=0;const map=new Map();
+ /* only people who actually got paid: the pay columns (Payroll / Gross / Net / Total / Amount...) must have a number above zero. Blank or zero pay = left out */
+ const nv=v=>typeof v==='number'?v:(typeof v==='string'&&/^\s*-?[\d,]*\.?\d+\s*$/.test(v)?parseFloat(v.replace(/,/g,'')):0);
+ const PC=[];for(const c in G[hr]){const t=T(hr,+c).toLowerCase();if(+c!==nc&&/^(net|gross|total|payroll|salary|amount|pay\b|take|earn|wage)/.test(t)&&!/rate/.test(t))PC.push(+c)}
+ let lc=0;if(!PC.length){for(const r of rows){if(r<=hr)continue;for(const c in G[r]){if(+c!==nc&&typeof G[r][c]==='number'&&+c>lc)lc=+c}}}
+ const paid=r=>PC.length?PC.some(c=>nv(G[r]&&G[r][c])>0):(lc?nv(G[r]&&G[r][lc])>0:true);
  for(const r of rows){if(r<=hr)continue;const nm=T(r,nc);if(!nm)continue;if(/^prepared by/i.test(nm))break;if(skip.test(nm))continue;
   let num=0,oth=0;for(const c in G[r]){if(+c===nc)continue;const v=G[r][c];if(typeof v==='number')num++;if(v!==''&&v!=null)oth++}
   let emp;if(d){const key=mgKey(nm),k=known.get(key);emp=!!k;if(k){if(k>1)known.set(key,k-1);else known.delete(key)}}else emp=num>0;
-  if(emp){const g=(cc?T(r,cc):'')||cls;let o=map.get(g);if(!o){o={g:g,n:[]};map.set(g,o)}o.n.push(nm);cnt++}
+  if(emp){if(!paid(r))zero++;else{const g=(cc?T(r,cc):'')||cls;let o=map.get(g);if(!o){o={g:g,n:[]};map.set(g,o)}o.n.push(nm);cnt++}}
   else if(num===0&&nm.length<=50&&!/^(payroll|cut\s*-?\s*off|period)/i.test(nm))cls=nm}
  if(!cnt)return null;
  let label=d&&d.label||'';if(!label){for(const r of rows){if(r>8)break;for(const c in G[r]){const m=/^period\s*:?\s*(.+)$/i.exec(T(r,+c));if(m){label=m[1].trim().toUpperCase();break}}if(label)break}}
@@ -14394,7 +14399,7 @@ function parseSheet(sh,fname){
  if(!label)label=String(fname||'').replace(/\.[a-z0-9]+$/i,'').replace(/_/g,' ').trim();
  let ttl='';for(const r of rows){if(r>8)break;for(const c in G[r]){const m=/^payroll\s*[-\u2013]\s*(.+)$/i.exec(T(r,+c));if(m){ttl=m[1].trim().toUpperCase();break}}if(ttl)break}
  const dept=ttl||(d&&d.dept&&mgDeptClean(d.dept))||mgDeptFromFile(fname)||String(sh.name||'').toUpperCase();
- return{name:sh.name,dept,label,c:[...map.values()],n:cnt}}
+ return{name:sh.name,dept,label,c:[...map.values()],n:cnt,z:zero}}
 /*PRPSTRIP_BEGIN*/
 /* ---------- keep ONLY the first sheet of the uploaded Excel: the other sheets (payslips etc.) are left out; formats + formulas stay exactly as uploaded ---------- */
 const zCrcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -14480,7 +14485,7 @@ function drawUp(){
  const U=S.up,d=ovl('prpup');d.onclick=null;
  d.innerHTML=`<div class="prp-md"><h2>Upload payroll Excel</h2><div class="sub" style="margin:0 0 10px">${esc(U.f.name)} · check what was found, then save it to the history.</div>
  <label style="font-weight:600;font-size:13px">Cutoff</label><input id="prpul" class="fi" style="width:100%;margin:4px 0 8px" value="${esc(U.label)}">
- <table><thead><tr><th></th><th>Sheet</th><th>Farm / department</th><th>Names</th><th>Classes</th></tr></thead><tbody>${U.P.map((p,i)=>`<tr><td><input type="checkbox" id="prpus${i}" checked></td><td>${esc(p.name)}</td><td><input class="fi" id="prpud${i}" style="width:100%" value="${esc(p.dept)}"></td><td>${p.n}</td><td style="font-size:12px;color:var(--mu,#66738a)">${p.c.length} · ${esc(p.c.map(x=>x.g||'No class').slice(0,6).join(', '))}${p.c.length>6?'…':''}</td></tr>`).join('')}</tbody></table>
+ <table><thead><tr><th></th><th>Sheet</th><th>Farm / department</th><th>Names</th><th>Classes</th></tr></thead><tbody>${U.P.map((p,i)=>`<tr><td><input type="checkbox" id="prpus${i}" checked></td><td>${esc(p.name)}</td><td><input class="fi" id="prpud${i}" style="width:100%" value="${esc(p.dept)}"></td><td>${p.n}${p.z?`<div style="font-size:11px;color:var(--mu,#66738a)">${p.z} with no pay left out</div>`:''}</td><td style="font-size:12px;color:var(--mu,#66738a)">${p.c.length} · ${esc(p.c.map(x=>x.g||'No class').slice(0,6).join(', '))}${p.c.length>6?'…':''}</td></tr>`).join('')}</tbody></table>
  <div class="sub" style="margin:10px 0 0;font-size:12.5px">${(()=>{const FB=U.out?U.out.buf:(U.nsh>1?null:U.buf);if(!FB)return'⚠ A copy with only the first sheet could not be made from this file, so only the names are saved. The other sheets are NOT kept.';const kb=Math.max(1,Math.round(FB.byteLength/1024))+' KB';if(FB.byteLength>MAXF)return'⚠ This file is bigger than 2.5 MB: only the names are saved, the Excel itself is not kept.';if(U.out)return'A copy of the <b>first sheet only</b> (“'+esc(U.P[0].name)+'”) is saved in the history ('+kb+'). The other '+U.out.dropped.length+' sheet'+(U.out.dropped.length>1?'s are':' is')+' left out. When you download it, it looks the same as the one you uploaded and the formulas are kept.'+(U.out.fx?' <span style="color:#8a6a1c">'+U.out.fx+' formula'+(U.out.fx>1?'s':'')+' that pointed to the left-out sheets show their last value instead.</span>':'');return'The Excel file is saved in the history too (you can download it again).'})()}</div>
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn o" onclick="prpUpX()">Cancel</button><button class="btn ok" id="prpusv" onclick="prpUpSave()">Save to history</button></div></div>`}
 window.prpUpX=()=>{S.up=null;const d=$('prpup');if(d)d.remove()};
