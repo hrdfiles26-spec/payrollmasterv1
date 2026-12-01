@@ -14321,7 +14321,93 @@ function css(){if(document.getElementById('prpcss'))return;const s=document.crea
 .prp-up{grid-column:1/4;grid-row:2;font-size:11.5px;padding-left:64px;margin:0}
 @media(max-width:980px){.prp-cd{grid-template-columns:1fr;padding:16px 16px 14px 22px;gap:10px}.prp-cdf{display:flex}.prp-act,.prp-up{grid-column:1;grid-row:auto}.prp-up{padding-left:0}.prp-st{display:flex;gap:18px}.prp-cdt,.prp-st,.prp-cd .prp-bar,.prp-cdf{grid-column:1;grid-row:auto}.prp-ring{width:78px;height:78px}.prp-ring b{width:60px;height:60px;font-size:16px}.prp-cd h3{font-size:21px}.prp-st b{font-size:26px}}
 @media(max-width:640px){.prp-hd h1{font-size:24px}.prp-gl{grid-template-columns:1fr}.prp-hero .hsl{margin-left:0}.prp-g{grid-template-columns:1fr}}
-@media print{.prp-tool,.prp-hd button,.prp-act{display:none!important}.prp-hero{background:#fff!important;color:#000!important;box-shadow:none}.prp-hero .k,.prp-hero .hs span,.prp-hero .hs b,.prp-hero #prpsv{color:#222!important}}`;document.head.appendChild(s)}
+@media print{.prp-tool,.prp-hd button,.prp-act{display:none!important}.prp-hero{background:#fff!important;color:#000!important;box-shadow:none}.prp-hero .k,.prp-hero .hs span,.prp-hero .hs b,.prp-hero #prpsv{color:#222!important}}
+/* ===== elegant list view ===== */
+.prp-hd.x{display:flex;align-items:flex-end;gap:16px 20px;flex-wrap:wrap;margin:0 0 22px;padding:0 0 20px}
+.prp-hd.x::after{width:72px}
+.prpx-ttl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.prpx-eb{font:700 10.5px/1 'DM Sans',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--au,#b8923a)}
+.prp-hd.x h1{font-size:34px;line-height:1.05;letter-spacing:-.2px}
+.prp-hd.x .sub{font-size:13.5px}
+.prpx-tb{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.prpx-tb .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;border-radius:999px;font-weight:600}
+.prpx-tb .btn svg,.prpx-act .btn svg{width:15px;height:15px;flex:none}
+.prpx-tb .btn.o{background:var(--sf,#fff);border:1px solid var(--ln2,#d3d9e6);box-shadow:0 1px 2px rgba(18,48,92,.05)}
+.prpx-tb .btn.o:hover{border-color:var(--au,#b8923a);color:var(--h,#12305c)}
+.prpx-tb .btn.pri{background:var(--h,#12305c);color:#fff;border:1px solid var(--h,#12305c);box-shadow:0 6px 16px -8px rgba(18,48,92,.6)}
+.prpx-tb .btn.pri:hover{background:#0d2547}
+/* overview band */
+.prpx-ov{display:grid;grid-template-columns:1.35fr repeat(3,1fr);border-radius:18px;margin:0 0 30px;overflow:hidden;position:relative;color:#fff;background:linear-gradient(120deg,#0f2a52 0%,#163d73 55%,#1e4f94 100%);box-shadow:0 18px 40px -26px rgba(18,48,92,.85)}
+.prpx-ov::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 180px at 92% -20%,rgba(217,180,87,.28),transparent 70%),radial-gradient(300px 160px at 0% 120%,rgba(255,255,255,.06),transparent 70%);pointer-events:none}
+.prpx-ov>div{position:relative;padding:20px 24px;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+.prpx-ov>div+div{border-left:1px solid rgba(255,255,255,.12)}
+.prpx-ov .k{font:700 10px/1 'DM Sans',sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#d9c48f}
+.prpx-ov .v{font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:600;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.prpx-ov .v small{font-size:16px;margin-left:2px;color:#e8dcb6}
+.prpx-ov .h{font-size:12px;color:#c3cfe6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prpx-ov .ob{width:100%;height:5px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:4px;max-width:260px}
+.prpx-ov .ob i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d9b457,#f3dd96)}
+/* section label */
+.prpx-sl{display:flex;align-items:center;gap:12px;margin:0 0 14px;font:700 11px/1 'DM Sans',sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--mu,#66738a)}
+.prpx-sl::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--ln,#e3e7ef),transparent)}
+.prpx-sl b{font-weight:700;color:var(--h,#12305c);background:var(--soft,#eaf0f9);padding:4px 9px;border-radius:999px;letter-spacing:.5px}
+/* cutoff card */
+.prpx-gl{display:flex;flex-direction:column;gap:14px}
+.prpx-cd{--ac:#c99a2e;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:18px 34px;padding:22px 26px 22px 30px;border-radius:18px;background:var(--sf,#fff);border:1px solid var(--ln,#e3e7ef);box-shadow:0 1px 2px rgba(18,48,92,.04),0 10px 26px -20px rgba(18,48,92,.35);transition:box-shadow .2s ease,transform .2s ease,border-color .2s ease;overflow:hidden}
+.prpx-cd::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:var(--ac)}
+.prpx-cd:hover{transform:translateY(-1px);border-color:var(--ln2,#d3d9e6);box-shadow:0 1px 2px rgba(18,48,92,.05),0 18px 36px -22px rgba(18,48,92,.45)}
+.prpx-cd.s-done{--ac:#1e7a46}.prpx-cd.s-new{--ac:#9aa6bb}
+.prpx-rg{position:relative;width:66px;height:66px;flex:none}
+.prpx-rg svg{width:100%;height:100%;transform:rotate(-90deg)}
+.prpx-rg circle{fill:none;stroke-width:5}
+.prpx-rg .t{stroke:var(--sf2,#eef1f7)}
+.prpx-rg .f{stroke:var(--ac);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.prpx-rg b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-size:17px;font-weight:600;color:var(--h,#12305c);font-variant-numeric:lining-nums}
+.prpx-rg b small{font-size:10px;margin-left:1px;font-family:'DM Sans',sans-serif;color:var(--mu,#66738a)}
+.prpx-mn{min-width:0;display:flex;flex-direction:column;gap:6px}
+.prpx-tt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.prpx-tt h3{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:600;line-height:1.2;color:var(--h,#12305c);letter-spacing:.1px}
+.prpx-bd{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font:700 10.5px/1.3 'DM Sans',sans-serif;letter-spacing:.6px;text-transform:uppercase;background:#fbf3df;color:#8a6a1c}
+.prpx-bd::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.s-done .prpx-bd{background:#e3f3ea;color:#1e7a46}.s-new .prpx-bd{background:var(--sf2,#f1f3f8);color:var(--mu,#66738a)}
+.prpx-dp{font:700 11px/1 'DM Sans',sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--au,#b8923a)}
+.prpx-pg{display:flex;align-items:center;gap:12px;margin-top:4px;max-width:520px}
+.prpx-pg .bar{flex:1;height:6px;border-radius:99px;background:var(--sf2,#eef1f7);overflow:hidden}
+.prpx-pg .bar i{display:block;height:100%;border-radius:99px;background:var(--ac);transition:width .4s ease}
+.prpx-pg span{min-width:96px;text-align:right;font-size:12px;color:var(--mu,#66738a);white-space:nowrap}
+.prpx-pg span b{color:var(--ink,#1a2233);font-weight:700}
+.prpx-mt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mu,#66738a);min-width:0}
+.prpx-mt svg{width:13px;height:13px;flex:none;opacity:.75}
+.prpx-mt .f{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prpx-mt i{width:3px;height:3px;border-radius:50%;background:var(--ln2,#c3ccdd)}
+.prpx-nm{display:flex;align-items:stretch}
+.prpx-nm>div{padding:4px 22px;text-align:center;display:flex;flex-direction:column;gap:6px;min-width:78px}
+.prpx-nm>div+div{border-left:1px solid var(--ln,#e3e7ef)}
+.prpx-nm b{font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:600;line-height:1;color:var(--ink,#1a2233);font-variant-numeric:lining-nums tabular-nums}
+.prpx-nm .ok b{color:#1e7a46}.prpx-nm .pd b{color:#b07a12}
+.prpx-nm span{font:700 10px/1 'DM Sans',sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:var(--mu,#66738a)}
+.prpx-act{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:236px}
+.prpx-act .btn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:600}
+.prpx-act .btn.go{background:var(--h,#12305c);color:#fff;border:1px solid var(--h,#12305c);box-shadow:0 6px 14px -8px rgba(18,48,92,.7)}
+.prpx-act .btn.go:hover{background:#0d2547}
+.prpx-act .btn.go svg{transition:transform .15s}.prpx-act .btn.go:hover svg{transform:translateX(2px)}
+.prpx-act .btn.o{background:var(--sf,#fff);border:1px solid var(--ln2,#d3d9e6);color:var(--h,#12305c)}
+.prpx-act .btn.o:hover{border-color:var(--au,#b8923a)}
+.prpx-act .ic{width:38px;height:38px;padding:0!important;justify-content:center;border-radius:50%!important;background:transparent!important;border:1px solid transparent!important;color:var(--mu,#66738a)!important;box-shadow:none!important}
+.prpx-act .ic:hover{background:#fbecea!important;color:#b3392f!important;border-color:#f1cfca!important}
+.prpx-act .ic svg{width:17px;height:17px}
+html[data-theme=dark] .prpx-cd{box-shadow:0 12px 30px -20px #000a}
+html[data-theme=dark] .prpx-bd{background:#3a3220;color:#e6c77a}
+html[data-theme=dark] .s-done .prpx-bd{background:#173a28;color:#7fd3a3}html[data-theme=dark] .s-new .prpx-bd{background:var(--sf2,#1c2638);color:var(--mu,#9aa6bb)}
+html[data-theme=dark] .prpx-nm .ok b{color:#7fd3a3}html[data-theme=dark] .prpx-nm .pd b{color:#e6c77a}
+html[data-theme=dark] .prpx-tb .btn.pri,html[data-theme=dark] .prpx-act .btn.go{background:#1e4f94;border-color:#1e4f94}
+html[data-theme=dark] .prpx-act .ic:hover{background:#3a1d1b!important;border-color:#5a2a26!important;color:#f19a90!important}
+@media(max-width:1180px){.prpx-cd{grid-template-columns:auto minmax(0,1fr) auto}.prpx-act{grid-column:2/-1;justify-content:flex-end}}
+@media(max-width:860px){.prpx-act{min-width:0}.prpx-ov{grid-template-columns:1fr 1fr}.prpx-ov>div:nth-child(3){border-left:0}.prpx-ov>div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.12)}
+ .prpx-cd{grid-template-columns:auto minmax(0,1fr);padding:18px 18px 18px 22px;gap:14px 18px}.prpx-nm{grid-column:1/-1;justify-content:space-between;border-top:1px solid var(--ln,#e3e7ef);padding-top:14px}.prpx-nm>div{flex:1}.prpx-act{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap}.prpx-act .ic{margin-left:auto}}
+@media(max-width:520px){.prp-hd.x h1{font-size:27px}.prpx-tb{margin-left:0;width:100%}.prpx-ov>div{padding:16px 18px}.prpx-ov .v{font-size:24px}.prpx-rg{width:56px;height:56px}.prpx-tt h3{font-size:18px}}
+@media print{.prpx-tb,.prpx-act{display:none!important}.prpx-ov{background:#fff!important;color:#000!important;box-shadow:none;border:1px solid #ccc}.prpx-ov .k,.prpx-ov .h,.prpx-ov .v small{color:#333!important}}
+`;document.head.appendChild(s)}
 const noTbl=()=>/hrd_payroll_repairs|relation|schema cache|PGRST205|42P01|404/i.test(S.err);
 async function loadList(){try{const r=await api(TB+'?select=id,label,dept,fname,n,marked,has_file,up_by,up_at&order=up_at.desc&limit=300',{_quiet:true});S.list=Array.isArray(r)?r:[];S.err=''}catch(e){S.list=null;S.err=String((e&&e.message)||e)}}
 window.prp=async function(){
@@ -14331,11 +14417,41 @@ window.prp=async function(){
  await loadList();if(PG!=='prp')return;drawList()};
 function setupBox(){return`<div class="prp-box"><b>One-time setup:</b> the Payroll Repairs table is not in Supabase yet. Open <b>Supabase → SQL Editor</b>, paste this, press <b>Run</b>, then reload this page. (The same SQL is in the file <b>hrd_payroll_repairs.sql</b>.)<br><button class="btn o sm" style="margin:8px 0" onclick="prpCopySql()">Copy SQL</button><pre>${esc(SQLTX)}</pre></div>`}
 window.prpCopySql=()=>{try{navigator.clipboard.writeText(SQLTX);toast('SQL copied ✔')}catch(e){toast('Select the text and copy it.')}};
+const PRXI={sum:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+ dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9"/><path d="M7 13l5-5 5 5"/><path d="M5 4h14"/></svg>',
+ go:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>',
+ xl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9.5 12.5l5 5M14.5 12.5l-5 5"/></svg>',
+ del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>',
+ fl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+ us:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'};
+const prxLab=l=>String(l).replace(/^\s*period\s*:?\s*/i,'');
 function drawList(){
- let h=`<div class="prp"><div class="prp-hd"><h1>Payroll Repairs</h1><span class="sub" style="margin:0">Mark each payslip per cutoff</span><span style="flex:1"></span>${(S.list&&S.list.length)?'<button class="btn o" onclick="prpSum()" title="All cutoffs: who has and has not returned the payslip">▦ Summary</button> ':''}${(S.list&&S.list.length&&canEx())?'<button class="btn o" onclick="prpExAll()" title="One Excel with every cutoff, including who has not returned the payslip yet">⬇ Export all cutoffs</button> ':''}${cUp()?'<button class="btn ok" onclick="prpPick()">⬆ Upload Excel</button>':''}</div>`;
+ const L=S.list||[],has=L.length>0;
+ let h=`<div class="prp"><div class="prp-hd x"><div class="prpx-ttl"><span class="prpx-eb">Payroll · Payslip returns</span><h1>Payroll Repairs</h1><span class="sub" style="margin:0">Mark each payslip per cutoff</span></div><div class="prpx-tb">${has?`<button class="btn o" onclick="prpSum()" title="All cutoffs: who has and has not returned the payslip">${PRXI.sum}Summary</button>`:''}${(has&&canEx())?`<button class="btn o" onclick="prpExAll()" title="One Excel with every cutoff, including who has not returned the payslip yet">${PRXI.dl}Export all cutoffs</button>`:''}${cUp()?`<button class="btn pri" onclick="prpPick()">${PRXI.up}Upload Excel</button>`:''}</div></div>`;
  if(S.err){h+=noTbl()?setupBox():`<div class="prp-box bad">Could not load the history: ${esc(S.err)} <button class="btn o sm" onclick="prp()">Try again</button></div>`}
- else if(!S.list.length){h+=`<div class="prp-empty"><div class="ic">🗂️</div>No payroll Excel uploaded yet.<br>${cUp()?'Press <b>Upload Excel</b> to start.':'Ask the Creator to upload one.'}</div>`}
- else{h+=`<div class="prp-gl">${S.list.map(r=>{const pc=r.n?Math.round(100*r.marked/r.n):0,done=r.n>0&&r.marked>=r.n,I=esc(r.id);return`<div class="prp-cd"><div class="prp-cdt"><div class="prp-ring" style="background:conic-gradient(${done?'#1e7a46':'#2f7fd0'} ${pc}%,var(--sf2,#e9edf5) 0)"><b>${pc}%</b></div><div style="min-width:0;flex:1"><h3>${esc(String(r.label).replace(/^\s*period\s*:?\s*/i,''))}</h3><div class="prp-dp">${esc(r.dept||'')}</div></div>${done?'<span class="prp-chip">Complete</span>':''}</div><div class="prp-st"><div><b>${r.marked}</b><span>Marked</span></div><div><b>${Math.max(0,r.n-r.marked)}</b><span>Pending</span></div><div><b>${r.n}</b><span>Names</span></div></div><div class="prp-bar"><i style="width:${pc}%"></i></div><div class="prp-cdf"><span class="prp-up">${esc(r.fname||'')} · ${esc(r.up_by||'')} · ${fdy(r.up_at)}</span><div class="prp-act"><button class="btn ok sm" data-i="${I}" onclick="prpOpen(this.dataset.i)">Open</button>${r.has_file?`<button class="btn o sm" data-i="${I}" onclick="prpDl(this.dataset.i)" title="Download the uploaded Excel">Excel</button>`:''}${cUp()?`<button class="btn dl sm" data-i="${I}" onclick="prpDel(this.dataset.i)">Delete</button>`:''}</div></div></div>`}).join('')}</div>`}
+ else if(!has){h+=`<div class="prp-empty"><div class="ic">🗂️</div>No payroll Excel uploaded yet.<br>${cUp()?'Press <b>Upload Excel</b> to start.':'Ask the Creator to upload one.'}</div>`}
+ else{
+  let tN=0,tM=0,dn=0;L.forEach(r=>{const n=+r.n||0,m=Math.min(+r.marked||0,n);tN+=n;tM+=m;if(n>0&&m>=n)dn++});
+  const op=tN?Math.round(100*tM/tN):0,lt=L[0];
+  h+=`<div class="prpx-ov"><div><span class="k">Overall returned</span><span class="v">${op}<small>%</small></span><div class="ob"><i style="width:${op}%"></i></div></div>
+  <div><span class="k">Cutoffs</span><span class="v">${L.length}</span><span class="h">${dn} complete</span></div>
+  <div><span class="k">Payslips pending</span><span class="v">${Math.max(0,tN-tM).toLocaleString()}</span><span class="h">of ${tN.toLocaleString()} names</span></div>
+  <div><span class="k">Latest upload</span><span class="v" style="font-size:20px">${esc(fdy(lt.up_at))}</span><span class="h">${esc(lt.up_by||'')}</span></div></div>
+  <div class="prpx-sl">Cutoff history <b>${L.length}</b></div><div class="prpx-gl">`;
+  const C=2*Math.PI*28;
+  h+=L.map(r=>{const n=+r.n||0,m=+r.marked||0,pc=n?Math.min(100,Math.round(100*m/n)):0,done=n>0&&m>=n,st=done?'done':(m>0?'prog':'new'),I=esc(r.id);
+   return`<article class="prpx-cd s-${st}">
+   <div class="prpx-rg"><svg viewBox="0 0 66 66"><circle class="t" cx="33" cy="33" r="28"/><circle class="f" cx="33" cy="33" r="28" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-pc/100)).toFixed(2)}"/></svg><b>${pc}<small>%</small></b></div>
+   <div class="prpx-mn"><div class="prpx-tt"><h3>${esc(prxLab(r.label))}</h3><span class="prpx-bd">${done?'Complete':(m>0?'In progress':'Not started')}</span></div>
+    ${r.dept?`<div class="prpx-dp">${esc(r.dept)}</div>`:''}
+    <div class="prpx-pg"><div class="bar"><i style="width:${pc}%"></i></div><span><b>${m}</b> of <b>${n}</b> returned</span></div>
+    <div class="prpx-mt">${r.fname?`${PRXI.fl}<span class="f" title="${esc(r.fname)}">${esc(r.fname)}</span>`:''}${r.up_by?`<i></i>${PRXI.us}<span>${esc(r.up_by)}</span>`:''}${r.up_at?`<i></i>${PRXI.cal}<span>${esc(fdy(r.up_at))}</span>`:''}</div></div>
+   <div class="prpx-nm"><div class="ok"><b>${m}</b><span>Marked</span></div><div class="pd"><b>${Math.max(0,n-m)}</b><span>Pending</span></div><div><b>${n}</b><span>Names</span></div></div>
+   <div class="prpx-act"><button class="btn go" data-i="${I}" onclick="prpOpen(this.dataset.i)">Open${PRXI.go}</button>${r.has_file?`<button class="btn o" data-i="${I}" onclick="prpDl(this.dataset.i)" title="Download the uploaded Excel">${PRXI.xl}Excel</button>`:''}${cUp()?`<button class="btn ic" data-i="${I}" onclick="prpDel(this.dataset.i)" title="Delete this cutoff" aria-label="Delete">${PRXI.del}</button>`:''}</div>
+   </article>`}).join('');
+  h+='</div>'}
  $('main').innerHTML=h+'</div>'}
 /* ---------- the checklist of one cutoff ---------- */
 window.prpOpen=async id=>{
