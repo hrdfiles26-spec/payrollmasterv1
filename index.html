@@ -13860,19 +13860,20 @@ function evSqlBox(){return`<div class="cx-card" style="padding:18px;max-width:86
 /* names for the "Employee" picker: 1) hrd_eval_people() (works even without 201 Files access), 2) 201 Files list, 3) names the app already knows (payroll staff etc.) */
 async function evLoadPeople(){
  try{const r=await api('/rest/v1/rpc/hrd_eval_people',{method:'POST',body:'{}',_quiet:true});if(Array.isArray(r)&&r.length){EVP=r;return}}catch(e){}
- EVP=null;try{if(!(Array.isArray(EALL)&&EALL.length))await loadE()}catch(e){}
- if(Array.isArray(EALL)&&EALL.length)return;
+ EVP=null;if(Array.isArray(EALL)&&EALL.length)return;
+ try{const r=await apiAll('/rest/v1/hrd_employees?select=id,name,dept,position&order=name',{_quiet:true});if(Array.isArray(r)&&r.length){EVP=r.map(x=>({id:String(x.id),name:x.name,dept:x.dept||'',position:x.position||''}));return}}catch(e){}
  try{const m=new Map(),add=(n,d)=>{n=String(n||'').trim();if(!n)return;const k=n.toLowerCase(),o=m.get(k);if(!o)m.set(k,{id:'',name:n,dept:d||'',position:''});else if(!o.dept&&d)o.dept=d};
   (typeof STF!=='undefined'&&Array.isArray(STF)?STF:[]).forEach(x=>x&&add(x.name,x.dept));
   (typeof PSEED!=='undefined'?PSEED:[]).forEach(g=>(g[1]||[]).forEach(r=>r&&r[0]&&add(r[0],g[0])));
   EVP=[...m.values()].sort((a,b)=>a.name.localeCompare(b.name))}catch(e){EVP=null}}
+let EVPP=null;
 async function evl(){
  if(!evSee()){ /* no access to the results: show ONLY the blank form to fill up (they can submit, never view the list) */
   if(!(MYA&&MYA.active))return noAcc('Employee Evaluation');
   return evPub()}
- $('main').innerHTML='<h1>Employee Evaluation</h1><p class="sub">Loading…</p>';
- await evLoadPeople();await evLoadCfg();
- try{const r=await apiAll('/rest/v1/hrd_evaluations?select=*&order=period_to.desc.nullslast,created_at.desc',{_quiet:true});EVL=Array.isArray(r)?r:[];EVOK=true}
+ if(EVOK&&Array.isArray(EVL))evDraw();else $('main').innerHTML='<h1>Employee Evaluation</h1><p class="sub">Loading…</p>';
+ if(!(Array.isArray(EVP)&&EVP.length))EVPP=evLoadPeople().catch(()=>{}).finally(()=>{EVPP=null});
+ try{const[r]=await Promise.all([apiAll('/rest/v1/hrd_evaluations?select=*&order=period_to.desc.nullslast,created_at.desc',{_quiet:true}),evLoadCfg()]);EVL=Array.isArray(r)?r:[];EVOK=true}
  catch(e){if(PG!=='evl')return;EVOK=false;$('main').innerHTML='<h1>Employee Evaluation</h1>'+(evMissing(e)?evSqlBox():'<p class="empty">'+esc(e.message||e)+'</p>');return}
  if(PG==='evl')evDraw()}
 function evRows(){const q=EVQ.trim().toLowerCase();return(EVL||[]).filter(x=>(!q||((x.emp_name||'')+' '+(x.dept||'')+' '+(x.position||'')+' '+(x.evaluator||'')+' '+(x.evaluator_position||'')+' '+(x.evaluator_dept||'')+' '+(x.rating||'')).toLowerCase().includes(q))&&(!EVD||x.dept===EVD)&&(!EVY||String(x.period_to||x.created_at||'').slice(0,4)===EVY))}
@@ -13886,7 +13887,7 @@ function evDraw(){
  <div class="cx-card" style="padding:0;overflow-x:auto"><table class="ev-t"><thead><tr><th style="width:34px"><input type="checkbox" onchange="evSelAll(this.checked)" title="Select all listed"></th><th>Date</th><th>Employee</th><th>Department</th><th>Type</th><th>Score</th><th>Rating</th><th>Recommendation</th><th>Evaluator</th><th></th></tr></thead><tbody id="evtb"></tbody></table></div>`;evBody()}
 function evBody(){const R=evRows(),tb=$('evtb'),c=$('evct');if(c)c.textContent=R.length+' evaluation'+(R.length===1?'':'s');if(!tb)return;
  tb.innerHTML=R.length?R.map(x=>{const a=+x.total||0;return`<tr><td><input type="checkbox" class="evsel" value="${x.id}"></td><td style="white-space:nowrap">${esc(evFd(evDt(x)))}</td><td><div class="evx-em"><i>${esc(String(x.emp_name||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</i><div><b>${esc(x.emp_name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(x.position||'')}</div></div></div></td><td>${esc(x.dept||'')}</td><td>${esc(x.eval_type||'')}</td><td><b>${Object.keys(x.scores||{}).some(k=>/^[a-z]\d/.test(k))?(a*2).toFixed(2)+' /10':a.toFixed(2)}</b></td><td><span class="ev-b" style="background:${evCol(a)}">${esc(x.rating||evRate(a))}</span></td><td>${esc(x.recommendation||'')}</td><td><b>${esc(x.evaluator||'')}</b><div class="sub" style="margin:0;font-size:12px">${esc([x.evaluator_position,x.evaluator_dept].filter(Boolean).join(' · '))}</div></td><td style="white-space:nowrap"><button class="btn o sm" onclick="evView('${x.id}')">View</button> ${can('evl_e')?`<button class="btn o sm" onclick="evOpen('${x.id}')">Edit</button>`:''} ${evCanP(x)?`<button class="btn o sm" onclick="evPrint('${x.id}')">🖨 Print</button><button class="btn o sm" onclick="evXlsx(['${x.id}'])">⬇ Excel</button>`:''} ${isAdm()?`<button class="btn o sm" style="color:#b3392f" onclick="evDel('${x.id}')">Delete</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="10" class="empty" style="padding:18px">No evaluations yet. Press “+ New evaluation”.</td></tr>'}
-function evOpen(id,inl){
+async function evOpen(id,inl){if(EVPP){try{await EVPP}catch(e){}}
  const x=id?(EVL||[]).find(q=>q.id===id):null;if(id&&!x)return;EVCUR=x||null;const s=(x&&x.scores)||{},P=evPeople().slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))),d=inl?$('evf'):ovl('evf');
  const fi='width:100%;box-sizing:border-box;margin:3px 0 0',lb='display:block;font-size:12.5px;font-weight:600;color:var(--mu);margin-top:10px';
  const ro='background:var(--soft)',en=x?(x.evaluator||''):evWho(),me=(Array.isArray(EVP)&&EVP.find(q=>q.me))||P.find(q=>evN(q.name)===evN(en))||null,ed=x&&x.evaluator_dept!=null?(x.evaluator_dept||''):(me?me.dept||'':''),ep=x&&x.evaluator_position!=null?(x.evaluator_position||''):(me?me.position||'':'');
@@ -13903,7 +13904,7 @@ function evOpen(id,inl){
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">${inl?'<button class="btn o" onclick="evl()">Clear</button>':'<button class="btn o" onclick="$(\'evf\').remove()">Cancel</button>'}<button class="btn" id="ev_sv" onclick="evSave()">${inl?'Submit':'Save'}</button></div></div>`;EVMODE=null;evCritDraw(true)}
 async function evPub(){
  EVCUR=null;$('main').innerHTML='<h1>Employee Evaluation</h1><p class="sub">Loading…</p>';
- await evLoadPeople();await evLoadCfg();
+ await Promise.all([evLoadPeople(),evLoadCfg()]);
  if(PG!=='evl')return;
  const P=evPeople().slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))),nm=evWho(),
   me=(Array.isArray(EVP)&&EVP.find(q=>q.me))||P.find(q=>String(q.name||'').trim().toLowerCase()===String(nm).trim().toLowerCase())||null,
