@@ -14395,21 +14395,93 @@ function parseSheet(sh,fname){
  let ttl='';for(const r of rows){if(r>8)break;for(const c in G[r]){const m=/^payroll\s*[-\u2013]\s*(.+)$/i.exec(T(r,+c));if(m){ttl=m[1].trim().toUpperCase();break}}if(ttl)break}
  const dept=ttl||(d&&d.dept&&mgDeptClean(d.dept))||mgDeptFromFile(fname)||String(sh.name||'').toUpperCase();
  return{name:sh.name,dept,label,c:[...map.values()],n:cnt}}
+/*PRPSTRIP_BEGIN*/
+/* ---------- keep ONLY the first sheet of the uploaded Excel: the other sheets (payslips etc.) are left out; formats + formulas stay exactly as uploaded ---------- */
+const zCrcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const zCrc=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=zCrcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+const zInf=async u8=>{const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())};
+const zDef=async u8=>{if(typeof CompressionStream==='undefined')return null;const cs=new CompressionStream('deflate-raw'),w=cs.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())};
+const zDec=s=>String(s).replace(/&#x([0-9a-f]+);/gi,(m,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(m,d)=>String.fromCodePoint(+d)).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+const zEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const zAt=(a,k)=>{const r=new RegExp('(?:^|\\s)'+zEsc(k)+'="([^"]*)"').exec(a);return r?r[1]:''};
+/* does a formula / defined name / validation point to one of these sheets? */
+const zRefs=(raw,names)=>{const t=zDec(raw);return names.some(n=>t.indexOf("'"+n.replace(/'/g,"''")+"'!")>=0||new RegExp("(^|[^A-Za-z0-9_.'])"+zEsc(n)+"!").test(t))};
+function zList(buf){const u=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)return null;
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const L=[];
+ for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)return null;
+  const meth=dv.getUint16(p+10,true),crc=dv.getUint32(p+16,true),csz=dv.getUint32(p+20,true),usz=dv.getUint32(p+24,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=td.decode(u.subarray(p+46,p+46+nl));
+  p+=46+nl+el+cl;if(csz===0xFFFFFFFF||usz===0xFFFFFFFF||lo===0xFFFFFFFF)return null;
+  const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);if(name.slice(-1)==='/')continue;
+  L.push({name,meth,crc,csz,usz,raw:u.subarray(ds,ds+csz)})}
+ return L}
+const zDir=p=>p.slice(0,p.lastIndexOf('/')+1);
+const zRes=(src,t)=>{if(t[0]==='/')return t.slice(1);const o=[];for(const x of(zDir(src)+t).split('/')){if(x==='..')o.pop();else if(x!=='.'&&x!=='')o.push(x)}return o.join('/')};
+const zRelOf=p=>{const i=p.lastIndexOf('/');return p.slice(0,i+1)+'_rels/'+p.slice(i+1)+'.rels'};
+/* returns {buf,dropped,fx} or null (= keep the file exactly as uploaded) */
+async function prpStrip(buf,wantName){
+ if(typeof DecompressionStream==='undefined')return null;
+ const u0=new Uint8Array(buf);if(!(u0[0]===0x50&&u0[1]===0x4b))return null;
+ const L=zList(buf);if(!L)return null;const M=new Map(L.map(x=>[x.name,x])),td=new TextDecoder(),te=new TextEncoder();
+ const txt=async n=>{const en=M.get(n);return en?td.decode(en.meth===0?en.raw:await zInf(en.raw)):null};
+ const WB='xl/workbook.xml',WR='xl/_rels/workbook.xml.rels',wb=await txt(WB),wr=await txt(WR),ct=await txt('[Content_Types].xml');
+ if(wb==null||wr==null||ct==null)return null;
+ if(/<pivotCaches\b|<slicerCaches\b/i.test(wb))return null;
+ const shs=[...wb.matchAll(/<sheet\b[^>]*?\/>/g)].map(m=>({tag:m[0],name:zDec(zAt(m[0],'name')),rid:zAt(m[0],'r:id'),st:zAt(m[0],'state')}));
+ if(shs.length<2)return null;
+ const ki=shs.findIndex(s=>s.st!=='hidden'&&s.st!=='veryHidden');if(ki<0)return null;const keep=shs[ki];
+ if(wantName&&keep.name!==wantName)return null;
+ const rels=[...wr.matchAll(/<Relationship\b[^>]*?\/>/g)].map(m=>({tag:m[0],id:zAt(m[0],'Id'),type:zAt(m[0],'Type'),target:zAt(m[0],'Target')}));
+ const kr=rels.find(r=>r.id===keep.rid);if(!kr)return null;const keepPart=zRes(WB,kr.target);if(!M.has(keepPart))return null;
+ const drop=shs.filter((s,i)=>i!==ki),dropNames=drop.map(s=>s.name),dropIds=new Set(drop.map(s=>s.rid));
+ /* workbook rels: remove the other sheets and calcChain (it lists every sheet) */
+ let wr2=wr;rels.forEach(r=>{if(dropIds.has(r.id)||/\/calcChain$/.test(r.type))wr2=wr2.replace(r.tag,'')});
+ /* which parts are still reachable */
+ const live=new Set(['[Content_Types].xml']),q=[],relTxt=async p=>p===WR?wr2:await txt(p);
+ const addRel=async rp=>{const rt=await relTxt(rp);if(rt==null)return;live.add(rp);const src=rp===WR?WB:(rp==='_rels/.rels'?'':rp.replace(/_rels\/([^\/]+)\.rels$/,'$1'));
+  for(const m of rt.matchAll(/<Relationship\b[^>]*?\/>/g)){if(/^external$/i.test(zAt(m[0],'TargetMode')))continue;const t=zRes(src,zAt(m[0],'Target'));if(M.has(t)&&!live.has(t)){live.add(t);q.push(t)}}};
+ await addRel('_rels/.rels');while(q.length){const p=q.shift();await addRel(zRelOf(p))}
+ /* workbook.xml: sheets list, defined names, active tab */
+ let wb2=wb;drop.forEach(s=>{wb2=wb2.replace(s.tag,'')});
+ wb2=wb2.replace(/<definedName\b[^>]*>[\s\S]*?<\/definedName>/g,m=>{const ls=/\blocalSheetId="(\d+)"/.exec(m);if(ls){if(+ls[1]!==ki)return'';m=m.replace(/\blocalSheetId="\d+"/,'localSheetId="0"')}return zRefs(m,dropNames)?'':m});
+ wb2=wb2.replace(/<definedNames>\s*<\/definedNames>/,'').replace(/(<workbookView\b[^>]*?)\s(?:activeTab|firstSheet)="\d+"/g,'$1').replace(/(<workbookView\b[^>]*?)\s(?:activeTab|firstSheet)="\d+"/g,'$1');
+ /* [Content_Types]: drop the overrides of removed parts */
+ const ct2=ct.replace(/<Override\b[^>]*?\/>/g,m=>{const pn=zAt(m,'PartName').replace(/^\//,'');return(M.has(pn)&&!live.has(pn))||/calcChain/i.test(pn)?'':m});
+ /* the kept sheet: a formula that pointed to a removed sheet would show #REF! -> keep its last value instead; every other formula stays a formula */
+ let sx=await txt(keepPart),nf=0;
+ const sb=new Set();sx.replace(/<f\b([^>]*)>([\s\S]*?)<\/f>/g,(m,a,b)=>{if(zRefs(b,dropNames)){const si=/\bsi="(\d+)"/.exec(a);if(si&&/\bt="shared"/.test(a))sb.add(si[1])}return m});
+ sx=sx.replace(/<f\b([^>]*?)(\/>|>([\s\S]*?)<\/f>)/g,(m,a,e,b)=>{const si=/\bsi="(\d+)"/.exec(a);if((b&&zRefs(b,dropNames))||(si&&sb.has(si[1]))){nf++;return''}return m});
+ sx=sx.replace(/<dataValidation\b[^>]*?>[\s\S]*?<\/dataValidation>/g,m=>zRefs(m,dropNames)?(nf++,''):m).replace(/<dataValidations\b[^>]*>\s*<\/dataValidations>/,'').replace(/(<dataValidations\b[^>]*?)\scount="\d+"/,'$1');
+ /* write the new zip (untouched parts are copied byte for byte) */
+ const rep={[WB]:wb2,[WR]:wr2,'[Content_Types].xml':ct2,[keepPart]:sx},parts=[],cd=[];let off=0;
+ const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+ for(const en of L){if(!live.has(en.name))continue;const nb=te.encode(en.name);let meth,data,crc,usz;
+  if(rep[en.name]!=null){const d=te.encode(rep[en.name]);crc=zCrc(d);usz=d.length;const z=await zDef(d);if(z&&z.length<d.length){meth=8;data=z}else{meth=0;data=d}}
+  else{meth=en.meth;data=en.raw;crc=en.crc;usz=en.usz}
+  const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(meth),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(usz),...u16(nb.length),...u16(0)]);
+  parts.push(lh,nb,data);
+  cd.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(meth),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(usz),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+  off+=lh.length+nb.length+data.length}
+ const n=cd.length/2,cl=cd.reduce((t,x)=>t+x.length,0),end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(n),...u16(n),...u32(cl),...u32(off),0,0]);
+ return{buf:await new Blob([...parts,...cd,end]).arrayBuffer(),dropped:dropNames,fx:nf}}
+/*PRPSTRIP_END*/
 window.prpPick=()=>{if(!cUp())return toast('You do not have access to upload.');let i=$('prpfi');if(i)i.remove();i=document.createElement('input');i.type='file';i.id='prpfi';i.accept='.xlsx,.xls,.xlsm';i.style.display='none';
  i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(f)readFile(f)};document.body.appendChild(i);i.click()};
 async function readFile(f){
  toast('Reading '+f.name+'…');
- try{const buf=await f.arrayBuffer(),sheets=(await mgReadBook(buf)).filter(s=>!s.hidden).slice(0,1),P=[];sheets.forEach(sh=>{const p=parseSheet(sh,f.name);if(p)P.push(p)});
+ try{const buf=await f.arrayBuffer(),ALL=await mgReadBook(buf),sheets=ALL.filter(s=>!s.hidden).slice(0,1),P=[];sheets.forEach(sh=>{const p=parseSheet(sh,f.name);if(p)P.push(p)});
   if(!P.length)return alert('No employee names were found in the FIRST sheet of this Excel (only the first sheet is read).\n\nThe sheet needs a header row (for example Name, Rate, Payroll) and the employees under it. Class / farm names can be heading rows between the employees, or a "Class" / "Farm" column.');
   const cn={};P.forEach(p=>{cn[p.label]=(cn[p.label]||0)+1});
-  S.up={f:f,buf:buf,P:P,label:Object.keys(cn).sort((a,b)=>cn[b]-cn[a])[0]};drawUp()}
+  S.up={f:f,buf:buf,P:P,nsh:ALL.length,label:Object.keys(cn).sort((a,b)=>cn[b]-cn[a])[0],out:null};
+   /* copy = first sheet only. It is checked with the same reader: if anything differs the original file is kept as uploaded */
+   try{const r=await prpStrip(buf,P[0].name);if(r){const bk=await mgReadBook(r.buf),p2=bk.length===1&&bk[0].name===P[0].name?parseSheet(bk[0],f.name):null;if(p2&&p2.n===P[0].n&&JSON.stringify(p2.c)===JSON.stringify(P[0].c))S.up.out=r}}catch(e){S.up.out=null}
+   drawUp()}
  catch(e){alert('Could not read this file: '+((e&&e.message)||e))}}
 function drawUp(){
  const U=S.up,d=ovl('prpup');d.onclick=null;
  d.innerHTML=`<div class="prp-md"><h2>Upload payroll Excel</h2><div class="sub" style="margin:0 0 10px">${esc(U.f.name)} · check what was found, then save it to the history.</div>
  <label style="font-weight:600;font-size:13px">Cutoff</label><input id="prpul" class="fi" style="width:100%;margin:4px 0 8px" value="${esc(U.label)}">
  <table><thead><tr><th></th><th>Sheet</th><th>Farm / department</th><th>Names</th><th>Classes</th></tr></thead><tbody>${U.P.map((p,i)=>`<tr><td><input type="checkbox" id="prpus${i}" checked></td><td>${esc(p.name)}</td><td><input class="fi" id="prpud${i}" style="width:100%" value="${esc(p.dept)}"></td><td>${p.n}</td><td style="font-size:12px;color:var(--mu,#66738a)">${p.c.length} · ${esc(p.c.map(x=>x.g||'No class').slice(0,6).join(', '))}${p.c.length>6?'…':''}</td></tr>`).join('')}</tbody></table>
- <div class="sub" style="margin:10px 0 0;font-size:12.5px">${U.buf.byteLength>MAXF?'⚠ This file is bigger than 2.5 MB: only the names are saved, the Excel itself is not kept.':'The Excel file is saved in the history too (you can download it again).'}</div>
+ <div class="sub" style="margin:10px 0 0;font-size:12.5px">${(()=>{const FB=U.out?U.out.buf:(U.nsh>1?null:U.buf);if(!FB)return'⚠ A copy with only the first sheet could not be made from this file, so only the names are saved. The other sheets are NOT kept.';const kb=Math.max(1,Math.round(FB.byteLength/1024))+' KB';if(FB.byteLength>MAXF)return'⚠ This file is bigger than 2.5 MB: only the names are saved, the Excel itself is not kept.';if(U.out)return'A copy of the <b>first sheet only</b> (“'+esc(U.P[0].name)+'”) is saved in the history ('+kb+'). The other '+U.out.dropped.length+' sheet'+(U.out.dropped.length>1?'s are':' is')+' left out. When you download it, it looks the same as the one you uploaded and the formulas are kept.'+(U.out.fx?' <span style="color:#8a6a1c">'+U.out.fx+' formula'+(U.out.fx>1?'s':'')+' that pointed to the left-out sheets show their last value instead.</span>':'');return'The Excel file is saved in the history too (you can download it again).'})()}</div>
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn o" onclick="prpUpX()">Cancel</button><button class="btn ok" id="prpusv" onclick="prpUpSave()">Save to history</button></div></div>`}
 window.prpUpX=()=>{S.up=null;const d=$('prpup');if(d)d.remove()};
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
@@ -14418,7 +14490,7 @@ window.prpUpSave=async()=>{const U=S.up;if(!U||S.busy||!cUp())return;
  const inc=U.P.map((p,i)=>({p,i})).filter(x=>$('prpus'+x.i).checked);if(!inc.length)return alert('Tick at least one sheet.');
  const data=inc.map(x=>({s:x.p.name,d:String($('prpud'+x.i).value||'').trim().toUpperCase()||String(x.p.name).toUpperCase(),c:x.p.c})),n=data.reduce((t,s)=>t+s.c.reduce((a,c)=>a+c.n.length,0),0);
  if((S.list||[]).some(r=>r.label===label&&r.fname===U.f.name)&&!confirm('The same file and cutoff is already in the history. Save it again?'))return;
- let file=null;if(U.buf.byteLength<=MAXF){try{file=b64(new Uint8Array(U.buf))}catch(e){file=null}}
+ let file=null;const FB=U.out?U.out.buf:(U.nsh>1?null:U.buf);if(FB&&FB.byteLength<=MAXF){try{file=b64(new Uint8Array(FB))}catch(e){file=null}}
  const row={label:label,dept:[...new Set(data.map(x=>x.d))].join(' / '),fname:U.f.name,n:n,marked:0,has_file:!!file,data:data,marks:{},file:file,up_by:me()};
  S.busy=true;const b=$('prpusv');if(b){b.disabled=true;b.textContent='Saving…'}
  try{await api(TB,{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row),_noUndo:true});try{logAct('Uploaded Payroll Repairs','Payroll Repairs',label+' ('+n+' names)')}catch(e){}
