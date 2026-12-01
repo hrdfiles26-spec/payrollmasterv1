@@ -12417,7 +12417,7 @@ function psmGridDraw(){
   const d=pFo(p.data);if((PS.gh||[]).includes(d))return;
   const ret=PS.all[String(p.id)]||{};if(!D.has(d))D.set(d,new Map());const cm=D.get(d);
   people(p).forEach(x=>{const st=(STF||[]).find(y=>String(y.id)===x.id),cn=gCls(x.g!=null?x.g:(st?pGrp(st):''))||'~';
-   if(!cm.has(cn))cm.set(cn,{});const row=cm.get(cn);const c=row[k]||(row[k]={t:0,d:0,pid:String(p.id)});c.t++;if(ret[x.id])c.d++;c.pid=String(p.id)})})});
+   if(!cm.has(cn))cm.set(cn,{});const row=cm.get(cn);const c=row[k]||(row[k]={t:0,d:0,pid:String(p.id),pn:[]});c.t++;if(ret[x.id])c.d++;else(c.pn||(c.pn=[])).push(x.n);c.pid=String(p.id)})})});
  const depts=[...D.keys()].sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));GK=[];GDL=ord.filter(f=>runs(f).length);GM={C:C,depts:depts,D:D};
  const op=(v,l,c)=>`<option value="${esc(v)}"${c?' selected':''}>${esc(l)}</option>`;
  const body=depts.map(d=>{const cm=D.get(d),names=[...cm.keys()].sort((a,b)=>(a[0]==='~')-(b[0]==='~')||a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
@@ -12528,7 +12528,25 @@ window.psmGExport=()=>{
  r++;S.put(r,1,W,'\u2713 = all signed payslips returned   Rose = none returned yet   Amber = partly returned (returned/total)   Blank = no payroll in that cutoff',{sz:9,col:'FF444444',i:1});
  r+=3;S.put(r,1,W,'Prepared by:  Eg Mesinas',{b:1});r+=4;S.put(r,1,W,'Checked By:  Nicolette Raya',{b:1});
  S.freeze=4;S.fit=1;S.orient='portrait';
- const b=xgBuild([S]),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Payslip-Monitoring-ByClass-'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ /* sheet 2: names + department of everyone who has NOT returned the signed payslip yet, per cutoff */
+ const P=xgSheet('Not yet returned'),PW=5,PB=Object.assign({},BX),nat2=(x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true,sensitivity:'base'});
+ P.cols=[7,38,30,20,16];
+ P.put(1,1,PW,'Payslip Monitoring - Signed payslips NOT yet returned',{fn:'Georgia',sz:16,b:1,col:'FFB3392F'});
+ P.put(2,1,PW,'Per cutoff  |  Rayanton Farms & Livestock Corp.  |  Exported '+new Date().toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'})+' by '+me(),{sz:9,col:'FF666666'});
+ const cutRows=C.slice().reverse().map(k=>{const L=[];GM.depts.forEach(d=>{const cm=GM.D.get(d);[...cm.keys()].sort(gNat).forEach(cn=>{const c=cm.get(cn)[k];if(c&&c.pn)c.pn.slice().sort(nat2).forEach(n=>L.push({n:n,d:d,c:gLbl(cn,d,cm)}))})});return{k:k,L:L}});
+ const gT=cutRows.reduce((z,x)=>z+x.L.length,0);
+ P.put(3,1,PW,'Total not yet returned: '+gT+' name'+(gT===1?'':'s')+' in '+C.length+' cutoff'+(C.length===1?'':'s'),{sz:10,b:1,col:'FF12305C'});
+ let pr=5;
+ cutRows.forEach(({k,L})=>{const[f,t]=k.split('|');
+  P.put(pr,1,PW,'Cutoff: '+lb(f,t)+'   ('+(L.length?L.length+' not yet returned':'all returned')+')',Object.assign({b:1,fill:'FF12305C',col:'FFFFFFFF',sz:11},BX));P.hts[pr]=22;pr++;
+  if(!L.length){P.put(pr,1,PW,'✓ All signed payslips returned for this cutoff.',Object.assign({fill:'FFEAF5EE',col:'FF2E7D4F',i:1},BX));pr+=2;return}
+  ['#','Name','Department','Class','Status'].forEach((h,i)=>P.put(pr,i+1,i+1,h,Object.assign({},HD,{h:i===0?'center':'left'})));P.hts[pr]=20;pr++;
+  L.forEach((x,i)=>{const z=i%2?{fill:'FFFAFBFD'}:{};
+   P.put(pr,1,1,i+1,Object.assign({h:'center',col:'FF66738A'},z,PB));P.put(pr,2,2,x.n,Object.assign({b:1},z,PB));P.put(pr,3,3,x.d,Object.assign({},z,PB));P.put(pr,4,4,x.c,Object.assign({},z,PB));
+   P.put(pr,5,5,'Not returned',Object.assign({col:'FFB3392F',b:1},z,PB));pr++});
+  pr++});
+ P.freeze=3;P.fit=1;P.orient='portrait';
+ const b=xgBuild([S,P]),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Payslip-Monitoring-ByClass-'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
  try{logAct('Exported payslip monitoring grid (Excel)','Payslip Monitoring',C.length+' cutoff(s)')}catch(e){}toast('Exported ✔')};
 window.psmGSel=(k,v)=>{PS[k]=v;psmDraw()};
 window.psmGOpen=o=>{PS.go=!!o};
