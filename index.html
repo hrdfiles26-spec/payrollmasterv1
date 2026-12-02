@@ -10175,6 +10175,17 @@ function mgCutDate(x){
  return null}
 const mgDateTxt=d=>MG_MN[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();
 
+/* RATE PER DAY: a weekly-gross employee (Breeder, Broiler, Layers, Rental ...) is shown per day. The form's own "Per Day" column is used; else Rate / "Fixed Days"; else Rate / 7 for a gross form with no "# of days". Daily-rate employees stay as they are. */
+function mgDaily(rate,K,row,pay,days){
+ const nn=c=>{if(!c)return null;let v=row[c];if(typeof v==='string'&&/^\s*-?[\d,]*\.?\d+\s*$/.test(v))v=parseFloat(v.replace(/,/g,''));return typeof v==='number'&&isFinite(v)&&v>0?v:null};
+ if(K.wk)return mgR2(rate/7);
+ const pd=nn(K.qc);if(pd!=null)return mgR2(pd);
+ const fd=nn(K.fc);if(fd!=null&&typeof rate==='number')return mgR2(rate/fd);
+ /* no Per Day / Fixed Days column in the file: work it out from the attendance of that cut-off. Daily staff: Rate x days = pay (keep the rate). Weekly gross staff: Rate / 7 or Rate / 6 x days = pay (6 = the fixed 6-day staff) */
+ if(typeof rate==='number'&&typeof days==='number'&&days>0&&typeof pay==='number'&&pay>0){
+  if(Math.abs(rate*days-pay)<.05)return rate;
+  for(const f of[7,6])if(Math.abs(rate/f*days-pay)<.05)return mgR2(rate/f)}
+ return rate}
 function mgDetect(G,sheetName,lenient,fname){
  const T=(r,c)=>{const v=G[r]&&G[r][c];return v==null?'':String(v).replace(/\s+/g,' ').trim()};
  const rows=Object.keys(G).map(Number).sort((a,b)=>a-b),H=t=>{t=t.toLowerCase();return t.startsWith('=')?t.replace(/^=\s*"?/,''):t},ADJH=t=>/^(adj|add\b|add[’']?l|ad[’']?l\b|additional)/.test(t),RATEH=t=>/^(daily\s*)?rate(\s*per\s*day)?$/.test(t),NUM=v=>typeof v==='string'&&/^\s*-?[\d,]*\.?\d+\s*$/.test(v)?parseFloat(v.replace(/,/g,'')):v,PAYH=t=>t==='payroll'||/^(gross(\s*(salary|pay))?|salary)$/.test(t);
@@ -10183,13 +10194,13 @@ function mgDetect(G,sheetName,lenient,fname){
  for(const r of rows){let a=false,b=false,b2=false,ns=0;for(const c in G[r]){const t=H(T(r,+c));if(RATEH(t))a=true;if(PAYH(t)){b=true;if(+c>1)b2=true}if(t&&typeof G[r][c]==='string')ns++}if(!a&&b2&&ns>=2)a=true;if(a&&b){if(!hr&&r<=40)hr=r;if(hr&&r>=hr)heads.push(r)}}
  if(!hr){MG_WHY='no header row with "Rate" and "Payroll" / "Gross Salary"';return null}
  /* column positions of one header row (a sheet can hold more than one table, e.g. Feedmill and VetMed one below the other) */
- const colsOf=h=>{let rc=0,dc=0,gc=0,sc=0,pc=0,hc=0,ac=0,tc=0,gt='';
+ const colsOf=h=>{let rc=0,dc=0,gc=0,sc=0,pc=0,hc=0,ac=0,tc=0,fc=0,qc=0,gt='';
   const scan=(row,sub)=>{for(const c in G[row]){const t=H(T(row,+c)),n=+c;
-   if(RATEH(t)&&!rc&&!sub)rc=n;else if(/^#\s*of\s*days/.test(t)&&!dc)dc=n;else if(PAYH(t)&&!gc&&!sub){gc=n;gt=t}
+   if(RATEH(t)&&!rc&&!sub)rc=n;else if(/^#\s*of\s*days/.test(t)&&!dc)dc=n;else if(/^fixed\s*days?\b/.test(t)&&!fc&&!sub)fc=n;else if(/^per\s*day$/.test(t)&&!qc&&!sub)qc=n;else if(PAYH(t)&&!gc&&!sub){gc=n;gt=t}
    else if(ADJH(t)&&!ac)ac=n;else if(/^sss(?!.*loan)/.test(t)&&!sc)sc=n;else if(/^(phic|phil[\s-]*health)(?!.*loan)/.test(t)&&!pc)pc=n;else if(/^(hdmf|pag[\s-]*ibig)(?!.*loan)/.test(t)&&!hc)hc=n;else if(/^(w\s*\/?\s*h?\s*)?(withholding\s*)?tax(?!.*(refund|able))/.test(t)&&!tc)tc=n}};
   scan(h,false);if(G[h+1]&&!T(h+1,1))scan(h+1,true);
   /* a Gross Salary form without a "# of days" column holds a WEEKLY gross in Rate */
-  return{rc,dc,gc,sc,pc,hc,ac,tc,wk:!dc&&/^gross/.test(gt)}};
+  return{rc,dc,gc,sc,pc,hc,ac,tc,fc,qc,wk:!dc&&/^gross/.test(gt)}};
  if(!colsOf(hr).gc){MG_WHY='no "Payroll" / "Gross Salary" column';return null}
  let label='',dept='',date=null,cutTxt='',pRow=0;
  for(const r of rows){if(r>=hr)break;
@@ -10213,7 +10224,7 @@ function mgDetect(G,sheetName,lenient,fname){
  if(!date&&label){const m=MG_RANGE.exec(label);if(m&&MG_MON[m[1].toLowerCase()]!=null)date=new Date(+m[4],MG_MON[m[1].toLowerCase()],+m[3])}
  const out=[];let anyContrib=false;
  heads.forEach((h,bi)=>{
-  const K=colsOf(h),{rc,dc,gc,sc,pc,hc,ac,tc}=K;if(!gc)return;
+  const K=colsOf(h),{rc,dc,gc,sc,pc,hc,ac,tc,fc,qc}=K;if(!gc)return;
   if(sc||pc||hc)anyContrib=true;
   const end=bi+1<heads.length?heads[bi+1]:Infinity;
   for(const r of rows){if(r<=h)continue;if(r>=end)break;
@@ -10227,7 +10238,7 @@ function mgDetect(G,sheetName,lenient,fname){
    if(adj&&typeof rate==='number'&&typeof days==='number'&&Math.abs(base-(rate*days+adj))<0.05&&Math.abs(base-rate*days)>=0.05)adj=0;
    const gross=mgR2(base+adj);
    const nv=c=>{const x=c?NUM(G[r][c]):0;return typeof x==='number'?x:0};
-   out.push({key:mgKey(nm),name:nm,rate:rc?(K.wk?mgR2(rate/7):rate):0,days:typeof days==='number'?days:null,gross,adj,sss:nv(sc),phic:nv(pc),hdmf:nv(hc),tax:nv(tc)})}});
+   out.push({key:mgKey(nm),name:nm,rate:rc?mgDaily(rate,K,G[r],typeof pay==='number'?pay:null,days):0,days:typeof days==='number'?days:null,gross,adj,sss:nv(sc),phic:nv(pc),hdmf:nv(hc),tax:nv(tc)})}});
  if(!out.length){MG_WHY='no employee rows with a rate';return null}
  return{sheet:sheetName,label:label,dept,date,rows:out,hasContrib:anyContrib,total:mgR2(out.reduce((a,x)=>a+x.gross,0))}}
 
