@@ -6426,6 +6426,11 @@ function pDraftChk(){if(PV!=='form'||!PF)return;const key=PDK();if(PDDONE===key)
  else{try{localStorage.removeItem(key)}catch(e){}}}
 document.addEventListener('input',()=>{if(PV==='form')pDraftQ()},true);
 setInterval(()=>{if(PV==='form')pDraftSave()},10000);
+/* internet lost / came back, tab hidden, page closed or reloaded: keep the latest inputs on this device right away (not only every 10 seconds) */
+['pagehide'].forEach(ev=>addEventListener(ev,()=>{try{if(PV==='form')pDraftSave()}catch(e){}}));
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&PV==='form')pDraftSave()}catch(e){}});
+addEventListener('offline',()=>{try{if(PV==='form'&&pUns()){pDraftSave();toast('📴 No internet. Your payroll inputs are kept on this device. Press Save when the internet is back.')}}catch(e){}});
+addEventListener('online',()=>{try{if(PV==='form'&&pUns()){pDraftSave();toast('🌐 Internet is back. Your payroll inputs are still here — press Save.')}}catch(e){}});
 function drawP(){if(STF==null)return drawForm();PV==='setup'?drawSetup():PV==='form'?drawForm():PV==='slip'?drawSlips():drawHist()}
 const PFSEL='.ph input.pi,.pm input.pi,.pfoot .pu input.pi';
 /* perf: measure every input in ONE layout pass (was: one forced reflow per input); one=just the input being typed in */
@@ -11018,7 +11023,26 @@ function atDnUi(){const e=$('atdn');if(e&&W)e.innerHTML=dnHtml(W)}
 window.atStatus=async v=>{if(!W||noEd())return;const on=!!v;if(on===(W.st==='done'))return;
  if(on){if(!confirm('Mark this attendance as DONE?\n\nYour changes are saved too, and HR head will see it is ready to OK. If you edit it again, it goes back to “Updating”.'))return;W.st='done';W.sd={by:who(),at:nowISO()}}else{delete W.st;delete W.sd;delete W.ok}
  SVN++;UNS=true;atDnUi();const ok=await commit();atDnUi();if(ok)toast(on?'Marked as Done ✔ — waiting for HR head to OK.':'Back to Updating')};
-function sv(){if(!W)return;if(W.st==='done'&&!W.lk){delete W.st;delete W.sd;delete W.ok;atDnUi()}SVN++;UNS=true;stat('● Unsaved changes')}
+/* ---------- local draft: unsaved attendance work is kept on THIS device while typing, so a lost internet connection, a reload or a crash cannot wipe it ---------- */
+const ADK=k=>'hrd_draft_att|'+k;let ADT=0;
+function atDraftWrite(){ADT=0;try{if(!W||!UNS||!A.key||!BASE)return;localStorage.setItem(ADK(A.key),sj({at:nowISO(),by:who(),w:W,base:BASE}))}catch(e){}}
+function atDraftSave(){if(!W||!UNS||!BASE)return;clearTimeout(ADT);ADT=setTimeout(atDraftWrite,600)}
+function atDraftClear(k){clearTimeout(ADT);ADT=0;try{localStorage.removeItem(ADK(k||A.key))}catch(e){}}
+window.addEventListener('pagehide',()=>{try{if(UNS&&W)atDraftWrite()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&UNS&&W)atDraftWrite()}catch(e){}});
+/* bar at the bottom: offline -> "Save on this device" (uploads by itself when the internet is back); online again -> "Save now" for the unsaved file */
+function atNetBar(kind){try{const o=document.getElementById('atnb');if(o)o.remove();if(!UNS||!W||PG!=='att'||A.v!=='sheet')return;
+ const off=kind==='off',b=document.createElement('div');b.id='atnb';b.className='no-print';
+ b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;z-index:9999;background:'+(off?'#8a6410':'#12305c')+';color:#fff;padding:12px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 10px 30px #0006;font:14px/1.4 inherit';
+ b.innerHTML='<span style="flex:1;min-width:200px">'+(off?'<b>📴 No internet.</b> Your unsaved changes are kept on this device. Press <b>Save on this device</b>; it uploads by itself when the internet is back.':'<b>🌐 Internet is back.</b> You have an <b>unsaved</b> attendance ('+esc(W.dept)+' · '+esc(lab(W.from,W.to))+'). Save it now?')+'</span>';
+ const y=document.createElement('button');y.textContent=off?'Save on this device':'Save now';y.style.cssText='background:#b8923a;color:#fff;border:0;padding:8px 14px;border-radius:8px;font:600 13px inherit;cursor:pointer';
+ y.onclick=()=>{b.remove();window.atSave()};b.appendChild(y);
+ const x=document.createElement('button');x.textContent=off?'Close':'Later';x.style.cssText='background:none;color:#e8eef8;border:0;padding:8px;font:13px inherit;cursor:pointer';x.onclick=()=>b.remove();b.appendChild(x);
+ document.body.appendChild(b)}catch(e){}}
+setInterval(()=>{const o=document.getElementById('atnb');if(o&&(!UNS||!W||PG!=='att'))o.remove()},2000);
+window.addEventListener('offline',()=>{try{if(UNS&&W){atDraftWrite();atNetBar('off')}}catch(e){}});
+window.addEventListener('online',()=>{try{if(UNS&&W){atDraftWrite();atNetBar('on')}}catch(e){}});
+function sv(){if(!W)return;if(W.st==='done'&&!W.lk){delete W.st;delete W.sd;delete W.ok;atDnUi()}SVN++;UNS=true;stat('● Unsaved changes');atDraftSave()}
 /* Nothing is written until the user presses Save. Saved sheets belong to the department + cutoff (not to a user account), so they stay in the history even if a user account is deleted. */
 async function commit(){const w=W;if(!w)return false;carryCls(w);if(w.pb==null)w.pb=pbDef(w.dept);w.upd=nowISO();w.by=who();if(!w.cr)w.cr=w.upd;
  const key=A.key,snap=clone(w),n0=SVN;let ok=false,fb=false,other='';PUSHING=true;stat('Saving…');
@@ -11033,15 +11057,15 @@ async function commit(){const w=W;if(!w)return false;carryCls(w);if(w.pb==null)w
   if(e&&e.locked){toast(e.message);try{await lkSync(key)}catch(x){}return false}
   fb=true;ATD[key]=clone(w);cache();try{localStorage.setItem('hrd_att_dirty','1')}catch(x){}ok=await push()
  }finally{PUSHING=false}
- if(fb)UNS=false;stat(ok?(UNS?'● Unsaved changes':'✔ Saved'):'Saved on this device only');try{logAct('Saved attendance','Attendance',w.dept+' — '+lab(w.from,w.to))}catch(e){}return ok}
+ if(fb)UNS=false;if(!UNS)atDraftClear(key);stat(ok?(UNS?'● Unsaved changes':'✔ Saved'):'Saved on this device only');try{logAct('Saved attendance','Attendance',w.dept+' — '+lab(w.from,w.to))}catch(e){}return ok}
 window.atSave=async()=>{if(!W)return;if(!UNS)return toast('No changes to save.');
  {const dd=atDupSelf(W),ex=dd.filter(x=>x.t===2),sm=dd.filter(x=>x.t===1);
   if(ex.length)return alert('⚠ Same name found in this attendance:\n\n'+ex.map(x=>'• '+x.a).join('\n')+'\n\nA name can only be once in an attendance. Remove or rename one of them, then save again.');
   if(sm.length&&!confirm('⚠ These names look like the same person (same name and surname, different middle name):\n\n'+sm.map(x=>'• '+x.a+'  /  '+x.b).join('\n')+'\n\nA name can only be once in an attendance. Save anyway?'))return}
- if(!confirm('Save the attendance of '+W.dept+' for '+lab(W.from,W.to)+'?'))return;const ok=await commit();if(ok)toast('Attendance saved ✔')};
+ if(!confirm((navigator.onLine===false?'📴 No internet. This will be saved on THIS device and uploaded automatically when the internet is back.\n\n':'')+'Save the attendance of '+W.dept+' for '+lab(W.from,W.to)+'?'))return;const ok=await commit();if(ok)toast(navigator.onLine===false?'Saved on this device ✔ It uploads when the internet is back.':'Attendance saved ✔')};
 function leave(cont){if(!UNS||!W){cont();return}const d=ovl('atlv');
  d.innerHTML=`<div class="atbox"><h3 style="margin:0 0 6px">Unsaved changes</h3><div class="sub" style="margin:0 0 14px;font-size:13.5px">You have not saved the attendance of <b>${esc(W.dept)}</b> (${esc(lab(W.from,W.to))}). What would you like to do?</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn o sm" onclick="$('atlv').remove()">Keep editing</button><button class="btn dl sm" id="atlv_d">Don't save</button><button class="btn ok sm" id="atlv_s">Save</button></div></div>`;
- $('atlv_d').onclick=()=>{window.__xnPend=[];UNS=false;W=null;$('atlv').remove();cont()};
+ $('atlv_d').onclick=()=>{window.__xnPend=[];atDraftClear();UNS=false;W=null;$('atlv').remove();cont()};
  $('atlv_s').onclick=async()=>{$('atlv_s').disabled=true;await commit();const o=$('atlv');if(o)o.remove();cont()}}
 window.attUns=()=>UNS&&!!W;window.attLeave=leave;
 /* Two people with the same attendance open: pick up the other person's saved changes (only when this person has nothing unsaved; otherwise they are merged on Save). */
@@ -11328,7 +11352,14 @@ window.atOpenRow=tr=>{AT_FP=null;atOpen(tr.dataset.k)};
 window.atOpen=async k=>{if(!ATD[k]||!okD(ATD[k].dept))return toast('You do not have access to this department.');
  let dirty=false;try{dirty=localStorage.getItem('hrd_att_dirty')==='1'}catch(e){}
  if(!dirty){try{const rows=await api('/rest/v1/hrd_attendance?name=eq.'+encodeURIComponent(k)+'&select=data,updated_at'),row=Array.isArray(rows)&&rows[0];if(row&&row.data&&Array.isArray(row.data.emps)){ATD[k]=row.data;SNAP[k]=sj(row.data);cache()}}catch(e){}}
- W=clone(ATD[k]);BASE=clone(ATD[k]);UNS=false;CLX.clear();AT_Q='';A.key=k;A.v='sheet';try{await atNmSync()}catch(e){}drawSheet();scrollTo(0,0)};
+ W=clone(ATD[k]);BASE=clone(ATD[k]);UNS=false;CLX.clear();AT_Q='';A.key=k;A.v='sheet';
+ /* unsaved work kept on this device (internet lost / page reloaded before Save): offer to bring it back */
+ try{const raw=localStorage.getItem(ADK(k));if(raw){const dr=JSON.parse(raw);
+  if(!dr||!dr.w||!Array.isArray(dr.w.emps)||sj(dr.w)===sj(W)||isLk(W)||(dr.by&&who()&&dr.by!==who()))atDraftClear(k);
+  else if(confirm('Unsaved changes were found on this device for '+W.dept+' ('+lab(W.from,W.to)+').\n\nThey were kept automatically'+(dr.at?' ('+lkWhen(dr.at)+')':'')+' but were never saved. This can happen when the internet was lost or the page was reloaded.\n\nPress OK to RESTORE them (then press Save), or Cancel to discard them.')){
+   const srv=clone(ATD[k]);W=sj(dr.base)===sj(srv)?clone(dr.w):mergeSh(dr.base,dr.w,srv);BASE=srv;SVN++;UNS=true;atDraftWrite();toast('Your unsaved changes were restored. Press Save to keep them.')}
+  else atDraftClear(k)}}catch(e){}
+ try{await atNmSync()}catch(e){}drawSheet();if(UNS)stat('● Unsaved changes (restored)');scrollTo(0,0)};
 async function lkSync(key){const rows=await api('/rest/v1/hrd_attendance?name=eq.'+encodeURIComponent(key)+'&select=data'),row=Array.isArray(rows)&&rows[0];if(!row||!row.data||!Array.isArray(row.data.emps))return;ATD[key]=clone(row.data);SNAP[key]=sj(row.data);cache();if(A.key===key){W=clone(row.data);BASE=clone(row.data);UNS=false;if(A.v==='sheet')drawSheet()}}
 window.atLock=async(k,on)=>{if(!hrx())return toast('Only a Creator, HR head or Payroll Master can lock or unlock an attendance.');const s=ATD[k];if(!s)return;
  if(on&&A.key===k&&W&&UNS)return toast('Save your changes first, then lock.');
@@ -11477,7 +11508,7 @@ const RVT=['VL','SL','VLN','SLN','ABS','OFF'];
 const rvNeeds=c=>!!c&&(RVT.includes(c.t)||(!c.t&&c.v!==''&&c.v!=null&&(+c.v||0)===0));
 const rvLb=(t,v)=>t?(TL[t]+(v!==''&&v!=null&&+v!==1&&+v!==0?' ('+nf(+v)+')':'')):(v===''||v==null?'blank':(+v===0?'Absent':nf(+v)+(+v===1?' day':' days')));
 const rvDate=dt=>dt0(dt).toLocaleDateString('en',{weekday:'short',month:'short',day:'numeric'});
-const svk=()=>{if(!W)return;SVN++;UNS=true;stat('● Unsaved changes')};
+const svk=()=>{if(!W)return;SVN++;UNS=true;stat('● Unsaved changes');atDraftSave()};
 /* "seen" marks are kept on this device, per user (they never need to be saved to the sheet, and work on locked sheets too) */
 const SEENK='hrd_att_rvseen';
 const seenGet=()=>{try{return JSON.parse(localStorage.getItem(SEENK)||'{}')||{}}catch(e){return{}}};
