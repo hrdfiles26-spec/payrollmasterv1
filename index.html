@@ -4770,9 +4770,9 @@ function vbCalc(t,base){t=vbExpr(t,base);if(t==='')return'';
  return String(Math.max(0,Math.round(t.match(/[+-]?\d*\.?\d+/g).reduce((a,n)=>a+Number(n),0)*100)/100))}
 function vbDone(el,id){const x=vbExpr(el.value,el.dataset.p),v=vbCalc(x,'');
  if(v===null){el.value=el.dataset.p;pIn(id,'bal',el._raw??'');toast('Invalid entry. Example: -500 or 5000-500');return}
- const r=(PP.rows[id]=PP.rows[id]||{}),o={pp:PP,id,bal:el._raw,bfx:r.bfx,t:Date.now()};if(String(o.bal??'')!==v||(o.bfx||'')!==(/\d[+-]/.test(x)?x:''))VBU.push(o);if(/\d[+-]/.test(x))r.bfx=x;else delete r.bfx;
+ const r=(PP.rows[id]=PP.rows[id]||{}),o={pp:PP,id,bal:el._raw,bfx:r.bfx,t:Date.now()};if(String(o.bal??'')!==v||(o.bfx||'')!==(/\d[+-]/.test(x)?x:'')){VBU.push(o);const P=x.match(/[+-]?[^+-]+/g)||[],old=String(el.dataset.p||''),k=old&&x.startsWith(old)?(old.match(/[+-]?[^+-]+/g)||[]).length:1;for(let n=k+1;n<P.length;n++){const f=P.slice(0,n).join('');VBU.push({pp:PP,id,bal:vbCalc(f,''),bfx:/\d[+-]/.test(f)?f:undefined,t:o.t})}}if(/\d[+-]/.test(x))r.bfx=x;else delete r.bfx;
  el._res=el._raw=v;el.dataset.p=r.bfx||v;el.value=el.dataset.p;pIn(id,'bal',v);if(document.activeElement!==el)el.value=v}
-function vbBlur(el,id){if(el.value===el.dataset.p){const r=(PP.rows||{})[id];if(r&&r.bal!==el._raw)pIn(id,'bal',el._raw??'')}el.value=el._res??el.value}
+function vbBlur(el,id){if(el.value!==el.dataset.p&&el.value!==el._res){vbDone(el,id);el.value=el._res;return}if(el.value===el.dataset.p){const r=(PP.rows||{})[id];if(r&&r.bal!==el._raw)pIn(id,'bal',el._raw??'')}el.value=el._res??el.value}
 /* Ctrl+Z for the Vale Bal. cells: first cancels what is being typed, then undoes the last saved-in-cell changes one by one */
 const VBU=[];
 function vbShow(id){const el=document.getElementById('i_'+id+'_bal'),s=(STF||[]).find(x=>String(x.id)===String(id));if(!el||!s)return;const r=pRow(s),res=String(r.bal!=null&&r.bal!==''?r.bal:(pVals(s,1).bal||''));
@@ -4780,7 +4780,7 @@ function vbShow(id){const el=document.getElementById('i_'+id+'_bal'),s=(STF||[])
 function vbUndo(e){if(!(e.ctrlKey||e.metaKey)||e.shiftKey||String(e.key).toLowerCase()!=='z')return;
  const t=e.target,bal=t.matches&&t.matches('input.pi[id$="_bal"]:not([id$="_cbal"])');
  if(!bal&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'))return;
- if(bal&&t.value!==t.dataset.p){e.preventDefault();const id=t.id.slice(2,-4);t.value=t.dataset.p;pIn(id,'bal',t._raw??'');return}
+ if(bal&&t.value!==t.dataset.p){e.preventDefault();const id=t.id.slice(2,-4);const p=t.dataset.p,m=t.value.replace(/[+\-=][^+\-=]*$/,'');t.value=m.length>p.length&&m.startsWith(p)?m:p;if(t.value===p)pIn(id,'bal',t._raw??'');return}
  while(VBU.length&&VBU[VBU.length-1].pp!==PP)VBU.pop();
  if(!VBU.length||!document.getElementById('i_'+VBU[VBU.length-1].id+'_bal'))return;
  e.preventDefault();const o=VBU.pop(),r=(PP.rows[o.id]=PP.rows[o.id]||{});if(o.bfx)r.bfx=o.bfx;else delete r.bfx;pIn(o.id,'bal',o.bal??'');vbShow(o.id);pDirty();pCalc()}
