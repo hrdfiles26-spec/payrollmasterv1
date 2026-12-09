@@ -15408,13 +15408,14 @@ body.chat-open #cfab{display:none!important}
 </style>
 <script>
 (function(){
- var box=null,MAX=2,LIFE=10000;
+ var box=null,LIFE=10000;
+ function MAX(){return Math.max(1,Math.min(3,Math.floor((innerHeight/2-82)/78)))}
  function muted(){try{return Date.now()<+localStorage.hrd_cpmute}catch(e){return false}}
  function root(){if(!box){box=document.createElement('div');box.id='cpops';box.className='no-print';box.setAttribute('aria-live','polite');document.body.appendChild(box)}return box}
  function drop(el){if(!el||!el.parentNode)return;clearTimeout(el._t);el.classList.add('out');setTimeout(function(){el.remove()},200)}
  function arm(el){clearTimeout(el._t);el._t=setTimeout(function(){drop(el)},LIFE)}
  window.chatGo=function(k){try{(CW?Promise.resolve():chatOpen()).then(function(){chatPick(k)})}catch(e){}};
- window.chatPopup=function(m){
+ window.chatPopup=function(m,cnt){
   try{
    if(muted())return;
    var k=m.to_id?m.from_id:'all',nm=cname(k),who=m.to_id?nm:'Team chat',
@@ -15422,10 +15423,10 @@ body.chat-open #cfab{display:none!important}
        im=k==='all'?'':cavOf(k),tm=k==='all',
        sender=(!m.to_id&&m.from_id)?cname(m.from_id)+': ':'';
    var b=root(),old=b.querySelector('.cp1[data-k="'+String(k).replace(/[^\w-]/g,'')+'"]');if(old)old.remove();
-   while(b.children.length>=MAX)b.firstChild.remove();
+   while(b.children.length>=MAX())b.firstChild.remove();
    var el=document.createElement('div');el.className='cp1';el.setAttribute('data-k',String(k).replace(/[^\w-]/g,''));el.setAttribute('role','alert');el.tabIndex=0;
    el.innerHTML='<span class="cpa'+(tm?' tm':'')+'"'+(im?" style=\"background-image:url('"+im+"')\"":'')+'>'+(im?'':(tm?C_TEAM:esc(String(nm).trim().charAt(0).toUpperCase())))+'</span>'
-    +'<div class="cpt"><div class="cpn"><b>'+esc(who)+'</b><time>NEW</time></div><div class="cpm">'+esc(sender+pv)+'</div><span class="cpr">Reply \u2192<button type="button" class="cpmu" title="Hide popups for 1 hour (sound and the glowing Chat tab stay on)">Mute 1h</button></span></div>'
+    +'<div class="cpt"><div class="cpn"><b>'+esc(who)+'</b><time>'+(cnt>1?cnt+' NEW':'NEW')+'</time></div><div class="cpm">'+esc(sender+pv)+'</div><span class="cpr">Reply \u2192<button type="button" class="cpmu" title="Hide popups for 1 hour (sound and the glowing Chat tab stay on)">Mute 1h</button></span></div>'
     +'<button type="button" class="cpx" aria-label="Dismiss"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><i class="cpb"></i>';
    el.onclick=function(e){if(e.target.closest('.cpmu')){e.stopPropagation();try{localStorage.hrd_cpmute=String(Date.now()+36e5)}catch(x){}box.querySelectorAll('.cp1').forEach(drop);if(window.toast)toast('Chat popups muted for 1 hour');return}if(e.target.closest('.cpx')){e.stopPropagation();drop(el);return}drop(el);chatGo(k)};
    el.onkeydown=function(e){if(e.key==='Enter'){drop(el);chatGo(k)}else if(e.key==='Escape')drop(el)};
@@ -15433,6 +15434,41 @@ body.chat-open #cfab{display:none!important}
    b.appendChild(el);arm(el);
   }catch(e){}
  };
+
+ /* unread reminder: every time the app is opened (or you come back to it), unread chats pop up again until they are read */
+ function unreadList(){
+  var keys=['all'].concat(CU.filter(function(u){return u.user_id!==ME.sub}).map(function(u){return u.user_id})),out=[];
+  keys.forEach(function(k){var n=cUnread(k);if(!n)return;
+   var ids=cUnreadIds(k),ms=CM.filter(function(m){return ids.indexOf(m.id)>=0}),l=ms[ms.length-1];if(l)out.push({k:k,n:n,m:l})});
+  out.sort(function(a,b){return String(b.m.created_at).localeCompare(String(a.m.created_at))});return out;
+ }
+ function summary(n){
+  var b=root(),old=b.querySelector('.cp1[data-k="more"]');if(old)old.remove();
+  var el=document.createElement('div');el.className='cp1';el.setAttribute('data-k','more');el.setAttribute('role','alert');el.tabIndex=0;
+  el.innerHTML='<span class="cpa tm">'+C_TEAM+'</span><div class="cpt"><div class="cpn"><b>'+n+' unread chat'+(n>1?'s':'')+'</b></div><span class="cpr">Open Chat \u2192</span></div>'
+   +'<button type="button" class="cpx" aria-label="Dismiss"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><i class="cpb"></i>';
+  el.onclick=function(e){drop(el);if(!e.target.closest('.cpx')&&!CW)chatOpen()};
+  el.onmouseenter=function(){clearTimeout(el._t)};el.onmouseleave=function(){arm(el)};
+  b.appendChild(el);arm(el);
+ }
+ window.chatUnreadPop=function(){
+  try{
+   if(typeof CON==='undefined'||CON!==true||typeof ME==='undefined'||!ME||!CU||!CU.length||muted())return false;
+   var L=unreadList();if(!L.length)return true;
+   var b=root();b.querySelectorAll('.cp1').forEach(function(x){x.remove()});
+   var max=MAX(),show=L.length>max?L.slice(0,max-1):L;
+   show.forEach(function(it,i){setTimeout(function(){if(!document.body.classList.contains('chat-open'))chatPopup(it.m,it.n)},i*220)});
+   if(L.length>show.length){var rest=L.length-show.length;setTimeout(function(){if(!document.body.classList.contains('chat-open'))summary(max===1?L.length:rest)},show.length*220)}
+   return true;
+  }catch(e){return false}
+ };
+ (function(){var t=0,tries=0,iv=setInterval(function(){tries++;if(window.chatUnreadPop()||tries>60)clearInterval(iv)},800);
+  var away=0;
+  function gone(){if(!away)away=Date.now()}
+  function back(){if(away&&Date.now()-away>=20000)setTimeout(window.chatUnreadPop,400);away=0}
+  document.addEventListener('visibilitychange',function(){document.hidden?gone():back()});
+  window.addEventListener('blur',gone);window.addEventListener('focus',back);
+ })();
  /* glow the chat tab while something is unread */
  function sync(){var f=document.getElementById('cfab'),n=document.getElementById('b9');if(f&&n)f.classList.toggle('has-un',!!n.textContent.trim())}
  var n=document.getElementById('b9');if(n){new MutationObserver(sync).observe(n,{childList:true,characterData:true,subtree:true});sync()}
