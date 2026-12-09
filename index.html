@@ -8455,6 +8455,7 @@ const UI={
 let UF={q:'',r:'all'};
 const uIni=u=>{const n=(u.full_name||'').trim();if(n){const p=n.split(/\s+/);return((p[0][0]||'')+(p.length>1?p[p.length-1][0]:'')).toUpperCase()}return String(u.email||'?').slice(0,2).toUpperCase()};
 const uRK=r=>ROLES[r]?r:'staff';
+const uNm=n=>{n=String(n==null?'':n);return n&&n.indexOf('@')<0&&/[A-Z]/.test(n)&&n===n.toUpperCase()?tcase(n):n};
 const UXO=new Set();
 const UXL={tma:['Timemark Audit','Audit / delete'],tmp:['Timemark Approval','Days / approve'],mgp:['Payroll','MANAGEMENT dept. · view'],mge:['201 Files','MANAGEMENT dept. · view'],dash:['Dashboard','Full access · click the cards'],evl:['Evaluation','View all results'],evl_e:['Evaluation','Edit results'],evl_p:['Evaluation','Print results']};
 const UXG=[['General',['req','sub','dash','act']],['Request checkers &amp; approvers',['chkc','aprc','chkv','aprv','chk','apr']],['HR &amp; records',['emp','att','psm','prp','prpm','prpu','tmk','tma','tmp']],['Payroll &amp; compensation',['pay','addc','m13','mg']],['Management department',['mgp','mge']],['Employee Evaluation results',['evl','evl_e','evl_p']]];
@@ -8473,7 +8474,7 @@ function drawU(){uDirty=false;
  const sh=(n,t,p)=>`<header class="ux-sh"><span class="ux-sn">${n}</span><div><h4>${t}</h4><p>${p}</p></div></header>`;
  return`<div class="ux-card urow r-${rk}${u.active?'':' off'}${open?' open':''}" id="uc_${i}" data-s="${esc((u.email+' '+(u.full_name||'')+' '+(u.nickname||'')).toLowerCase())}" data-r="${esc(u.role)}">
  <div class="ux-top" onclick="uTog(${i},event)"><div class="ux-av"${okImg(u.avatar)?' style="background:center/cover no-repeat url(\''+u.avatar+'\')"':''}>${okImg(u.avatar)?'':esc(uIni(u))}</div>
- <div class="ux-id"><div class="ux-nm"><b>${esc(nm)}</b>${u.nickname?`<span class="ux-tag" title="Nickname shown in Chat and Online now">“${esc(u.nickname)}”</span>`:''}${self?'<span class="ux-tag you">You</span>':''}${u.active?'':'<span class="ux-tag offt">Disabled</span>'}</div>${u.full_name?`<div class="ux-em">${esc(u.email)}</div>`:''}
+ <div class="ux-id"><div class="ux-nm"><b>${esc(uNm(nm))}</b>${u.nickname?`<span class="ux-tag" title="Nickname shown in Chat and Online now">“${esc(u.nickname)}”</span>`:''}${self?'<span class="ux-tag you">You</span>':''}${u.active?'':'<span class="ux-tag offt">Disabled</span>'}</div>${u.full_name?`<div class="ux-em">${esc(u.email)}</div>`:''}
  ${u.signed_up_at?`<div class="ux-meta"><span>${UI.cal} Signed up ${esc(new Date(u.signed_up_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</span>${u.confirmed_at?`<span class="ux-ok">${UI.ok} Email confirmed</span>`:`<span class="ux-wait">${UI.clock} Email not confirmed yet</span>`}</div>`:''}</div>
  <div class="ux-sum"><span><b>${nP}</b> of ${PGS.length} pages</span><span>Attendance: <b>${esc(sc)}</b></span></div>
  <div class="ux-rolebox"><span class="ux-lbl">Role</span><select class="ux-sel" id="ur_${i}" ${self?'disabled':''} onchange="uRole(${i})">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${u.role===k?' selected':''}>${v[0]}</option>`).join('')}</select></div>
@@ -8497,7 +8498,8 @@ function drawU(){uDirty=false;
  <div class="ux-stats">${[['Total users',UL.length,'#12305c'],['Active',nAct,'#2e7d4f'],['Admins',nAdm,'#b8923a'],['Pending email',nPen,'#b0792a']].map(([l,n,c])=>`<div class="ux-st" style="--c:${c}"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
  <div class="ux-tools"><div class="ux-search">${UI.search}<input placeholder="Search name or email" value="${esc(UF.q)}" oninput="uFind(this.value)"></div>
  <div class="ux-fl"><button class="ux-f" data-r="all" onclick="uRoleF('all')">All<i>${UL.length}</i></button>${Object.entries(ROLES).map(([k,v])=>`<button class="ux-f" data-r="${k}" onclick="uRoleF('${k}')">${v[0]}<i>${UL.filter(u=>u.role===k).length}</i></button>`).join('')}</div><span id="ucount"></span><button type="button" class="ux-f" id="uxall" onclick="uTogAll()">Expand all</button></div>
- <div class="ux-leg">${Object.entries(ROLES).map(([k,v])=>`<span class="r-${k}"><i></i><b>${v[0]}</b> ${esc(v[1])}</span>`).join('')}</div>
+ <details class="ux-lgd"><summary>Role guide <span>What each role can do</span></summary><div class="ux-leg">${Object.entries(ROLES).map(([k,v])=>`<span class="r-${k}"><i></i><b>${v[0]}</b> ${esc(v[1])}</span>`).join('')}</div></details>
+ <div class="ux-cols"><span></span><span>User</span><span>Access</span><span>Role</span><span></span></div>
  ${UL.map(row).join('')||'<p class="empty">No users yet.</p>'}<p class="empty" id="uempty" style="display:none">No matching users.</p></div>`;uApply();uxAllLbl()}
 function uApply(){let n=0;document.querySelectorAll('.urow').forEach(e=>{const ok=(!UF.q||e.dataset.s.includes(UF.q))&&(UF.r==='all'||e.dataset.r===UF.r);e.style.display=ok?'':'none';if(ok)n++});const c=$('ucount');if(c)c.textContent=n+' of '+UL.length+' shown';document.querySelectorAll('.ux-f').forEach(b=>b.classList.toggle('on',b.dataset.r===UF.r));const em=$('uempty');if(em)em.style.display=n||!UL.length?'none':''}
 function uRoleF(r){UF.r=r;uApply()}
@@ -15255,5 +15257,55 @@ body.chat-open #cfab{display:none!important}
 #cw .cin .cem.gf{font-size:11.5px;font-weight:700}
 #cw .cin .csend{width:44px;min-width:0;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--g2),var(--g));box-shadow:0 6px 14px -6px color-mix(in srgb,var(--g) 70%,transparent)}
 #cw .cin .csend:hover{filter:brightness(1.08)}
+</style>
+<style id="ux-compact">
+/* Users & Access: same font style and scale as the other pages, with a cleaner, aligned layout */
+.ux-wrap,.ux-wrap input,.ux-wrap select,.ux-wrap button{font-family:var(--pjs)}
+.ux-wrap>h1{font-family:var(--pjs);font-weight:500;font-size:clamp(34px,3.4vw,46px);line-height:1.06;letter-spacing:-.8px;padding-bottom:16px;margin-bottom:14px}
+.ux-lead,.ux-lead b{font-size:14.5px;line-height:1.6}
+.ux-st b{font-family:var(--pjs);font-weight:500;font-size:38px;letter-spacing:-.8px}
+/* toolbar stays in view while scrolling a long list */
+.ux-tools{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;margin:0 0 10px}
+@media screen and (max-width:800px){.ux-tools{top:56px}}
+/* role guide: collapsed until needed */
+.ux-lgd{margin:0 0 14px}
+.ux-lgd>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:6px 2px;font-size:13px;font-weight:600;color:var(--lk)}
+.ux-lgd>summary::-webkit-details-marker{display:none}
+.ux-lgd>summary::before{content:"\25B8";font-size:11px;transition:transform .2s}
+.ux-lgd[open]>summary::before{transform:rotate(90deg)}
+.ux-lgd>summary span{font-weight:400;color:var(--mu)}
+.ux-lgd .ux-leg{margin:8px 0 0}
+/* aligned columns: every card lines up under User / Access / Role */
+.ux-cols,.ux-top{display:grid;grid-template-columns:54px minmax(0,1fr) 190px 170px 36px;column-gap:18px;align-items:center}
+.ux-cols{padding:0 27px 0 33px;margin:0 0 8px;font-size:10.5px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;color:var(--mu)}
+.ux-id,.ux-sum,.ux-rolebox{min-width:0}
+.ux-sum{min-width:0}
+.ux-rolebox .ux-lbl{display:none}
+.ux-card{padding:20px 26px 16px 32px;margin-bottom:14px}
+.ux-card:hover{transform:none}
+.ux-av{width:54px;height:54px;font-family:var(--pjs);font-weight:600;font-size:17px;letter-spacing:.3px}
+.ux-nm b{font-family:var(--pjs);font-weight:600;font-size:16px;letter-spacing:0}
+.ux-nm .ux-tag:not(.you):not(.offt){text-transform:none;letter-spacing:.2px;font-size:11.5px;font-weight:500;background:var(--soft);color:var(--ink2);border:1px solid var(--ln)}
+.ux-em{font-size:13.5px}
+.ux-meta{font-size:12px;gap:6px 8px}
+.ux-meta span{padding:2px 10px;border-radius:999px;background:var(--sf2);border:1px solid var(--ln)}
+.ux-meta .ux-ok{background:color-mix(in srgb,#2e9e5b 13%,transparent);border-color:color-mix(in srgb,#2e9e5b 30%,transparent);color:#2a8a58}
+.ux-meta .ux-wait{background:color-mix(in srgb,#d9962b 15%,transparent);border-color:color-mix(in srgb,#d9962b 35%,transparent);color:#a86f14}
+.ux-sum{font-size:12.5px;gap:4px}
+.ux-sel{font-size:14px;font-weight:600}
+.ux-sh h4{font-family:var(--pjs);font-weight:600;font-size:15.5px}
+.ux-sh p{font-size:13px}
+.ux-gt{font-size:13px}
+@media screen and (max-width:860px){
+ .ux-cols,.ux-top{grid-template-columns:54px minmax(0,1fr) 170px 36px}
+ .ux-cols span:nth-child(3){display:none}
+}
+@media screen and (max-width:640px){
+ .ux-cols{display:none}
+ .ux-top{grid-template-columns:48px minmax(0,1fr) 36px;row-gap:12px}
+ .ux-av{width:48px;height:48px}
+ .ux-rolebox{grid-column:1/-1}
+ .ux-rolebox .ux-lbl{display:block}
+}
 </style>
 </body></html>
