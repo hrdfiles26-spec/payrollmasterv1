@@ -2213,7 +2213,7 @@ function nickPhoto(f){return new Promise((res,rej)=>{
  r.readAsDataURL(f)})}
 function nickOpen(){if(document.getElementById('nkov'))return;NKIMG=undefined;
  const cur=((MYA&&MYA.full_name)||'').trim(),o=document.createElement('div');o.id='nkov';o.className='nkov no-print';
- o.innerHTML='<div class="nkb" role="dialog" aria-modal="true" aria-labelledby="nkt"><h3 id="nkt">Edit profile</h3><p>Add a photo and choose the username you want to use.</p><div class="nkp"><div class="nkav" id="nkav"></div><div class="nkpb"><label class="btn o sm" for="nkf" id="nkfl" tabindex="0">Upload photo</label><input type="file" id="nkf" accept="image/*" hidden><button type="button" class="nkrm" id="nkrm">Remove photo</button><small>JPG or PNG. Cropped to a square.</small></div></div><label for="nki">Username</label><input id="nki" maxlength="30" value="'+esc(cur)+'" placeholder="e.g. Ben" autocomplete="off"><div id="nke" class="nke" role="alert"></div><div class="nka"><button type="button" class="btn o" id="nkc">Cancel</button><button type="button" class="btn" id="nks">Save</button></div></div>';
+ o.innerHTML='<div class="nkb" role="dialog" aria-modal="true" aria-labelledby="nkt"><h3 id="nkt">Edit profile</h3><p>Add a photo, a nickname and your name.</p><div class="nkp"><div class="nkav" id="nkav"></div><div class="nkpb"><label class="btn o sm" for="nkf" id="nkfl" tabindex="0">Upload photo</label><input type="file" id="nkf" accept="image/*" hidden><button type="button" class="nkrm" id="nkrm">Remove photo</button><small>JPG or PNG. Cropped to a square.</small></div></div><label for="nkn">Nickname (shown in Chat and Online now)</label><input id="nkn" maxlength="30" value="'+esc(nickOf(ME.sub))+'" placeholder="e.g. Joy" autocomplete="off"><label for="nki" style="margin-top:12px">Name (used in records)</label><input id="nki" maxlength="30" value="'+esc(cur)+'" placeholder="e.g. Ben" autocomplete="off"><div id="nke" class="nke" role="alert"></div><div class="nka"><button type="button" class="btn o" id="nkc">Cancel</button><button type="button" class="btn" id="nks">Save</button></div></div>';
  document.body.appendChild(o);document.addEventListener('keydown',nickKey);nickRender();
  o.addEventListener('mousedown',e=>{if(e.target===o)nickClose()});
  $('nkc').onclick=nickClose;$('nks').onclick=nickSave;
@@ -2221,20 +2221,23 @@ function nickOpen(){if(document.getElementById('nkov'))return;NKIMG=undefined;
  $('nkfl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('nkf').click()}});
  $('nkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('nke').textContent='';
   try{NKIMG=await nickPhoto(f);nickRender()}catch(x){$('nke').textContent=x.message}};
- $('nki').addEventListener('keydown',e=>{if(e.key==='Enter')nickSave()});
- setTimeout(()=>$('nki').focus(),30)}
+ ['nkn','nki'].forEach(x=>$(x).addEventListener('keydown',e=>{if(e.key==='Enter')nickSave()}));
+ setTimeout(()=>$('nkn').focus(),30)}
 async function nickSave(){
- const i=$('nki'),e=$('nke'),b=$('nks'),cur=((MYA&&MYA.full_name)||'').trim(),n=i.value.replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim(),nameChg=n!==cur,picChg=NKIMG!==undefined;
+ const i=$('nki'),e=$('nke'),b=$('nks'),cur=((MYA&&MYA.full_name)||'').trim(),n=i.value.replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim(),nameChg=n!==cur,picChg=NKIMG!==undefined,nn=nickClean($('nkn').value),nickChg=nn!==nickOf(ME.sub);
  if(nameChg&&n.length<2){e.textContent='Enter at least 2 characters for the username.';i.focus();return}
- if(!nameChg&&!picChg){nickClose();return}
+ if(!nameChg&&!picChg&&!nickChg){nickClose();return}
  e.textContent='';b.disabled=true;b.textContent='Saving...';let synced=true;
  try{
+  if(nickChg){try{await api('/rest/v1/rpc/hrd_set_nickname',{method:'POST',body:JSON.stringify({p_nick:nn}),_noQueue:true})}catch(x){throw new Error(nickErr(x))}
+   if(nn)NICK[ME.sub]=nn;else delete NICK[ME.sub];if(MYA)MYA.nickname=nn||null}
   if(picChg){try{await api('/rest/v1/rpc/hrd_set_avatar',{method:'POST',body:JSON.stringify({p_img:NKIMG||null}),_noQueue:true})}
    catch(x){throw new Error(/hrd_set_avatar|could not find|PGRST202|404/i.test(String(x&&x.message))?'Photo upload is not set up yet. Ask the Creator to run the Upgrade SQL (Users & Access).':((x&&x.message)||'Could not save the photo.'))}}
   if(nameChg){const j=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({data:{full_name:n}})});
    ME.user_metadata=Object.assign({},ME.user_metadata||{},(j&&j.user_metadata)||{full_name:n})}
   try{const r=await api('/rest/v1/hrd_access?select=*&user_id=eq.'+ME.sub);if(r&&r[0])MYA=r[0]}catch(_){}
-  if(MYA){if(nameChg){synced=MYA.full_name===n;MYA.full_name=n}if(picChg)MYA.avatar=NKIMG||null}
+  if(MYA){if(nameChg){synced=MYA.full_name===n;MYA.full_name=n}if(picChg)MYA.avatar=NKIMG||null;if(nickChg)MYA.nickname=nn||null}
+  if(nickChg||nameChg){try{setStat(stat())}catch(_){}}
   applyNav();if(PG==='dash')drawDash();nickClose();
   toast(synced?'Profile updated.':'Saved to your login. If others still see the old username, ask the Creator to run the Upgrade SQL.')}
  catch(x){e.textContent=(x&&x.message)||'Could not save. Try again.';b.disabled=false;b.textContent='Save'}}
@@ -2989,12 +2992,20 @@ const catOf=e=>SEP.includes(e.emp_status)?e.emp_status:isExtra(e)?'Extra':stage(
 const DCATS=['Regular','Probationary','Training','Extra','End of Contract','Resigned','AWOL','Terminated'];
 const roleLbl=()=>SUPER||(MYA&&MYA.role==='admin')?'Creator':MYA?(ROLES[MYA.role]||[MYA.role])[0]:'';
 function b0(){try{rqBadge()}catch(e){}const n=(can('sub')?R.filter(r=>r.status==='pending').length:0)+(can('emp')?new Set(alerts().map(a=>a.i)).size:0);const el=$('b0');if(el)el.textContent=n||''}
-const myMeta=()=>({st:stat(),email:ME.email||'',name:(MYA&&MYA.full_name)||'',role:roleLbl(),rk:SUPER?'admin':((MYA&&MYA.role)||''),v:2,at:new Date().toISOString()});
+/* nicknames (Chat + Online now only; records keep using the full name) */
+let NICK={},NKL=false;
+const nickOf=id=>{if(NKL)return NICK[id]||'';if(id===ME.sub)return(MYA&&MYA.nickname)||'';const m=((PRES[id]||{}).metas||[]).slice(-1)[0];return(m&&m.nick)||''};
+const nickClean=v=>String(v||'').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,30);
+const nickErr=x=>/hrd_set_nickname|could not find|PGRST202|404/i.test(String(x&&x.message))?'Nicknames are not set up yet. The Creator needs to run the Nickname SQL (Users & Access).':((x&&x.message)||'Could not save the nickname.');
+async function nickLoad(){try{const a=await api('/rest/v1/rpc/hrd_nicknames',{method:'POST',body:'{}',_quiet:true});if(!Array.isArray(a))return;
+ const n={};a.forEach(x=>{if(x.user_id&&x.nickname)n[x.user_id]=x.nickname});const ch=!NKL||JSON.stringify(n)!==JSON.stringify(NICK);NICK=n;NKL=true;
+ if(ch){if(MYA)MYA.nickname=n[ME.sub]||null;refreshOnline();if(CW)drawMsgs()}}catch(e){}}
+const myMeta=()=>({nick:nickOf(ME.sub),st:stat(),email:ME.email||'',name:(MYA&&MYA.full_name)||'',role:roleLbl(),rk:SUPER?'admin':((MYA&&MYA.role)||''),v:2,at:new Date().toISOString()});
 /* the role shown for another online user comes from his role KEY (rk), so it always follows the current names; a browser still running the old file sends no key, only the old label -> translate it */
 const OLDR={'Staff':'Admin','HR Staff':'HR Head'};
 /* the REAL role of every user (as set in Users & Access): the Creator reads it from the access table, everybody else from the chat user list */
 let RMAP={},RMT=0;
-async function rolesRefresh(){try{let r=null;
+async function rolesRefresh(){nickLoad();try{let r=null;
  if(typeof isAdm==='function'&&isAdm()){const a=await api('/rest/v1/hrd_access?select=user_id,role',{_quiet:true});if(Array.isArray(a))r=a}
  if(!r){const a=await api('/rest/v1/rpc/hrd_chat_users',{method:'POST',body:'{}',_quiet:true});if(Array.isArray(a)&&a.some(x=>x.role!==undefined))r=a}
  if(!r)return;const n={};r.forEach(x=>{if(x.user_id&&x.role)n[x.user_id]=x.role});if(JSON.stringify(n)!==JSON.stringify(RMAP)){RMAP=n;refreshOnline()}}catch(e){}}
@@ -3005,14 +3016,14 @@ function presMsg(d,send){if(d.topic!=='realtime:hrd')return;
  else if(d.event==='presence_diff'&&d.payload){const J=d.payload.joins||{},L=d.payload.leaves||{};
   Object.keys(L).forEach(k=>{if(!PRES[k])return;const gone=new Set((L[k].metas||[]).map(m=>m.phx_ref));PRES[k].metas=(PRES[k].metas||[]).filter(m=>!gone.has(m.phx_ref));if(!PRES[k].metas.length)delete PRES[k]});
   Object.keys(J).forEach(k=>{const was=!!PRES[k];if(!was)PRES[k]={metas:[]};PRES[k].metas=PRES[k].metas.concat(J[k].metas||[]);
-   if(!was&&k!==ME.sub&&presReady){const m=(J[k].metas||[])[0]||{};toast('🟢 '+(m.name||m.email||'A user')+' signed in')}});
+   if(!was&&k!==ME.sub&&presReady){const m=(J[k].metas||[])[0]||{};toast('🟢 '+(nickOf(k)||m.name||m.email||'A user')+' signed in')}});
   refreshOnline()}}
 function onlineUsers(){const L=[];Object.entries(PRES).forEach(([k,v])=>{const ms=v.metas||[],m=ms[ms.length-1]||{};L.push({k,email:m.email||'',name:m.name||'',role:roleOfM(m,k),st:m.st||'online',at:m.at,n:ms.length})});
  if(!L.some(u=>u.k===ME.sub))L.unshift({k:ME.sub,email:ME.email||'',name:(MYA&&MYA.full_name)||'',role:roleLbl(),st:stat(),at:null,n:1});
- L.sort((a,b)=>(b.k===ME.sub)-(a.k===ME.sub)||(a.name||a.email).localeCompare(b.name||b.email));return L}
+ L.forEach(u=>u.nick=nickOf(u.k));L.sort((a,b)=>(b.k===ME.sub)-(a.k===ME.sub)||(a.nick||a.name||a.email).localeCompare(b.nick||b.name||b.email));return L}
 const dn=(name,email)=>String(name||'').trim()||String(email||'').split('@')[0]||'user';
 const myName=()=>dn(MYA&&MYA.full_name,ME.email);
-function onlineHtml(){const L=onlineUsers();return L.map((u,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:11px 0;${i?'border-top:1px solid var(--ln)':''}"><span class="on-dot"${(u.k===ME.sub?stat():u.st)==='busy'?' style="background:#d9962b"':''}></span><div style="flex:1;min-width:0"><b>${esc(dn(u.name,u.email))}</b>${u.k===ME.sub?' <em class="pn" style="margin:0 0 0 6px">You</em>':''}<br><small style="color:var(--mu)">${esc(u.role||'')}${(u.k===ME.sub?stat():u.st)==='busy'?' · Busy':''}</small></div><small style="color:var(--mu);white-space:nowrap">${u.at?'since '+new Date(u.at).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):''}${u.n>1?' · '+u.n+' tabs':''}</small></div>`).join('')||'<p class="empty" style="padding:10px 0">Nobody is online.</p>'}
+function onlineHtml(){const L=onlineUsers();return L.map((u,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:11px 0;${i?'border-top:1px solid var(--ln)':''}"><span class="on-dot"${(u.k===ME.sub?stat():u.st)==='busy'?' style="background:#d9962b"':''}></span><div style="flex:1;min-width:0"><b title="${esc(dn(u.name,u.email))}">${esc(u.nick||dn(u.name,u.email))}</b>${u.k===ME.sub?' <em class="pn" style="margin:0 0 0 6px">You</em>':''}<br><small style="color:var(--mu)">${esc(u.role||'')}${(u.k===ME.sub?stat():u.st)==='busy'?' · Busy':''}</small></div><small style="color:var(--mu);white-space:nowrap">${u.at?'since '+new Date(u.at).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):''}${u.n>1?' · '+u.n+' tabs':''}</small></div>`).join('')||'<p class="empty" style="padding:10px 0">Nobody is online.</p>'}
 function onlineOpen(){if($('onov'))return;RMT=Date.now();rolesRefresh();const o=document.createElement('div');o.className='ov no-print';o.id='onov';o.onclick=e=>{if(e.target===o)o.remove()};
  o.innerHTML=`<div style="min-width:min(420px,92vw)"><div style="display:flex;align-items:center;gap:10px;margin:0 0 6px"><h3 style="margin:0;flex:1;font-family:Georgia,serif;color:var(--h)">Online now <span id="onn" class="pn" style="margin:0 0 0 6px">${onlineUsers().length}</span></h3><button class="btn o sm" onclick="$('onov').remove()">Close</button></div><p class="sub" style="margin:0 0 6px;font-size:13px">Users currently signed in.</p><div id="onl">${onlineHtml()}</div></div>`;document.body.appendChild(o)}
 function refreshOnline(){if(Date.now()-RMT>60000){RMT=Date.now();rolesRefresh()}if(CW){drawList();drawHead()}if(PG!=='dash')return;const a=$('onl'),c=$('onc'),n=$('onn');if(a)a.innerHTML=onlineHtml();if(c)c.textContent=onlineUsers().length;if(n)n.textContent=onlineUsers().length}
@@ -3403,8 +3414,23 @@ async function pfApply(){const ids=new Set([...document.querySelectorAll('#pfm .
   try{await api('/rest/v1/hrd_employees?id=eq.'+x.e.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(b)});ok++}catch(e){bad++}}));toast('Updating… '+ok)}
  try{logAct('Set training / probation dates (hired Sept 2026 onward)','201 Files',ok+' updated'+(bad?', '+bad+' failed':''))}catch(e){}
  const m=$('pfm');if(m)m.remove();await loadE(true);toast('Done: '+ok+' updated'+(bad?', '+bad+' failed':'')+' ✔');drawE()}
+/* who is in the import: one card per name with what will happen, the details on file and look-alike names in 201 Files */
+const rsDist=(a,b)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]};
+function rsLike(n){const part=v=>{const q=resNm(v).split(',');return[dupKey(q[0]),dupKey(q[1]||'').split(' ')[0]]},[s0,f0]=part(n),seen=new Set(),out=[];
+ E.concat(EALL).forEach(e=>{if(!e||seen.has(e.id))return;seen.add(e.id);if(isMgt(e.dept)&&!can('mge'))return;const[s1,f1]=part(e.name);if(s1===s0||(f0&&f1===f0&&rsDist(s0,s1)<=2))out.push(e)});
+ return out.sort((a,b)=>(part(b.name)[1]===f0)-(part(a.name)[1]===f0)||String(a.name).localeCompare(String(b.name)))}
+function rsWho(x){const r=x.r,F=v=>v?atm201D(v):'',lbl=k=>(RSF.find(z=>z[0]===k)||[k,k])[1],
+ G={AWOL:'Absent Without Official Leave',IR:'Immediate Resignation',BA:'Bad Attitude',C:'Case',US:'Unsatisfactory',O:'Other'},C={D:'Done',IP:'In Process',UC:'Unclaimed'},
+ info=[['Position',resPos(r[0])],['Date Hired',F(r[1])],['Date Resigned',F(r[2])],['Clearance',r[3]&&r[3]+(C[r[3]]?' ('+C[r[3]]+')':'')],['Grounds',r[4]&&r[4]+(G[r[4]]?' ('+G[r[4]]+')':'')],['Amount / rate',r[5]!=null&&r[5]!==''?rsFmt(r[5]):''],['Remarks',r[6]],
+  ...['rscash','rslast','rsoth','rsfh','rscoop','rsint','rsrate','rs13','rsrel'].map((k,i)=>[lbl(k),r[7+i]!=null&&r[7+i]!==''?rsFmt(r[7+i]):''])].filter(z=>z[1]),
+ emp=e=>[e.dept||'No department',e.position,e.emp_status||'No status',e.hired?'Hired '+F(e.hired):''].filter(Boolean).join(' · '),
+ like=x.e?[]:rsLike(r[0]),what=x.rh?'Will be marked Returnee':x.e?'Will be set to Resigned':'Will be added as a new employee',k=esc(rsKey(r));
+ return `<div style="border:1px solid var(--ln);border-radius:10px;padding:10px 14px;margin:0 0 8px"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font-size:15.5px">${esc(resNm(r[0]))}</b><div class="sub" style="margin:2px 0 0;font-size:13px">${what}</div></div><button class="btn sm" data-k="${k}" onclick="resImport(this.dataset.k)">⬆ Import</button><button class="btn o sm" data-k="${k}" onclick="rsIgOne(this.dataset.k)">Ignore</button></div>
+ <div style="margin-top:6px;font-size:13px;line-height:1.6">${info.length?info.map(([l,v])=>`<span style="display:inline-block;margin-right:16px"><span style="color:var(--mu)">${esc(l)}:</span> <b>${esc(v)}</b></span>`).join(''):'<span style="color:var(--mu)">No other details in the import list.</span>'}</div>
+ ${x.e?`<div style="margin-top:4px;font-size:13px"><span style="color:var(--mu)">Record in 201 Files:</span> <b>${esc(x.e.name)}</b> · ${esc(emp(x.e))}</div>`:like.length?`<div style="margin-top:6px;font-size:13px;color:#b0792a"><b>⚠ Similar name already in 201 Files. Check if it is the same person:</b>${like.slice(0,5).map(e=>`<div style="color:var(--ink)">• <b>${esc(e.name)}</b> · ${esc(emp(e))}</div>`).join('')}${like.length>5?`<div>…and ${like.length-5} more with a similar name</div>`:''}</div>`:'<div style="margin-top:4px;font-size:13px;color:var(--mu)">No similar name found in 201 Files.</div>'}</div>`}
+function rsIgOne(k){const x=resPlan().todo.find(z=>rsKey(z.r)===k);if(!x)return;if(!confirm('Ignore '+resNm(x.r[0])+'?\n\nThe name will not show in the import again. You can restore it from Ignore….'))return;rsIgSet([k],true)}
 function rsBanner(){if(!isHrE())return'';const p=resPlan();if(!p.todo.length)return'';
- return `<div class="panel" style="max-width:none;margin:0 0 20px;border-left:5px solid #9b59c9"><h3>Resigned employees to import</h3><p class="sub" style="margin:0 0 12px;font-size:14px"><b>${p.upd.length}</b> existing employee(s) will be set to <b>Resigned</b> (their department stays), <b>${p.add.length}</b> not yet in 201 Files will be added${p.reh.length?`, and <b>${p.reh.length}</b> who are still active (came back after resigning) will be marked <b>Returnee</b> — their old resignation goes to History and the current record stays`:''}. Includes amounts received, clearance status (D / IP / UC) and dismissal grounds (AWOL, IR, BA, C, US, O).</p><button class="btn" onclick="resImport()">⬆ Import ${p.todo.length} resigned</button> <button class="btn o" onclick="rsIgOpen()" title="Skip names you already deleted or handled">Ignore…</button></div>`}
+ return `<div class="panel" style="max-width:none;margin:0 0 20px;border-left:5px solid #9b59c9"><h3>Resigned employees to import</h3><p class="sub" style="margin:0 0 12px;font-size:14px"><b>${p.upd.length}</b> existing employee(s) will be set to <b>Resigned</b> (their department stays), <b>${p.add.length}</b> not yet in 201 Files will be added${p.reh.length?`, and <b>${p.reh.length}</b> who are still active (came back after resigning) will be marked <b>Returnee</b> — their old resignation goes to History and the current record stays`:''}. Includes amounts received, clearance status (D / IP / UC) and dismissal grounds (AWOL, IR, BA, C, US, O).</p><div style="max-height:360px;overflow:auto;margin:0 0 6px">${p.todo.map(rsWho).join('')}</div><button class="btn" onclick="resImport()">⬆ Import ${p.todo.length>1?'all '+p.todo.length:p.todo.length} resigned</button> <button class="btn o" onclick="rsIgOpen()" title="Skip names you already deleted or handled">Ignore…</button></div>`}
 const rsKey=r=>'rsx|'+dupKey(resNm(r[0]));
 function rsIgOpen(){const p=resPlan(),ig=RESJ.filter(r=>NDONE.has(rsKey(r))),lb=x=>x.rh?'Mark as Returnee':x.e?'Set to Resigned':'Add as new employee',d=ovl('rsig');
  d.innerHTML=`<div style="${BX};max-width:520px"><h2 style="margin:0 0 4px">Ignore resigned names</h2><p class="sub" style="font-size:13.5px;margin:0 0 12px">An ignored name is skipped by the import and will not show in the banner again. Use it for names you already deleted or handled, for example a wrongly spelled duplicate.</p>
@@ -3421,8 +3447,8 @@ async function rsIgSet(ks,on){if(!isHrE())return;let ok=false;
 function resNotes(r,old,rh){const P=splitN(old),X=P.x;if(rh){const H=histOf(X);H.push(resEntry(r));X.hist=JSON.stringify(H);return joinN(X,P.rest)}const set=(k,v)=>{if(v!=null&&v!=='')X[k]=String(v)};
  set('rsstat',r[3]);set('rsground',r[4]);set('rsrem',r[6]);set('rscash',r[7]);set('rslast',r[8]);set('rsoth',r[9]);set('rsfh',r[10]);set('rscoop',r[11]);set('rsint',r[12]);set('rsrate',r[13]);set('rs13',r[14]);set('rsrel',r[15]);
  if(!X.rate&&r[5]!=null)X.rate=String(r[5]);return joinN(X,P.rest)}
-async function resImport(){if(!isHrE())return;await loadE(true);const p=resPlan();if(!p.todo.length)return toast('Everything is already here.');
- if(!confirm('Import resigned employees?\n\nSet to Resigned: '+p.upd.length+'\nAdd new: '+p.add.length+(p.reh.length?'\nMark as Returnee (old record to History): '+p.reh.length:'')))return;
+async function resImport(only){if(!isHrE())return;await loadE(true);const p=resPlan();if(only){['upd','add','reh','todo'].forEach(f=>p[f]=p[f].filter(x=>rsKey(x.r)===only))}if(!p.todo.length)return toast('Everything is already here.');
+ if(!confirm('Import '+(only?resNm(p.todo[0].r[0]):'resigned employees')+'?\n\nSet to Resigned: '+p.upd.length+'\nAdd new: '+p.add.length+(p.reh.length?'\nMark as Returnee (old record to History): '+p.reh.length:'')))return;
  const aud=HASAUD()?{updated_by:ME.email||null,updated_at:new Date().toISOString()}:{};let bad=0,ok=0;
  try{const fr=await apiAll('/rest/v1/hrd_employees?select=id,name&order=name'),have=new Set((Array.isArray(fr)?fr:[]).map(x=>dupKey(resNm(x.name))));
   if(!Array.isArray(fr)||!fr.length){alert('Could not verify existing names, so nothing was added. Please refresh and try again.');return}
@@ -4237,16 +4263,16 @@ function vcmOpen(el,id){vcmClose();const s=(STF||[]).find(x=>String(x.id)===Stri
  p.innerHTML=`<div class="vh"><b>Vale comment</b><span>${esc(s.name)}</span><button type="button" title="Close" onclick="vcmClose()">✕</button></div><textarea id="vcmp_ta" rows="3" maxlength="300" placeholder="Type a comment about this Vale / balance…" oninput="vcmSet('${id}',this.value)">${esc(vlCm(s))}</textarea><small>Not printed · shown only in the Excel export</small>`;
  document.body.appendChild(p);const x=Math.max(8,Math.min(r.left,innerWidth-308));let y=r.bottom+6;if(y+170>innerHeight)y=Math.max(8,r.top-176);p.style.left=x+'px';p.style.top=y+'px';
  if(!window.__vcmL){window.__vcmL=1;document.addEventListener('mousedown',e=>{const q=document.getElementById('vcmpop');if(q&&!q.contains(e.target)&&!(e.target.closest&&e.target.closest('input.pi[id$="_bal"]')))vcmClose()},true);document.addEventListener('keydown',e=>{if(e.key==='Escape')vcmClose()});document.addEventListener('scroll',e=>{const q=document.getElementById('vcmpop');if(q&&!q.contains(e.target))vcmClose()},true)}}
-const vlsAfter=c=>c.ob>0?fm(Math.max(0,r2(c.ob-Math.min(c.a,c.ob)))):'';
+const vlsAfter=c=>c.ob>0?fm(vbMan()?c.ob:Math.max(0,r2(c.ob-Math.min(c.a,c.ob)))):'';
 const vlsMsg=c=>{const l=vlLbl[c.st];return l?`<span style="color:${l[1]};font-weight:600">${l[0]}${c.st==='short'?' · only '+fm(c.ob)+' will be deducted':''}</span>`:''};
 function vlsRowUpd(s){const c=vlStat(s,pLastH(PF)),a=$('vls_a_'+s.id),t=$('vls_s_'+s.id);if(a)a.textContent=vlsAfter(c);if(t)t.innerHTML=vlsMsg(c)}
 function vlsClose(){if(VLS&&VLS.x&&!pCfm())return;const c=VLS;VLS=null;if(c){if(c.c==='null')delete PDS._vale;else PDS._vale=JSON.parse(c.c);PP.open=c.o;if(c.x){toast('Changes were not saved.');if(PV==='form'){(STF||[]).filter(s=>pInF(s,PF)).forEach(vlApplyRow);pCalc()}}}const m=$('vlsm');if(m)m.remove()}
 function vlsDraw(){const d=$('vlsm');if(!d)return;const h=pLastH(PF),L=pOrdL(),tot=L.reduce((t,s)=>t+vlsShown(s,h),0);
- d.innerHTML=`<div style="${BX};max-width:900px"><div style="display:flex;gap:10px;align-items:center"><h2 style="flex:1">Vale · ${esc(PF)}</h2><button class="btn o sm" onclick="vlsClose()">Close</button></div><p class="sub"><b>1.</b> Enter the total Vale (the amount the employee still owes). <b>2.</b> Enter the deduction per payroll. The balance is automatic: every cutoff the deduction is subtracted from it and the new balance carries over to the next cutoffs until it reaches zero. When the balance is lower than the deduction, only the remaining balance is deducted; once it is zero, nothing is deducted and a notice is shown. The Vale and balance columns in the form are locked. Changes are applied automatically to new payrolls; for a payroll that is already open or saved, press “Save” to apply them.</p><p class="sub" style="margin-top:-6px"><b>Comment</b> (optional): a note about the employee’s Vale / balance. You can type it here or in the payroll form (same text). It is saved with the payroll, <b>not printed</b>, and only appears in the <b>Excel export</b> (last column, “Vale Comment”).</p><div style="display:flex;gap:8px;margin:0 0 12px"><span style="flex:1"></span><button class="btn sm" onclick="vlsApply()">✔ Save</button></div>${stBox('vlsm')}<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:left"><th>Name</th><th>Class</th><th>Total Vale (balance)</th><th>Deduction per payroll</th><th style="text-align:right">Balance after this payroll</th><th>Status</th><th>Comment <small style="font-weight:400;color:#66738a">(export only)</small></th></tr>${L.map(s=>{const v=vlsShown(s,h),c=vlStat(s,h);return`<tr style="border-top:1px solid var(--ln)"><td style="white-space:nowrap">${esc(s.name)}</td><td style="white-space:nowrap;color:#66738a">${esc(pGrp(s)||PF)}</td><td><input class="fi" type="number" step="any" style="width:110px;padding:5px" value="${c.ob||''}" onchange="vlsB('${s.id}',this.value)"></td><td><input class="fi" type="number" step="any" style="width:110px;padding:5px" value="${v||''}" onchange="vlsF('${s.id}',this.value)"></td><td id="vls_a_${s.id}" style="text-align:right">${vlsAfter(c)}</td><td id="vls_s_${s.id}" style="font-size:12px">${vlsMsg(c)}</td><td><input class="fi" type="text" maxlength="300" placeholder="Add a comment…" style="width:240px;padding:5px" id="vls_c_${s.id}" value="${esc(vlCm(s))}" oninput="vcmSet('${s.id}',this.value)"></td></tr>`}).join('')}<tr style="border-top:2px solid var(--ln2);font-weight:700"><td>Total</td><td id="vls_t">${fm(tot)}</td><td></td><td></td><td></td><td></td></tr></table></div></div>`;stF('vlsm')}
+ d.innerHTML=`<div style="${BX};max-width:900px"><div style="display:flex;gap:10px;align-items:center"><h2 style="flex:1">Vale · ${esc(PF)}</h2><button class="btn o sm" onclick="vlsClose()">Close</button></div><p class="sub"><b>1.</b> Enter the total Vale (the amount the employee still owes). <b>2.</b> Enter the deduction per payroll. From the Dec 2, 2026 cutoff onward, the balance is not deducted automatically: the last balance is copied, and you type the deduction in the Bal. cell (e.g. -500). When the balance is lower than the deduction, only the remaining balance is deducted; once it is zero, nothing is deducted and a notice is shown. The Vale and balance columns in the form are locked. Changes are applied automatically to new payrolls; for a payroll that is already open or saved, press “Save” to apply them.</p><p class="sub" style="margin-top:-6px"><b>Comment</b> (optional): a note about the employee’s Vale / balance. You can type it here or in the payroll form (same text). It is saved with the payroll, <b>not printed</b>, and only appears in the <b>Excel export</b> (last column, “Vale Comment”).</p><div style="display:flex;gap:8px;margin:0 0 12px"><span style="flex:1"></span><button class="btn sm" onclick="vlsApply()">✔ Save</button></div>${stBox('vlsm')}<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:left"><th>Name</th><th>Class</th><th>Total Vale (balance)</th><th>Deduction per payroll</th><th style="text-align:right">Balance after this payroll</th><th>Status</th><th>Comment <small style="font-weight:400;color:#66738a">(export only)</small></th></tr>${L.map(s=>{const v=vlsShown(s,h),c=vlStat(s,h);return`<tr style="border-top:1px solid var(--ln)"><td style="white-space:nowrap">${esc(s.name)}</td><td style="white-space:nowrap;color:#66738a">${esc(pGrp(s)||PF)}</td><td><input class="fi" type="number" step="any" style="width:110px;padding:5px" value="${c.ob||''}" onchange="vlsB('${s.id}',this.value)"></td><td><input class="fi" type="number" step="any" style="width:110px;padding:5px" value="${v||''}" onchange="vlsF('${s.id}',this.value)"></td><td id="vls_a_${s.id}" style="text-align:right">${vlsAfter(c)}</td><td id="vls_s_${s.id}" style="font-size:12px">${vlsMsg(c)}</td><td><input class="fi" type="text" maxlength="300" placeholder="Add a comment…" style="width:240px;padding:5px" id="vls_c_${s.id}" value="${esc(vlCm(s))}" oninput="vcmSet('${s.id}',this.value)"></td></tr>`}).join('')}<tr style="border-top:2px solid var(--ln2);font-weight:700"><td>Total</td><td id="vls_t">${fm(tot)}</td><td></td><td></td><td></td><td></td></tr></table></div></div>`;stF('vlsm')}
 function vlsB(id,v){const s=STF.find(x=>x.id===id);if(!s)return;PP.open={...(PP.open||{}),[id]:{...((PP.open||{})[id]||{}),vale:pn(v)}};if(VLS)VLS.x=1;vlsRowUpd(s);vlsTot();if(PV==='form'){vlApplyRow(s);pDirty();pCalc()}}
 function vlNote(){if(PP.runId||!STF)return'';const h=pLastH(PF),M={done:[],short:[],nobal:[],last:[]};pOrdL().forEach(s=>{const c=vlStat(s,h);if(M[c.st])M[c.st].push([s,c])});
  const li=(k,f)=>M[k].map(([s,c])=>`<li>${f(esc(s.name),c)}</li>`).join('');
- const H=li('done',n=>`<b>${n}</b>: Vale is fully paid (balance is zero), so nothing will be deducted. Remove the Vale amount or enter a new balance.`)+li('short',(n,c)=>`<b>${n}</b>: the balance (${fm(c.ob)}) is lower than the Vale amount (${fm(c.a)}). Only ${fm(c.ob)} will be deducted.`)+li('nobal',(n,c)=>`<b>${n}</b>: has a Vale amount of ${fm(c.a)} but no balance, so nothing will be deducted. Enter a balance.`)+li('last',(n,c)=>`<b>${n}</b>: this is the final deduction (${fm(c.ob)}); the balance will be zero afterwards.`);
+ const H=li('done',n=>`<b>${n}</b>: Vale is fully paid (balance is zero), so nothing will be deducted. Remove the Vale amount or enter a new balance.`)+li('short',(n,c)=>`<b>${n}</b>: the balance (${fm(c.ob)}) is lower than the Vale amount (${fm(c.a)}). Only ${fm(c.ob)} will be deducted.`)+li('nobal',(n,c)=>`<b>${n}</b>: has a Vale amount of ${fm(c.a)} but no balance, so nothing will be deducted. Enter a balance.`)+li('last',(n,c)=>`<b>${n}</b>: this is the final deduction (${fm(c.ob)}); remember to deduct it in the Bal. cell.`);
  return H?`<div class="panel no-print" style="max-width:none;margin:0 0 14px;border-left:4px solid #b0792a"><h3 style="margin:0 0 6px">⚠ Vale: please review before saving</h3><ul style="margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.6">${H}</ul><button class="btn o sm" onclick="vlsOpen()">💵 Open Vale to adjust</button></div>`:''}
 function vlsTot(){const e=$('vls_t');if(e){const h=pLastH(PF);e.textContent=fm((STF||[]).filter(s=>pInF(s,PF)).reduce((t,s)=>t+vlsShown(s,h),0))}}
 function vlsF(id,v){const s=STF.find(x=>x.id===id);if(!s)return;PDS._vale=PDS._vale||{};PDS._vale.m=PDS._vale.m||{};PDS._vale.m[pKey(s)]=pn(v);if(VLS)VLS.x=1;vlsRowUpd(s);vlsTot();if(PV==='form'){vlApplyRow(s);pDirty();pCalc()}}
@@ -4529,7 +4555,9 @@ function pHeld(s){try{return !!(PP&&PP.rows&&PP.rows[s.id]&&PP.rows[s.id].hold)}
 const pHoldK=t=>{t=String(t||'');return /awol/i.test(t)?'awol':/resign/i.test(t)?'resign':/end\s*of\s*contract/i.test(t)?'eoc':'hold'};
 const pHoldX={awol:{fill:'FFFBD9D6',col:'FFA3302A'},resign:{fill:'FFEAD9F5',col:'FF6A2F94'},eoc:{fill:'FFFDE4CC',col:'FF9A4A05'},hold:{fill:'FFFFF1B8',col:'FF7A5B00'}};
 function pVals(s,raw){const v=pVals0(s);if(!pHeld(s))return v;if(raw)return{...v,pay:0,ft:0,tot:0,net:0};const z={};Object.keys(v).forEach(k=>{z[k]=(k==='sbal'||k==='hbal')?v[k]:0});return z}
-function pVals0(s){const r=pRow(s),HLD=pCanon(PP.title||PF)==='HAULING',g=k=>((PP.hc||[]).includes(k)&&!(HLD&&k!=='ps'&&k!=='coop'))?0:pn(r[k]),o=(PP.open&&PP.open[s.id])||{},ov=k=>r[k]!=null&&r[k]!=='',pay=PP.m==='g'?(pGPD(s)?(ov('days')?r2(pRate(s)*pn(r.days)):(ov('pay')?pn(r.pay):0)):(ov('days')?r2(pRate(s)/pFDs(s)*pn(r.days)):(ov('pay')?pn(r.pay):(pNb()?0:pRate(s))))):r2(pRate(s)*g('days')),xs=(PP.xc||[]).reduce((a,c)=>a+(c.m==='add'?1:c.m==='less'?-1:0)*g(c.id),0),mt=pCanon(PP.title||PF)==='MAINTENANCE',fl=r2(pay+g('adj')+xs-g('vale')-g('sss')-g('phic')-g('hdmf')-(HLD?0:g('ded'))-g('tax')-g('ps')),tot=r2(fl+(HLD?0:g('ded'))),net=r2(fl-g('coop')-(HLD?g('ded'):0)),ba=Math.max(0,r2(pn(o.vale)-g('vale'))),ca=Math.max(0,r2(pn(o.coop)-g('coop'))),sb=o.sloan!=null&&o.sloan!==''?Math.max(0,r2(pn(o.sloan)-g('e_sloan'))):null,hb=o.hloan!=null&&o.hloan!==''?Math.max(0,r2(pn(o.hloan)-g('e_hloan'))):null;
+/* Vale Bal.: cutoffs starting Dec 2, 2026 onward copy the last balance as is; the user deducts by hand. Older cutoffs keep the old computation. */
+function vbMan(){return String((PP&&PP.from)||'')>='2026-12-02'}
+function pVals0(s){const r=pRow(s),HLD=pCanon(PP.title||PF)==='HAULING',g=k=>((PP.hc||[]).includes(k)&&!(HLD&&k!=='ps'&&k!=='coop'))?0:pn(r[k]),o=(PP.open&&PP.open[s.id])||{},ov=k=>r[k]!=null&&r[k]!=='',pay=PP.m==='g'?(pGPD(s)?(ov('days')?r2(pRate(s)*pn(r.days)):(ov('pay')?pn(r.pay):0)):(ov('days')?r2(pRate(s)/pFDs(s)*pn(r.days)):(ov('pay')?pn(r.pay):(pNb()?0:pRate(s))))):r2(pRate(s)*g('days')),xs=(PP.xc||[]).reduce((a,c)=>a+(c.m==='add'?1:c.m==='less'?-1:0)*g(c.id),0),mt=pCanon(PP.title||PF)==='MAINTENANCE',fl=r2(pay+g('adj')+xs-g('vale')-g('sss')-g('phic')-g('hdmf')-(HLD?0:g('ded'))-g('tax')-g('ps')),tot=r2(fl+(HLD?0:g('ded'))),net=r2(fl-g('coop')-(HLD?g('ded'):0)),ba=vbMan()?pn(o.vale):Math.max(0,r2(pn(o.vale)-g('vale'))),ca=Math.max(0,r2(pn(o.coop)-g('coop'))),sb=o.sloan!=null&&o.sloan!==''?Math.max(0,r2(pn(o.sloan)-g('e_sloan'))):null,hb=o.hloan!=null&&o.hloan!==''?Math.max(0,r2(pn(o.hloan)-g('e_hloan'))):null;
  return{...Object.fromEntries((PP.xc||[]).map(c=>[c.id,g(c.id)])),pay,adj:g('adj'),vale:g('vale'),bal:ov('bal')?g('bal'):ba,sss:g('sss'),phic:g('phic'),hdmf:g('hdmf'),ded:g('ded'),tax:g('tax'),ps:g('ps'),coop:g('coop'),cbal:ov('cbal')?g('cbal'):ca,lbal:pn(o.coop),sbal:sb,hbal:hb,tot,net,ft:fl}}
 // Balance: Bal. = opening balance (from the previous saved payroll) - Vale/COOP deducted now. Type in Bal. to override; clear it to return to auto.
 const pFo=d=>pCanon(!d||!d.folder||d.folder==='ALL'?'FM | VM':d.folder);
@@ -4731,6 +4759,33 @@ function xbPrint(c){if(!pxCan('exp'))return pxNo();c=c===1;if(!PP.runId||PP.dirt
 addEventListener('afterprint',()=>document.body.classList.remove('xb-only'));
 /* Auto remark: when the days entered are not the employee's fixed days, Remarks shows the actual days (only fills an empty / auto remark, never a typed one) */
 function pDaysRem(id){const s=(STF||[]).find(x=>x.id===id);if(!s||PP.m!=='g'||isMg(PF))return;const r=PP.rows[id]=PP.rows[id]||{};if(r.rem&&!r.remD)return;const pd=pGPD(s),d=pn(r.days),f=pd?7:pFDs(s),t=(r.days!=null&&r.days!==''&&d!==f)?dy3(d)+' day'+(d===1?'':'s')+(pd?'':' (fixed '+f+')'):'';if(String(r.rem||'')===t)return;if(t){r.rem=t;r.remD=1}else{delete r.rem;delete r.remD}const a=$('i_'+id+'_rem');if(a)a.value=t;const b=$('pt_'+id+'_rem');if(b)b.textContent=t;const c=document.querySelector('#dysm .dk[data-id="'+id+'"]');if(c){c.value=t;c.defaultValue=t}}
+/* Vale Bal.: Excel-like + / - inside the cell */
+function vbFocus(el,id){const r=(PP.rows||{})[id]||{};el._res=el.value;el._raw=r.bal;
+ if(r.bfx&&vbCalc(r.bfx,'')===String(+el.value||0))el.value=r.bfx;el.dataset.p=el.value}
+function vbIn(id,k,v){if(/^(\d+(\.\d*)?)?$/.test(v.trim()))pIn(id,k,v.trim())}
+function vbExpr(t,base){t=String(t).replace(/[\s,]/g,'').replace(/^=/,'');
+ return /^[+-]/.test(t)?(String(base).replace(/[\s,]/g,'')||'0')+t:t}
+function vbCalc(t,base){t=vbExpr(t,base);if(t==='')return'';
+ if(!/^\d*\.?\d+([+-]\d*\.?\d+)*$/.test(t))return null;
+ return String(Math.max(0,Math.round(t.match(/[+-]?\d*\.?\d+/g).reduce((a,n)=>a+Number(n),0)*100)/100))}
+function vbDone(el,id){const x=vbExpr(el.value,el.dataset.p),v=vbCalc(x,'');
+ if(v===null){el.value=el.dataset.p;pIn(id,'bal',el._raw??'');toast('Invalid entry. Example: -500 or 5000-500');return}
+ const r=(PP.rows[id]=PP.rows[id]||{}),o={pp:PP,id,bal:el._raw,bfx:r.bfx,t:Date.now()};if(String(o.bal??'')!==v||(o.bfx||'')!==(/\d[+-]/.test(x)?x:''))VBU.push(o);if(/\d[+-]/.test(x))r.bfx=x;else delete r.bfx;
+ el._res=el._raw=v;el.dataset.p=r.bfx||v;el.value=el.dataset.p;pIn(id,'bal',v);if(document.activeElement!==el)el.value=v}
+function vbBlur(el,id){if(el.value===el.dataset.p){const r=(PP.rows||{})[id];if(r&&r.bal!==el._raw)pIn(id,'bal',el._raw??'')}el.value=el._res??el.value}
+/* Ctrl+Z for the Vale Bal. cells: first cancels what is being typed, then undoes the last saved-in-cell changes one by one */
+const VBU=[];
+function vbShow(id){const el=document.getElementById('i_'+id+'_bal'),s=(STF||[]).find(x=>String(x.id)===String(id));if(!el||!s)return;const r=pRow(s),res=String(r.bal!=null&&r.bal!==''?r.bal:(pVals(s,1).bal||''));
+ el._res=res;el._raw=r.bal;el.value=document.activeElement===el&&r.bfx?r.bfx:res;el.dataset.p=el.value}
+function vbUndo(e){if(!(e.ctrlKey||e.metaKey)||e.shiftKey||String(e.key).toLowerCase()!=='z')return;
+ const t=e.target,bal=t.matches&&t.matches('input.pi[id$="_bal"]:not([id$="_cbal"])');
+ if(!bal&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'))return;
+ if(bal&&t.value!==t.dataset.p){e.preventDefault();const id=t.id.slice(2,-4);t.value=t.dataset.p;pIn(id,'bal',t._raw??'');return}
+ while(VBU.length&&VBU[VBU.length-1].pp!==PP)VBU.pop();
+ if(!VBU.length||!document.getElementById('i_'+VBU[VBU.length-1].id+'_bal'))return;
+ e.preventDefault();const o=VBU.pop(),r=(PP.rows[o.id]=PP.rows[o.id]||{});if(o.bfx)r.bfx=o.bfx;else delete r.bfx;pIn(o.id,'bal',o.bal??'');vbShow(o.id);pDirty();pCalc()}
+document.addEventListener('keydown',vbUndo);
+function vbKey(e){if(e.key!=='Enter')return;const el=e.target;pDayKey(e);if(document.activeElement===el)el.blur()}
 function pIn(id,k,v){(PP.rows[id]=PP.rows[id]||{})[k]=v;if(k==='rem'){delete PP.rows[id].remA;delete PP.rows[id].remD}const e=document.getElementById('pt_'+id+'_'+k);if(e)e.textContent=v;
  if(k==='days'){const m=document.querySelector('#dysm .dy[data-id="'+id+'"]');if(m&&m.value!==String(v)){m.value=String(v);m.defaultValue=m.value;try{dysPrev(id)}catch(x){}}}
  try{const sv=String(v==null?'':v),act=document.activeElement,put=el=>{if(el&&el!==act&&el.value!==sv){el.value=sv;el.defaultValue=sv;return 1}};
@@ -6493,7 +6548,7 @@ function drawForm0(){
  const t=(s,k)=>{const v=k==='acct'?pAcctV(s):(pRow(s)[k]??'');if(k==='rem'||k==='arem')return`<td class="k_${k}"><input class="pi t hp" title="${k==='arem'?'Attendance remarks (leave / absent / off with the day) · filled by Sync to Payroll in Attendance. You can also type here.':'Type the remarks here'}" value="${esc(v)}" oninput="pIn('${s.id}','${k}',this.value)"><span class="pt" id="pt_${s.id}_${k}">${esc(v)}</span></td>`;return`<td class="k_${k}"><input class="pi t hp plk" readonly tabindex="-1" title="Locked · edit in ✏️ Entries" value="${esc(v)}"><span class="pt" id="pt_${s.id}_${k}">${esc(v)}</span></td>`};
  const gp=s=>{const r=pRow(s),v=pVals(s,1);return`<td class="k_pay"><input class="pi plk" id="i_${s.id}_pay" type="number" step="any" readonly tabindex="-1" title="Locked · ${pGPD(s)?'Daily rate × days':'Gross ÷ fixed days × days'} (enter days in 📅 Days)" value="${esc(v.pay||'')}"></td>`};
  const cv=(s,k,b)=>`<td id="c_${s.id}_${k}" class="cv k_${k}${b?' b':''}">${pf(pVals(s,1)[k])}</td>`;
- const nb=(s,k)=>{const r=pRow(s),v=pVals(s,1),o=((PP.open&&PP.open[s.id])||{})[k==='bal'?'vale':'coop'];return`<td class="k_${k}"><input class="pi${k==='bal'&&vlCm(s)?' hasvcm':''}" id="i_${s.id}_${k}" type="number" step="any" onwheel="this.blur()" onkeydown="pDayKey(event)"${k==='bal'?` onclick="vcmOpen(this,'${s.id}')"`:''} title="Opening: ${fm(o)} · Type to change it; clear it to go back to automatic" value="${esc(r[k]!=null&&r[k]!==''?r[k]:(v[k]||''))}" oninput="pIn('${s.id}','${k}',this.value)"></td>`};
+ const nb=(s,k)=>{const r=pRow(s),v=pVals(s,1),o=((PP.open&&PP.open[s.id])||{})[k==='bal'?'vale':'coop'];return`<td class="k_${k}"><input class="pi${k==='bal'&&vlCm(s)?' hasvcm':''}" id="i_${s.id}_${k}" ${k==='bal'?`type="text" autocomplete="off" onfocus="vbFocus(this,'${s.id}')" onkeydown="vbKey(event)" onchange="vbDone(this,'${s.id}')" onblur="vbBlur(this,'${s.id}')" onclick="vcmOpen(this,'${s.id}')"`:`type="number" step="any" onwheel="this.blur()" onkeydown="pDayKey(event)"`} title="Opening: ${fm(o)} · Type to change it; clear it to go back to automatic" value="${esc(r[k]!=null&&r[k]!==''?r[k]:(v[k]||''))}" oninput="${k==='bal'?'vbIn':'pIn'}('${s.id}','${k}',this.value)"></td>`};
  const lb=s=>`<td class="k_lbal"><input class="pi" id="i_${s.id}_lbal" type="number" step="any" onwheel="this.blur()" onkeydown="pDayKey(event)" title="Total COOP / loan balance before this payroll · type to change" value="${esc(pVals(s,1).lbal||'')}" oninput="pLbSet('${s.id}',this.value)"></td>`;
  const sr=(p,l,c)=>`<tr class="${c}"><td>${l}</td>${PP.m==='g'?'':'<td></td>'}${cols.map(q=>['days','fd','pd','rem','arem','acct'].includes(q.k)?`<td class="k_${q.k}"></td>`:`<td id="${p}_${q.k}" class="k_${q.k}">-</td>`).join('')}<td class="no-print"></td></tr>`;
  const fx=s=>`<td class="k_fd"><input class="pi plk" id="i_${s.id}_fd" type="number" step="any" readonly tabindex="-1" title="Fixed days · edit in 📅 Days" value="${pGPD(s)?'':esc(pFDs(s)||'')}"></td>`;
@@ -8005,6 +8060,25 @@ begin
 end $$;
 revoke all on function public.hrd_set_avatar(text) from public, anon;
 grant execute on function public.hrd_set_avatar(text) to authenticated;`;
+const USQLNK=`-- Nicknames: shown in Chat and Online now. A user sets their own; a Creator can set anyone's.
+alter table public.hrd_access add column if not exists nickname text;
+create or replace function public.hrd_set_nickname(p_nick text, p_user uuid default null) returns void language plpgsql security definer set search_path=public as $$
+declare v text := nullif(btrim(coalesce(p_nick,'')),''); u uuid := coalesce(p_user,auth.uid());
+begin
+  if auth.uid() is null then raise exception 'Not signed in'; end if;
+  if u<>auth.uid() and not coalesce(public.hrd_is_admin(),false) then raise exception 'Only a Creator can change the nickname of another user'; end if;
+  if length(v)>30 or v ~ '[<>]' then raise exception 'Invalid nickname'; end if;
+  if v is not null and exists(select 1 from public.hrd_access where user_id<>u and lower(nickname)=lower(v)) then raise exception 'That nickname is already used by another user'; end if;
+  update public.hrd_access set nickname=v where user_id=u;
+  if not found then raise exception 'User not found'; end if;
+end $$;
+revoke all on function public.hrd_set_nickname(text,uuid) from public, anon;
+grant execute on function public.hrd_set_nickname(text,uuid) to authenticated;
+create or replace function public.hrd_nicknames() returns table(user_id uuid,nickname text)
+  language sql stable security definer set search_path=public as $$
+  select user_id,nickname from public.hrd_access where nickname is not null $$;
+revoke all on function public.hrd_nicknames() from public, anon;
+grant execute on function public.hrd_nicknames() to authenticated;`;
 const USQL6=`-- Account deletion: a user can delete their own account; admin delete also clears sessions + access row
 create or replace function public.hrd_delete_user(p_user uuid) returns void language plpgsql security definer set search_path=public as $$
 begin
@@ -8036,7 +8110,7 @@ begin
 end $$;
 revoke all on function public.hrd_delete_me() from public, anon;
 grant execute on function public.hrd_delete_me() to authenticated;`;
-const USQLALL=USQL+'\n\n'+USQL2+'\n\n'+USQL3+'\n\n'+USQL6+'\n\n'+USQL4+'\n\n'+USQL5+'\n\n'+NSQL;
+const USQLALL=USQL+'\n\n'+USQL2+'\n\n'+USQL3+'\n\n'+USQL6+'\n\n'+USQL4+'\n\n'+USQL5+'\n\n'+USQLNK+'\n\n'+NSQL;
 // ===== LIVE SYNC =====
 let RT=null,RTT=null,RTH=null,LQ={},uDirty=false,uNote='';
 const typing=()=>{const a=document.activeElement;return!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('main').contains(a))};
@@ -8134,10 +8208,10 @@ function chatRead(k){const ids=cUnreadIds(k);if(!ids.length)return;const ms=CM.f
 function markSeen(k){const s=cSeen(),l=cMsgs(k).slice(-1)[0];s[k]=l?l.created_at:new Date().toISOString();try{localStorage['hrd_cs_'+ME.sub]=JSON.stringify(s)}catch(e){}if(CRB&&!document.hidden)chatRead(k)}
 const tcase=s=>String(s||'').toLowerCase().replace(/(^|[\s.\-'’(\/])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase());
 const cfirst=(nm,em)=>{const n=String(nm||'').trim();if(!n)return dn(nm,em);if(n.indexOf(',')>0){const f=n.split(',')[1].trim().split(/\s+/)[0];if(f)return f}const p=n.split(/\s+/);if(p.length<2)return p[0];let i=1;while(i<p.length-1&&/^(de|del|dela|delos|delas|la|los|san|santa|van|von)$/i.test(p[i-1]))i++;return p[i]};
-const cname=id=>{if(id==='all')return'Team chat';const u=CU.find(x=>x.user_id===id);return u?tcase(cfirst(u.full_name,u.email)):'User'};
+const cname=id=>{if(id==='all')return'Team chat';if(nickOf(id))return nickOf(id);const u=CU.find(x=>x.user_id===id);return u?tcase(cfirst(u.full_name,u.email)):'User'};
 const cst=id=>id===ME.sub?stat():PRES[id]?(((PRES[id].metas||[]).slice(-1)[0]||{}).st==='busy'?'busy':'online'):'offline';
 function chatBadge(){const el=$('b8');const n=['all',...CU.filter(u=>u.user_id!==ME.sub).map(u=>u.user_id)].reduce((t,k)=>t+cUnread(k),0);if(el)el.textContent=n||'';const f=$('b9');if(f)f.textContent=n||'';if(!chatBadge.t0)chatBadge.t0=document.title.replace(/^\(\d+\)\s*/,'');document.title=(n?'('+n+') ':'')+chatBadge.t0}
-async function chatLoad(){try{CU=await api('/rest/v1/rpc/hrd_chat_users',{method:'POST',body:'{}'});const fresh=(await api('/rest/v1/hrd_chat?select=*&order=id.desc&limit=500')).reverse();CM=fresh.concat(CM.filter(m=>m.tmp));CON=true;CERR='';try{await api('/rest/v1/hrd_chat?select=read_by&limit=1');CRB=true}catch(e){CRB=false}try{await api('/rest/v1/hrd_chat?select=hidden_by&limit=1');CHD=true}catch(e){CHD=false}try{await api('/rest/v1/rpc/hrd_chat_unsend',{method:'POST',body:JSON.stringify({p_id:0})});CUS=true}catch(e){CUS=false}try{await api('/rest/v1/rpc/hrd_chat_edit',{method:'POST',body:JSON.stringify({p_id:0,p_body:'x'})});CED=true}catch(e){CED=false}}catch(e){CON=false;CERR=e.message}}
+async function chatLoad(){await nickLoad();try{CU=await api('/rest/v1/rpc/hrd_chat_users',{method:'POST',body:'{}'});const fresh=(await api('/rest/v1/hrd_chat?select=*&order=id.desc&limit=500')).reverse();CM=fresh.concat(CM.filter(m=>m.tmp));CON=true;CERR='';try{await api('/rest/v1/hrd_chat?select=read_by&limit=1');CRB=true}catch(e){CRB=false}try{await api('/rest/v1/hrd_chat?select=hidden_by&limit=1');CHD=true}catch(e){CHD=false}try{await api('/rest/v1/rpc/hrd_chat_unsend',{method:'POST',body:JSON.stringify({p_id:0})});CUS=true}catch(e){CUS=false}try{await api('/rest/v1/rpc/hrd_chat_edit',{method:'POST',body:JSON.stringify({p_id:0,p_body:'x'})});CED=true}catch(e){CED=false}}catch(e){CON=false;CERR=e.message}}
 async function chatReload(){await chatLoad();if(CON)rtStart();chatClose();chatOpen()}
 function chatNotify(t,b){try{if(document.hidden&&window.Notification&&Notification.permission==='granted'){const n=new Notification(t,{body:b,tag:'hrd-chat'});n.onclick=()=>{window.focus();n.close()}}}catch(e){}}
 async function chatRefreshRB(){if(!CRB)return false;const tot=CU.filter(u=>u.user_id!==ME.sub).length;
@@ -8160,7 +8234,7 @@ function setStat(v){try{localStorage.hrd_st=v}catch(e){}
  if(RT&&RT.readyState===1)RT.send(JSON.stringify({topic:'realtime:hrd',event:'presence',payload:{type:'presence',event:'track',payload:myMeta()},ref:'st'+Date.now()}));
  if(CW){drawList();drawHead()}refreshOnline()}
 function drawList(){const el=$('cl');if(!el)return;const o={online:0,busy:1,offline:2};
- const L=CU.filter(u=>u.user_id!==ME.sub).map(u=>({id:u.user_id,n:tcase(cfirst(u.full_name,u.email)),s:cst(u.user_id)})).sort((a,b)=>o[a.s]-o[b.s]||a.n.localeCompare(b.n));
+ const L=CU.filter(u=>u.user_id!==ME.sub).map(u=>({id:u.user_id,n:cname(u.user_id),s:cst(u.user_id)})).sort((a,b)=>o[a.s]-o[b.s]||a.n.localeCompare(b.n));
  const row=(id,n,s)=>{const c=CSL[s]||['#2e9e5b'],u=cUnread(id),lm=cMsgs(id).slice(-1)[0],pv=lm?(lm.from_id===ME.sub?'You: ':(id==='all'?cname(lm.from_id)+': ':''))+cPv(lm.body).replace(/\s+/g,' ').slice(0,44):(s?c[1]:'Everyone');return `<div class="cr${id===CP?' on':''}${u?' un':''}" onclick="chatPick('${id}')"><span class="cd" style="background:${c[0]}" title="${s?c[1]:''}"></span><div style="flex:1;min-width:0"><b>${esc(n)}</b><br><small class="pv"${u?' style="font-weight:700;color:var(--ink)"':''}>${esc(pv)}</small></div>${u?`<i class="cb" title="Unread messages">${u}</i>`:''}</div>`};
  const hd=t=>`<div style="padding:8px 14px 5px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mu);background:var(--sf2);border-bottom:1px solid var(--ln)">${t}</div>`,
   HI=L.filter(u=>cMsgs(u.id).length),ON=L.filter(u=>u.s!=='offline'&&!HI.some(h=>h.id===u.id));
@@ -8171,7 +8245,7 @@ function cSt(m){if(m.tmp)return m.fail?`<span class="cs fail">\u26A0 Failed to s
  if(!CRB)return'<span class="cs">\u2713 Sent</span>';
  if(m.to_id)return(m.read_by||[]).includes(m.to_id)?'<span class="cs seen">\u2713\u2713 Seen</span>':'<span class="cs">\u2713 Sent</span>';
  const r=(m.read_by||[]).filter(u=>u!==ME.sub),tot=CU.filter(u=>u.user_id!==ME.sub).length;
- const fn=u=>{let n=String(cname(u)||'').trim();if(n.indexOf(',')>0)n=n.split(',')[1].trim();return n.split(/\s+/)[0]||n},F=r.map(fn),sh=F.join(', ');
+ const fn=u=>{if(nickOf(u))return nickOf(u);let n=String(cname(u)||'').trim();if(n.indexOf(',')>0)n=n.split(',')[1].trim();return n.split(/\s+/)[0]||n},F=r.map(fn),sh=F.join(', ');
  return r.length?`<span class="cs seen" title="${esc(r.map(u=>cname(u)).join(', '))}">\u2713\u2713 Seen by ${esc(sh)}${tot&&r.length>=tot?' (everyone)':''}</span>`:'<span class="cs">\u2713 Sent</span>'}
 const cTm=t=>{try{return new Date(t).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return''}};
 function cBub(m,me,un){
@@ -8334,9 +8408,9 @@ function drawU(){uDirty=false;
  sc=ad?'Full access':aD.length?(aD.length<=2?aD.join(', '):aD.length+' departments'):'All departments';
  const chip=(k,l)=>{const x=UXL[k]||[l];return`<label class="ux-chip"><input type="checkbox" id="up_${i}_${k}"${ad||pg.includes(k)?' checked':''}${lock?' disabled':''}> ${x[0]}${x[1]?`<em>${x[1]}</em>`:''}</label>`};
  const sh=(n,t,p)=>`<header class="ux-sh"><span class="ux-sn">${n}</span><div><h4>${t}</h4><p>${p}</p></div></header>`;
- return`<div class="ux-card urow r-${rk}${u.active?'':' off'}${open?' open':''}" id="uc_${i}" data-s="${esc((u.email+' '+(u.full_name||'')).toLowerCase())}" data-r="${esc(u.role)}">
+ return`<div class="ux-card urow r-${rk}${u.active?'':' off'}${open?' open':''}" id="uc_${i}" data-s="${esc((u.email+' '+(u.full_name||'')+' '+(u.nickname||'')).toLowerCase())}" data-r="${esc(u.role)}">
  <div class="ux-top" onclick="uTog(${i},event)"><div class="ux-av"${okImg(u.avatar)?' style="background:center/cover no-repeat url(\''+u.avatar+'\')"':''}>${okImg(u.avatar)?'':esc(uIni(u))}</div>
- <div class="ux-id"><div class="ux-nm"><b>${esc(nm)}</b>${self?'<span class="ux-tag you">You</span>':''}${u.active?'':'<span class="ux-tag offt">Disabled</span>'}</div>${u.full_name?`<div class="ux-em">${esc(u.email)}</div>`:''}
+ <div class="ux-id"><div class="ux-nm"><b>${esc(nm)}</b>${u.nickname?`<span class="ux-tag" title="Nickname shown in Chat and Online now">“${esc(u.nickname)}”</span>`:''}${self?'<span class="ux-tag you">You</span>':''}${u.active?'':'<span class="ux-tag offt">Disabled</span>'}</div>${u.full_name?`<div class="ux-em">${esc(u.email)}</div>`:''}
  ${u.signed_up_at?`<div class="ux-meta"><span>${UI.cal} Signed up ${esc(new Date(u.signed_up_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</span>${u.confirmed_at?`<span class="ux-ok">${UI.ok} Email confirmed</span>`:`<span class="ux-wait">${UI.clock} Email not confirmed yet</span>`}</div>`:''}</div>
  <div class="ux-sum"><span><b>${nP}</b> of ${PGS.length} pages</span><span>Attendance: <b>${esc(sc)}</b></span></div>
  <div class="ux-rolebox"><span class="ux-lbl">Role</span><select class="ux-sel" id="ur_${i}" ${self?'disabled':''} onchange="uRole(${i})">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${u.role===k?' selected':''}>${v[0]}</option>`).join('')}</select></div>
@@ -8351,11 +8425,12 @@ function drawU(){uDirty=false;
   <div class="ux-g"><span class="ux-gt">Vacation &amp; Sick Leave<small>View, input &amp; edit</small></span><div class="ux-chips" id="ulv_${i}">${lvChips(pg,lock,u.role)}</div></div></div></section>
  <section class="ux-pn">${sh(3,'Payroll permissions','Ticking any option turns Payroll on; leave all unticked for full Payroll access. Departments follow the Attendance departments above.')}
   <div class="ux-gr"><div class="ux-g"><span class="ux-gt">What they can do</span><div class="ux-chips" id="uapx_${i}">${pxChips(pg,lock)}</div></div></div></section>
- <div class="ux-ft"><label class="ux-sw"><input type="checkbox" id="ua_${i}"${u.active?' checked':''}${self?' disabled':''}><i></i><span>Account active</span></label>${self?`<span class="ux-note">${UI.lock} You can't change your own access.</span>`:`<div class="ux-ac"><button class="ux-b" onclick="uRename(${i})">✎ Rename</button><button class="ux-b" onclick="uPw(${i})">${UI.key} Set password</button><button class="ux-b" onclick="uReset(${i})">${UI.mail} Send reset link</button><button class="ux-b danger" onclick="uDel(${i})">${UI.trash} Delete</button><button class="btn sm ux-save" onclick="uSave(${i})">Save changes</button></div>`}</div></div></div>`};
+ <div class="ux-ft"><label class="ux-sw"><input type="checkbox" id="ua_${i}"${u.active?' checked':''}${self?' disabled':''}><i></i><span>Account active</span></label>${self?`<span class="ux-note">${UI.lock} You can't change your own access.</span>`:`<div class="ux-ac"><button class="ux-b" onclick="uRename(${i})">✎ Rename</button><button class="ux-b" onclick="uNick(${i})">🏷 Nickname</button><button class="ux-b" onclick="uPw(${i})">${UI.key} Set password</button><button class="ux-b" onclick="uReset(${i})">${UI.mail} Send reset link</button><button class="ux-b danger" onclick="uDel(${i})">${UI.trash} Delete</button><button class="btn sm ux-save" onclick="uSave(${i})">Save changes</button></div>`}</div></div></div>`};
  const nAct=UL.filter(u=>u.active).length,nAdm=UL.filter(u=>u.role==='admin').length,nPen=UL.filter(u=>u.signed_up_at&&!u.confirmed_at).length;
  $('main').innerHTML=`<div class="ux-wrap"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap"><h1>Users &amp; Access</h1><button class="btn" onclick="uNew()" style="margin-top:6px">+ Create user</button></div><p class="ux-lead">Click a user to open their access settings. Pick a role, then fine-tune pages and departments. Use <b>Create user</b> to add an account yourself, or wait for people to sign up on their own.</p>
  ${UL.length&&('signed_up_at' in UL[0])&&!('avatar' in UL[0])?`<div class="panel" style="max-width:none;margin:0 0 18px"><h3>Update required: profile pictures (one time only)</h3><p class="sub" style="margin:0 0 12px;font-size:14px">So every user can add their own photo, run this update in Supabase → SQL Editor.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn o" onclick="copySql(USQL5)">📋 Copy SQL</button><button class="btn" onclick="users()">I've run it — reload</button></div></div>`:''}
  ${UL.length&&!('signed_up_at' in UL[0])?`<div class="panel" style="max-width:none;margin:0 0 18px"><h3>Update required (one time only)</h3><p class="sub" style="margin:0 0 12px;font-size:14px">So that everyone who signed up shows here (even if they haven't logged in yet) and so Set password works, run this update in Supabase → SQL Editor.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn o" onclick="copySql(USQL2)">📋 Copy SQL</button><button class="btn" onclick="users()">I've run it — reload</button></div></div>`:''}
+ ${UL.length&&!('nickname' in UL[0])?`<div class="panel" style="max-width:none;margin:0 0 18px"><h3>Update required: nicknames (one time only)</h3><p class="sub" style="margin:0 0 12px;font-size:14px">So users can have a nickname in Chat and Online now, run this update in Supabase → SQL Editor.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn o" onclick="copySql(USQLNK)">📋 Copy SQL</button><button class="btn" onclick="users()">I've run it — reload</button></div></div>`:''}
  <div class="ux-stats">${[['Total users',UL.length,'#12305c'],['Active',nAct,'#2e7d4f'],['Admins',nAdm,'#b8923a'],['Pending email',nPen,'#b0792a']].map(([l,n,c])=>`<div class="ux-st" style="--c:${c}"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
  <div class="ux-tools"><div class="ux-search">${UI.search}<input placeholder="Search name or email" value="${esc(UF.q)}" oninput="uFind(this.value)"></div>
  <div class="ux-fl"><button class="ux-f" data-r="all" onclick="uRoleF('all')">All<i>${UL.length}</i></button>${Object.entries(ROLES).map(([k,v])=>`<button class="ux-f" data-r="${k}" onclick="uRoleF('${k}')">${v[0]}<i>${UL.filter(u=>u.role===k).length}</i></button>`).join('')}</div><span id="ucount"></span><button type="button" class="ux-f" id="uxall" onclick="uTogAll()">Expand all</button></div>
@@ -8363,6 +8438,12 @@ function drawU(){uDirty=false;
  ${UL.map(row).join('')||'<p class="empty">No users yet.</p>'}<p class="empty" id="uempty" style="display:none">No matching users.</p></div>`;uApply();uxAllLbl()}
 function uApply(){let n=0;document.querySelectorAll('.urow').forEach(e=>{const ok=(!UF.q||e.dataset.s.includes(UF.q))&&(UF.r==='all'||e.dataset.r===UF.r);e.style.display=ok?'':'none';if(ok)n++});const c=$('ucount');if(c)c.textContent=n+' of '+UL.length+' shown';document.querySelectorAll('.ux-f').forEach(b=>b.classList.toggle('on',b.dataset.r===UF.r));const em=$('uempty');if(em)em.style.display=n||!UL.length?'none':''}
 function uRoleF(r){UF.r=r;uApply()}
+async function uNick(i){const u=UL[i];if(!isAdm())return toast('Only a Creator can set the nickname of another user.');
+ const v=prompt('Nickname for\n'+(u.full_name||u.email)+'\n\nShown in Chat and Online now. Leave empty to remove it.',u.nickname||'');if(v===null)return;
+ const n=nickClean(v);if(n===(u.nickname||''))return;
+ try{await api('/rest/v1/rpc/hrd_set_nickname',{method:'POST',body:JSON.stringify({p_nick:n,p_user:u.user_id}),_noQueue:true});
+  logAct('Set nickname','Users',u.email+' → '+(n||'(removed)'));u.nickname=n||null;if(n)NICK[u.user_id]=n;else delete NICK[u.user_id];drawU();toast(n?'Nickname saved ✔':'Nickname removed ✔')}
+ catch(x){alert(nickErr(x))}}
 async function uRename(i){const u=UL[i];if(!isAdm())return toast('Only a Creator can rename users.');
  const v=prompt('Rename user\n'+u.email+'\n\nNew name:',u.full_name||'');if(v===null)return;
  const n=v.replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,60);if(!n)return alert('The name cannot be empty.');if(n===(u.full_name||''))return;
@@ -14843,6 +14924,32 @@ function exGrid(Z){
 window.prpSumExport=()=>{if(!canEx())return toast('You do not have access to export.');const Z=S.sum;if(!Z||!Z.recs.length)return toast('Nothing to export.');
  try{exSave(exBuild(Z.recs,[exGrid(Z)]),'Payroll-Repairs-Summary');try{logAct('Exported Payroll Repairs summary (grid)','Payroll Repairs',Z.recs.length+' cutoff(s)')}catch(e){}toast('Exported ✔')}
  catch(e){alert('Could not export: '+((e&&e.message)||e))}};
+})();
+</script>
+<script>
+/* App-wide Ctrl+Z: undoes typed fields, dropdowns and checkboxes, newest first (Vale Bal. cells keep their own undo) */
+(function(){
+const U=[],SEL='input,select,textarea';
+const ok=e=>e&&e.matches&&e.matches(SEL)&&!e.readOnly&&!e.disabled&&!/^(password|file|search|button|submit|hidden|radio)$/.test(e.type)&&!e.matches('input.pi[id$="_bal"]:not([id$="_cbal"])');
+const tog=e=>e.type==='checkbox',get=e=>tog(e)?e.checked:e.value;
+const ctx=()=>{let c=((document.querySelector('#main h1')||{}).textContent||'');try{c+='|'+PF+'|'+PP.from+'|'+PP.to+'|'+(PP.runId||'')}catch(x){}return c};
+const sig=e=>{const tr=e.closest('tr'),f=tr&&tr.cells[0];return[e.tagName,e.type,e.id,...[...e.attributes].filter(a=>/^(data-(?!p$|v$|fx$)|on(input|change))/.test(a.name)).map(a=>a.name+'='+a.value),f&&!f.contains(e)?f.textContent.trim():''].join('~')};
+const all=k=>[...document.querySelectorAll(SEL)].filter(e=>sig(e)===k);
+const mark=ev=>{const e=ev.target;if(ok(e)&&(ev.type==='focusin'||document.activeElement!==e))e._u=get(e)};
+document.addEventListener('focusin',mark,true);document.addEventListener('pointerdown',mark,true);
+window.addEventListener('change',ev=>{const e=ev.target;if(!ev.isTrusted||!ok(e)||e._u===undefined||e._u===get(e))return;const k=sig(e);U.push({k,i:all(k).indexOf(e),c:ctx(),old:e._u,t:Date.now()});if(U.length>100)U.shift();e._u=get(e)},true);
+window.addEventListener('keydown',ev=>{if(!(ev.ctrlKey||ev.metaKey)||ev.shiftKey||String(ev.key).toLowerCase()!=='z')return;
+ const t=ev.target;
+ if(t.isContentEditable)return;
+ if(t.matches&&t.matches(SEL)&&!tog(t)&&t.tagName!=='SELECT'){if(t.matches('input.pi[id$="_bal"]')&&t.value!==t.dataset.p)return;if(ok(t)&&t._u!==undefined&&t.value!==t._u)return}
+ const o=U[U.length-1],v=typeof VBU!=='undefined'&&VBU[VBU.length-1];
+ if(!o||(v&&v.pp===PP&&v.t>o.t))return;
+ ev.preventDefault();ev.stopPropagation();
+ const e=o.c===ctx()&&all(o.k)[o.i];
+ if(!e||e.readOnly||e.disabled){toast('To undo, go back to the page where you made the last change.');return}
+ U.pop();if(tog(e))e.checked=o.old;else e.value=o.old;e._u=o.old;
+ e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));
+ toast('Undone')},true);
 })();
 </script>
 </body></html>
