@@ -979,6 +979,13 @@ html[data-theme=dark] #main .stat.al-r .si{background:#4a2024;color:#ff8a80}
 .nkpb label.btn:focus-visible,.nkrm:focus-visible{outline:2px solid var(--au);outline-offset:2px}
 .nkrm{background:none;border:0;padding:0;color:#b3392f;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .nkpb small{color:var(--mu);font-size:12px}
+.nkb{max-height:92vh;max-height:92dvh;overflow:auto}
+.nkpk{margin:-6px 0 20px}.nkpt{display:block;font-size:12.5px;font-weight:600;margin:0 0 8px;color:var(--ink2)}
+.nkpg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.nkpa{aspect-ratio:1;border:2px solid transparent;border-radius:50%;padding:0;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.nkpa:hover{transform:scale(1.1)}.nkpa:focus-visible{outline:2px solid var(--au);outline-offset:2px}
+.nkpa.on{border-color:var(--au);box-shadow:0 0 0 2px var(--sf),0 0 0 4px var(--au)}
+@media(max-width:420px){.nkpg{grid-template-columns:repeat(6,minmax(0,1fr))}.nkpa{font-size:22px}}
 .bdt{display:flex;align-items:center;overflow:hidden;margin:0 0 20px;border-radius:12px;background:linear-gradient(90deg,#12305c,#1e4f94);color:#fff;box-shadow:0 2px 10px rgba(18,48,92,.18);pointer-events:none;user-select:none;-webkit-user-select:none}
 .bdt .bl{flex:none;padding:11px 16px;background:#b8923a;font-weight:700;font-size:13px;letter-spacing:.6px;text-transform:uppercase;position:relative;z-index:1}
 .bdt .bw{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
@@ -2211,16 +2218,24 @@ function nickPhoto(f){return new Promise((res,rej)=>{
   im.onload=()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
    x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);res(c.toDataURL('image/jpeg',.86))};im.src=r.result};
  r.readAsDataURL(f)})}
+/* Pick-an-avatar: the chosen emoji is drawn to a 256px JPEG and saved through the same photo pipeline (no extra SQL) */
+const NKAV=['\u{1F414}','\u{1F413}','\u{1F423}','\u{1F437}','\u{1F42E}','\u{1F434}','\u{1F411}','\u{1F410}','\u{1F986}','\u{1F430}','\u{1F436}','\u{1F431}','\u{1F98A}','\u{1F43B}','\u{1F43C}','\u{1F42F}','\u{1F981}','\u{1F438}','\u{1F435}','\u{1F984}','\u{1F33D}','\u{1F69C}','\u{1F33B}','\u{1F340}'],
+ NKBG=[['#ffe4a8','#ffc46b'],['#cdeccb','#8fd19e'],['#cfe3ff','#8fb8f5'],['#ffd3d9','#f59aa8'],['#e6d8fb','#b79cf0'],['#d3f1f0','#7fd3cf'],['#ffe0cc','#f7a977'],['#e2e8f0','#aab6c8']];
+function nkpHtml(){return NKAV.map((a,i)=>{const c=NKBG[i%NKBG.length];return '<button type="button" class="nkpa" data-i="'+i+'" aria-label="Avatar '+(i+1)+'" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')">'+a+'</button>'}).join('')}
+function nkpRender(i){const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),g=NKBG[i%NKBG.length],gr=x.createLinearGradient(0,0,S,S);gr.addColorStop(0,g[0]);gr.addColorStop(1,g[1]);x.fillStyle=gr;x.fillRect(0,0,S,S);
+ x.font='150px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(NKAV[i],S/2,S/2+10);return c.toDataURL('image/jpeg',.92)}
+function nkpClr(){document.querySelectorAll('#nkpg .nkpa.on').forEach(b=>{b.classList.remove('on');b.removeAttribute('aria-pressed')})}
 function nickOpen(){if(document.getElementById('nkov'))return;NKIMG=undefined;
  const cur=((MYA&&MYA.full_name)||'').trim(),o=document.createElement('div');o.id='nkov';o.className='nkov no-print';
- o.innerHTML='<div class="nkb" role="dialog" aria-modal="true" aria-labelledby="nkt"><h3 id="nkt">Edit profile</h3><p>Add a photo, a nickname and your name.</p><div class="nkp"><div class="nkav" id="nkav"></div><div class="nkpb"><label class="btn o sm" for="nkf" id="nkfl" tabindex="0">Upload photo</label><input type="file" id="nkf" accept="image/*" hidden><button type="button" class="nkrm" id="nkrm">Remove photo</button><small>JPG or PNG. Cropped to a square.</small></div></div><label for="nkn">Nickname (shown in Chat and Online now)</label><input id="nkn" maxlength="30" value="'+esc(nickOf(ME.sub))+'" placeholder="e.g. Joy" autocomplete="off"><label for="nki" style="margin-top:12px">Name (used in records)</label><input id="nki" maxlength="30" value="'+esc(cur)+'" placeholder="e.g. Ben" autocomplete="off"><div id="nke" class="nke" role="alert"></div><div class="nka"><button type="button" class="btn o" id="nkc">Cancel</button><button type="button" class="btn" id="nks">Save</button></div></div>';
+ o.innerHTML='<div class="nkb" role="dialog" aria-modal="true" aria-labelledby="nkt"><h3 id="nkt">Edit profile</h3><p>Add a photo, a nickname and your name.</p><div class="nkp"><div class="nkav" id="nkav"></div><div class="nkpb"><label class="btn o sm" for="nkf" id="nkfl" tabindex="0">Upload photo</label><input type="file" id="nkf" accept="image/*" hidden><button type="button" class="nkrm" id="nkrm">Remove photo</button><small>JPG or PNG. Cropped to a square.</small></div></div><div class="nkpk"><span class="nkpt">Or pick an avatar</span><div class="nkpg" id="nkpg">'+nkpHtml()+'</div></div><label for="nkn">Nickname (shown in Chat and Online now)</label><input id="nkn" maxlength="30" value="'+esc(nickOf(ME.sub))+'" placeholder="e.g. Joy" autocomplete="off"><label for="nki" style="margin-top:12px">Name (used in records)</label><input id="nki" maxlength="30" value="'+esc(cur)+'" placeholder="e.g. Ben" autocomplete="off"><div id="nke" class="nke" role="alert"></div><div class="nka"><button type="button" class="btn o" id="nkc">Cancel</button><button type="button" class="btn" id="nks">Save</button></div></div>';
  document.body.appendChild(o);document.addEventListener('keydown',nickKey);nickRender();
  o.addEventListener('mousedown',e=>{if(e.target===o)nickClose()});
  $('nkc').onclick=nickClose;$('nks').onclick=nickSave;
- $('nkrm').onclick=()=>{NKIMG='';nickRender()};
+ $('nkrm').onclick=()=>{NKIMG='';nkpClr();nickRender()};
+ $('nkpg').onclick=e=>{const b=e.target.closest&&e.target.closest('.nkpa');if(!b)return;nkpClr();try{NKIMG=nkpRender(+b.dataset.i);b.classList.add('on');b.setAttribute('aria-pressed','true');$('nke').textContent='';nickRender()}catch(x){$('nke').textContent='Could not use that avatar. Try another one.'}};
  $('nkfl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('nkf').click()}});
  $('nkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('nke').textContent='';
-  try{NKIMG=await nickPhoto(f);nickRender()}catch(x){$('nke').textContent=x.message}};
+  try{NKIMG=await nickPhoto(f);nkpClr();nickRender()}catch(x){$('nke').textContent=x.message}};
  ['nkn','nki'].forEach(x=>$(x).addEventListener('keydown',e=>{if(e.key==='Enter')nickSave()}));
  setTimeout(()=>$('nkn').focus(),30)}
 async function nickSave(){
@@ -2232,7 +2247,8 @@ async function nickSave(){
   if(nickChg){try{await api('/rest/v1/rpc/hrd_set_nickname',{method:'POST',body:JSON.stringify({p_nick:nn}),_noQueue:true})}catch(x){throw new Error(nickErr(x))}
    if(nn)NICK[ME.sub]=nn;else delete NICK[ME.sub];if(MYA)MYA.nickname=nn||null}
   if(picChg){try{await api('/rest/v1/rpc/hrd_set_avatar',{method:'POST',body:JSON.stringify({p_img:NKIMG||null}),_noQueue:true})}
-   catch(x){throw new Error(/hrd_set_avatar|could not find|PGRST202|404/i.test(String(x&&x.message))?'Photo upload is not set up yet. Ask the Creator to run the Upgrade SQL (Users & Access).':((x&&x.message)||'Could not save the photo.'))}}
+   catch(x){throw new Error(/hrd_set_avatar|could not find|PGRST202|404/i.test(String(x&&x.message))?'Photo upload is not set up yet. Ask the Creator to run the Upgrade SQL (Users & Access).':((x&&x.message)||'Could not save the photo.'))}
+   try{await api('/rest/v1/rpc/hrd_set_avatar_sm',{method:'POST',body:JSON.stringify({p_img:NKIMG?await cavThumb(NKIMG):null}),_noQueue:true,_quiet:true});try{localStorage.removeItem('hrd_cav')}catch(_){}CAVT=0}catch(_){}}
   if(nameChg){const j=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({data:{full_name:n}})});
    ME.user_metadata=Object.assign({},ME.user_metadata||{},(j&&j.user_metadata)||{full_name:n})}
   try{const r=await api('/rest/v1/hrd_access?select=*&user_id=eq.'+ME.sub);if(r&&r[0])MYA=r[0]}catch(_){}
@@ -8053,13 +8069,27 @@ create policy "perm notif" on public.hrd_notif_done for all to authenticated
   using (public.hrd_can('emp')) with check (public.hrd_can('emp'));`;
 const USQL5=`-- Profile pictures: each user can set only their own
 alter table public.hrd_access add column if not exists avatar text;
+alter table public.hrd_access add column if not exists avatar_sm text;
 create or replace function public.hrd_set_avatar(p_img text) returns void language plpgsql security definer set search_path=public as $$
 begin
   if p_img is not null and (length(p_img)>150000 or p_img !~ '^data:image/(jpeg|png|webp);base64,') then raise exception 'Invalid image'; end if;
-  update public.hrd_access set avatar=p_img where user_id=auth.uid();
+  update public.hrd_access set avatar=p_img, avatar_sm=null where user_id=auth.uid();
 end $$;
 revoke all on function public.hrd_set_avatar(text) from public, anon;
-grant execute on function public.hrd_set_avatar(text) to authenticated;`;
+grant execute on function public.hrd_set_avatar(text) to authenticated;
+-- Chat uses a tiny thumbnail of each picture (about 2-3 KB instead of about 20 KB)
+create or replace function public.hrd_set_avatar_sm(p_img text) returns void language plpgsql security definer set search_path=public as $$
+begin
+  if p_img is not null and (length(p_img)>20000 or p_img !~ '^data:image/(jpeg|png|webp);base64,') then raise exception 'Invalid image'; end if;
+  update public.hrd_access set avatar_sm=p_img where user_id=auth.uid();
+end $$;
+revoke all on function public.hrd_set_avatar_sm(text) from public, anon;
+grant execute on function public.hrd_set_avatar_sm(text) to authenticated;
+create or replace function public.hrd_chat_avatars() returns table(user_id uuid,avatar text)
+  language sql stable security definer set search_path=public as $$
+  select user_id,coalesce(avatar_sm,avatar) from public.hrd_access where coalesce(active,true) and (avatar_sm is not null or avatar is not null) $$;
+revoke all on function public.hrd_chat_avatars() from public, anon;
+grant execute on function public.hrd_chat_avatars() to authenticated;`;
 const USQLNK=`-- Nicknames: shown in Chat and Online now. A user sets their own; a Creator can set anyone's.
 alter table public.hrd_access add column if not exists nickname text;
 create or replace function public.hrd_set_nickname(p_nick text, p_user uuid default null) returns void language plpgsql security definer set search_path=public as $$
@@ -8211,6 +8241,19 @@ const cfirst=(nm,em)=>{const n=String(nm||'').trim();if(!n)return dn(nm,em);if(n
 const cname=id=>{if(id==='all')return'Team chat';if(nickOf(id))return nickOf(id);const u=CU.find(x=>x.user_id===id);return u?tcase(cfirst(u.full_name,u.email)):'User'};
 const cst=id=>id===ME.sub?stat():PRES[id]?(((PRES[id].metas||[]).slice(-1)[0]||{}).st==='busy'?'busy':'online'):'offline';
 function chatBadge(){const el=$('b8');const n=['all',...CU.filter(u=>u.user_id!==ME.sub).map(u=>u.user_id)].reduce((t,k)=>t+cUnread(k),0);if(el)el.textContent=n||'';const f=$('b9');if(f)f.textContent=n||'';if(!chatBadge.t0)chatBadge.t0=document.title.replace(/^\(\d+\)\s*/,'');document.title=(n?'('+n+') ':'')+chatBadge.t0}
+/* Chat profile pictures: loaded once when the chat opens (then at most every 30 min); falls back to the initial if a user has none or the SQL is not run yet */
+let CAV={},CAVT=0;
+const cavOf=id=>id==='all'?'':id===ME.sub?((MYA&&okImg(MYA.avatar))?MYA.avatar:''):(okImg(CAV[id])?CAV[id]:'');
+const cavIni=id=>String(cname(id)||'?').trim().charAt(0).toUpperCase();
+const cavSty=a=>a?` style="background:center/cover no-repeat url('${a}')"`:'';
+const cavBub=id=>{const a=cavOf(id);return `<span class="cav sm${a?' pic':''}"${cavSty(a)} title="${esc(cname(id))}">${a?'':esc(cavIni(id))}</span>`};
+function cavThumb(src){return new Promise((res,rej)=>{const im=new Image();im.onerror=()=>rej(new Error('img'));im.onload=()=>{const S=72,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);res(c.toDataURL('image/jpeg',.7))};im.src=src})}
+/* own picture has no thumbnail yet (old upload): make and save it once so chat stays light for everybody */
+async function cavHeal(){try{if(!(MYA&&okImg(MYA.avatar)&&('avatar_sm' in MYA)&&!MYA.avatar_sm))return;const th=await cavThumb(MYA.avatar);await api('/rest/v1/rpc/hrd_set_avatar_sm',{method:'POST',body:JSON.stringify({p_img:th}),_noQueue:true,_quiet:true});MYA.avatar_sm=th;CAVT=0}catch(e){}}
+async function cavLoad(){cavHeal();
+ try{const c=JSON.parse(localStorage.getItem('hrd_cav')||'null');if(c&&c.m&&Date.now()-c.t<1800000){if(!Object.keys(CAV).length){CAV=c.m;CAVT=c.t;if(CW){try{drawList();drawHead();drawMsgs()}catch(e){}}}return}}catch(e){}
+ if(Date.now()-CAVT<1800000)return;CAVT=Date.now();
+ try{const r=await api('/rest/v1/rpc/hrd_chat_avatars',{method:'POST',body:'{}',_quiet:true});if(Array.isArray(r)){const m={};r.forEach(x=>{if(x&&x.user_id&&okImg(x.avatar))m[x.user_id]=x.avatar});CAV=m;try{localStorage.setItem('hrd_cav',JSON.stringify({t:Date.now(),m:m}))}catch(e){}if(CW){try{drawList();drawHead();drawMsgs()}catch(e){}}}}catch(e){}}
 async function chatLoad(){await nickLoad();try{CU=await api('/rest/v1/rpc/hrd_chat_users',{method:'POST',body:'{}'});const fresh=(await api('/rest/v1/hrd_chat?select=*&order=id.desc&limit=500')).reverse();CM=fresh.concat(CM.filter(m=>m.tmp));CON=true;CERR='';try{await api('/rest/v1/hrd_chat?select=read_by&limit=1');CRB=true}catch(e){CRB=false}try{await api('/rest/v1/hrd_chat?select=hidden_by&limit=1');CHD=true}catch(e){CHD=false}try{await api('/rest/v1/rpc/hrd_chat_unsend',{method:'POST',body:JSON.stringify({p_id:0})});CUS=true}catch(e){CUS=false}try{await api('/rest/v1/rpc/hrd_chat_edit',{method:'POST',body:JSON.stringify({p_id:0,p_body:'x'})});CED=true}catch(e){CED=false}}catch(e){CON=false;CERR=e.message}}
 async function chatReload(){await chatLoad();if(CON)rtStart();chatClose();chatOpen()}
 function chatNotify(t,b){try{if(document.hidden&&window.Notification&&Notification.permission==='granted'){const n=new Notification(t,{body:b,tag:'hrd-chat'});n.onclick=()=>{window.focus();n.close()}}}catch(e){}}
@@ -8235,12 +8278,12 @@ function setStat(v){try{localStorage.hrd_st=v}catch(e){}
  if(CW){drawList();drawHead()}refreshOnline()}
 function drawList(){const el=$('cl');if(!el)return;const o={online:0,busy:1,offline:2};
  const L=CU.filter(u=>u.user_id!==ME.sub).map(u=>({id:u.user_id,n:cname(u.user_id),s:cst(u.user_id)})).sort((a,b)=>o[a.s]-o[b.s]||a.n.localeCompare(b.n));
- const row=(id,n,s)=>{const c=CSL[s]||['#2e9e5b'],u=cUnread(id),lm=cMsgs(id).slice(-1)[0],pv=lm?(lm.from_id===ME.sub?'You: ':(id==='all'?cname(lm.from_id)+': ':''))+cPv(lm.body).replace(/\s+/g,' ').slice(0,44):(s?c[1]:'Everyone');return `<div class="cr${id===CP?' on':''}${u?' un':''}" onclick="chatPick('${id}')"><span class="cd" style="background:${c[0]}" title="${s?c[1]:''}"></span><div style="flex:1;min-width:0"><b>${esc(n)}</b><br><small class="pv"${u?' style="font-weight:700;color:var(--ink)"':''}>${esc(pv)}</small></div>${u?`<i class="cb" title="Unread messages">${u}</i>`:''}</div>`};
- const hd=t=>`<div style="padding:8px 14px 5px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mu);background:var(--sf2);border-bottom:1px solid var(--ln)">${t}</div>`,
-  HI=L.filter(u=>cMsgs(u.id).length),ON=L.filter(u=>u.s!=='offline'&&!HI.some(h=>h.id===u.id));
- el.innerHTML=hd('Online now')+(ON.length?ON.map(u=>row(u.id,u.n,u.s)).join(''):'<div class="sub" style="padding:10px 14px;margin:0;font-size:13px">No new users online.</div>')+hd('Chats')+row('all','Team chat','')+HI.map(u=>row(u.id,u.n,u.s)).join('')}
+ const row=(id,n,s)=>{const c=CSL[s]||['#2e9e5b'],u=cUnread(id),lm=cMsgs(id).slice(-1)[0],pv=lm?(lm.from_id===ME.sub?'You: ':(id==='all'?cname(lm.from_id)+': ':''))+cPv(lm.body).replace(/\s+/g,' ').slice(0,44):(s?c[1]:'Everyone');return `<div class="cr${id===CP?' on':''}${u?' un':''}" onclick="chatPick('${id}')"><span class="cav${cavOf(id)?' pic':''}"${cavSty(cavOf(id))} title="${s?c[1]:''}">${id==='all'?'👥':cavOf(id)?'':esc(String(n).trim().charAt(0).toUpperCase())}${s?`<i style="background:${c[0]}"></i>`:''}</span><div style="flex:1;min-width:0"><b>${esc(n)}</b><br><small class="pv"${u?' style="font-weight:700;color:var(--ink)"':''}>${esc(pv)}</small></div>${u?`<i class="cb" title="Unread messages">${u}</i>`:''}</div>`};
+ const HI=L.filter(u=>cMsgs(u.id).length).sort((a,b)=>String((cMsgs(b.id).slice(-1)[0]||{}).created_at||'').localeCompare(String((cMsgs(a.id).slice(-1)[0]||{}).created_at||''))),ON=L.filter(u=>u.s!=='offline'),on=window.CTAB==='on',un=HI.reduce((t,u)=>t+cUnread(u.id),cUnread('all'));
+ const tab=(k,t,n)=>`<button type="button" class="${(k==='on')===on?'sel':''}" onclick="window.CTAB='${k}';drawList()">${t}${n?` <i>${n}</i>`:''}</button>`;
+ el.innerHTML=`<div class="ctabs">${tab('ch','Chats',un)}${tab('on','Online',ON.length)}</div>`+(on?(ON.length?ON.map(u=>row(u.id,u.n,u.s)).join(''):'<div class="sub" style="padding:16px;margin:0;text-align:center">No one is online right now.</div>'):row('all','Team chat','')+HI.map(u=>row(u.id,u.n,u.s)).join(''))}
 function drawHead(){const el=$('ch');if(!el)return;const s=CP==='all'?'':cst(CP),c=CSL[s];
- el.innerHTML=`<b style="font-size:16px">${esc(cname(CP))}</b>${s?`<span class="cd" style="background:${c[0]}"></span><small>${c[1]}</small>`:'<small>All registered users</small>'}<button class="btn o sm" style="margin-left:auto" onclick="chatClear()">Clear chat</button>`}
+ el.innerHTML=`${CP==='all'?'':cavBub(CP)}<b style="font-size:16px">${esc(cname(CP))}</b>${s?`<span class="cd" style="background:${c[0]}"></span><small>${c[1]}</small>`:'<small>All registered users</small>'}<button class="btn o sm" style="margin-left:auto" onclick="chatClear()">Clear chat</button>`}
 function cSt(m){if(m.tmp)return m.fail?`<span class="cs fail">\u26A0 Failed to send \u00b7 <a onclick="chatRetry('${m.id}')">Retry</a> \u00b7 <a onclick="chatDiscard('${m.id}')">Delete</a></span>`:'<span class="cs">Sending\u2026</span>';
  if(!CRB)return'<span class="cs">\u2713 Sent</span>';
  if(m.to_id)return(m.read_by||[]).includes(m.to_id)?'<span class="cs seen">\u2713\u2713 Seen</span>':'<span class="cs">\u2713 Sent</span>';
@@ -8272,7 +8315,7 @@ async function chatRefreshED(){if(!CED||!CM.length)return false;
  const r=await api('/rest/v1/hrd_chat?select=id,body,edits,edited_at&id=gte.'+lo+'&edited_at=not.is.null'),by=new Map(r.map(x=>[x.id,x]));let ch=false;
  CM.forEach(m=>{if(m.tmp)return;const x=by.get(m.id);if(x&&x.edited_at!==m.edited_at&&String(CEDIT)!==String(m.id)){m.body=x.body;m.edits=x.edits;m.edited_at=x.edited_at;ch=true}});return ch}
 function drawMsgs(){const el=$('cm');if(!el)return;const L=cMsgs(CP),g=CP==='all';let dv=false;
- el.innerHTML=L.length?L.map(m=>{const me=m.from_id===ME.sub,nw=!me&&CNEW.has(m.id)&&!dv&&(dv=true);const un=cIsUns(m.body);return `${nw?'<div class="cdv"><span>New messages</span></div>':''}<div class="cg${me?' me':''}">${g&&!me?`<small>${esc(cname(m.from_id))}</small>`:''}${cBub(m,me,un)}<small>${new Date(m.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${me&&!un?' \u00b7 '+cSt(m)+(m.tmp?'':(cGifU(m.body)?'':' \u00b7 <a class="cs" style="cursor:pointer;text-decoration:underline" onclick="chatEditOpen(\''+m.id+'\')" title="Change this message (the old version stays visible in the history)">Edit</a>')+' \u00b7 <a class="cs" style="cursor:pointer;text-decoration:underline" onclick="chatUnsend(\''+m.id+'\')" title="Remove this message for everybody">Unsend</a>'):''}</small></div>`}).join(''):'<p class="empty" style="margin:auto">No messages yet. Say hello!</p>';
+ el.innerHTML=L.length?L.map(m=>{const me=m.from_id===ME.sub,nw=!me&&CNEW.has(m.id)&&!dv&&(dv=true);const un=cIsUns(m.body);return `${nw?'<div class="cdv"><span>New messages</span></div>':''}<div class="cgr${me?' me':''}">${cavBub(m.from_id)}<div class="cg${me?' me':''}">${g&&!me?`<small>${esc(cname(m.from_id))}</small>`:''}${cBub(m,me,un)}<small>${new Date(m.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${me&&!un?' \u00b7 '+cSt(m)+(m.tmp?'':(cGifU(m.body)?'':' \u00b7 <a class="cs" style="cursor:pointer;text-decoration:underline" onclick="chatEditOpen(\''+m.id+'\')" title="Change this message (the old version stays visible in the history)">Edit</a>')+' \u00b7 <a class="cs" style="cursor:pointer;text-decoration:underline" onclick="chatUnsend(\''+m.id+'\')" title="Remove this message for everybody">Unsend</a>'):''}</small></div></div>`}).join(''):'<p class="empty" style="margin:auto">No messages yet. Say hello!</p>';
  el.dataset.stick='1';el.scrollTop=el.scrollHeight}
 function chatPick(id){CP=id;CNEW=new Set(cUnreadIds(id));markSeen(id);drawList();drawHead();drawMsgs();chatBadge();const i=$('cin');i&&i.focus()}
 async function chatSend(){const i=$('cin'),t=i.value.trim();if(!t)return;i.value='';chatPopClose();await chatSendRaw(t)}
@@ -8336,9 +8379,9 @@ function chatClose(){CW=false;const w=$('cw');w&&w.remove()}
 async function chatOpen(){if(CW)return;CW=true;try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
  const w=document.createElement('div');w.id='cw';w.className='no-print';
  w.innerHTML=`<div class="cwh"><b>Chat</b><label>My status <select id="cst" onchange="setStat(this.value)" style="font:inherit;padding:5px 9px;border:1px solid var(--ln2);border-radius:8px;background:var(--sf);color:var(--ink)"><option value="online">Online</option><option value="busy">Busy</option></select></label><button class="btn o sm" onclick="chatClose()">Close</button></div><div id="crb" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:#fff6dd;color:#7a5a00;font-size:13px;border-bottom:1px solid var(--ln)"><span style="flex:1">One-time database update needed (Seen/Unread tracking, account-wide Clear chat, Unsend, Edit and real roles in Online now).</span><button class="btn o sm" onclick="copySql(CSQL)">📋 Copy SQL</button><button class="btn sm" onclick="chatReload()">I've run it — reload</button></div><div id="cwb" class="cwb"><p class="sub" style="padding:8px">Loading\u2026</p></div>`;
- document.body.appendChild(w);$('cst').value=stat();await chatLoad();if(!CW)return;const B=$('cwb');{const bn=$('crb');if(bn)bn.style.display=(CON&&(!CRB||!CHD||!CUS||!CED||(CU.length&&!CU.some(x=>x.role!==undefined)))&&isAdm())?'flex':'none'}
+ document.body.appendChild(w);$('cst').value=stat();await chatLoad();if(!CW)return;cavLoad();const B=$('cwb');{const bn=$('crb');if(bn)bn.style.display=(CON&&(!CRB||!CHD||!CUS||!CED||(CU.length&&!CU.some(x=>x.role!==undefined)))&&isAdm())?'flex':'none'}
  if(!CON){B.style.display='block';return B.innerHTML=`<p class="sub">The chat table must be created first.</p><div class="panel" style="max-width:none"><h3>Run this in Supabase \u2192 SQL Editor</h3><pre style="white-space:pre-wrap;font-size:12px;background:#f3f5f9;padding:12px;border-radius:8px;max-height:260px;overflow:auto">${esc(CSQL)}</pre>${CERR?`<p class="sub" style="font-size:12px">Last error: ${esc(CERR)}</p>`:''}<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn o" onclick="copySql(CSQL)">\u{1F4CB} Copy SQL</button><button class="btn" onclick="chatReload()">I've run it \u2014 reload</button></div></div>`}
- B.innerHTML=`<div class="chat"><div id="cl" class="cl"></div><div class="cp"><div id="ch" class="chd"></div><div id="cm" class="cms"></div><div class="cin"><button type="button" class="btn o cem" title="Emoji" onclick="chatEmoji(event)">\u{1F60A}</button><button type="button" class="btn o cem gf" title="GIF" onclick="chatGif(event)">GIF</button><textarea id="cin" rows="1" maxlength="2000" placeholder="Type a message\u2026 (Enter to send)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend()}"></textarea><button class="btn" onclick="chatSend()">Send</button></div></div></div>`;
+ B.innerHTML=`<div class="chat"><div id="cl" class="cl"></div><div class="cp"><div id="ch" class="chd"></div><div id="cm" class="cms"></div><div class="cin"><button type="button" class="btn o cem" title="Emoji" onclick="chatEmoji(event)">\u{1F60A}</button><button type="button" class="btn o cem gf" title="GIF" onclick="chatGif(event)">GIF</button><textarea id="cin" rows="1" maxlength="2000" placeholder="Type a message\u2026" title="Enter to send, Shift+Enter for a new line" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend()}"></textarea><button class="btn" onclick="chatSend()">Send</button></div></div></div>`;
  if(CP!=='all'&&!CU.some(u=>u.user_id===CP))CP='all';CNEW=new Set(cUnreadIds(CP));markSeen(CP);drawList();drawHead();drawMsgs();chatBadge()}
 function rtStart(){rtStop();PT=false;presReady=false;if(!SES.tok||SB_URL.includes('PASTE'))return;
  const T=['hrd_access'];can('sub')&&T.push('hrd_requests');can('emp')&&T.push('hrd_employees');can('pay')&&T.push('hrd_pay_staff','hrd_payroll');can('pay')&&PDOK===true&&T.push('hrd_pay_depts');can('act')&&T.push('hrd_activity');can('tmk')&&T.push('hrd_tm_in');CON&&T.push('hrd_chat');
@@ -14952,4 +14995,161 @@ window.addEventListener('keydown',ev=>{if(!(ev.ctrlKey||ev.metaKey)||ev.shiftKey
  toast('Undone')},true);
 })();
 </script>
+<style>
+/* Chat: theme-aware look (follows light/dark theme and the seasonal accent via --g, --g2, --soft, --sf, --ln...) */
+#cw{border-radius:22px;border:1px solid var(--ln2);background:var(--bg);box-shadow:0 28px 70px -18px color-mix(in srgb,var(--g) 45%,transparent),0 2px 8px #0000000f;animation:cwin .22s cubic-bezier(.2,.8,.2,1) both;scrollbar-width:thin}
+@keyframes cwin{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#cw{animation:none}}
+#cw *{scrollbar-width:thin;scrollbar-color:var(--ln2) transparent}
+#cw .cwh{padding:14px 18px;background:linear-gradient(135deg,var(--g) 0%,var(--g2) 100%);border:0;position:relative}
+#cw .cwh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--au),transparent 70%);opacity:.9}
+#cw .cwh b{color:#fff;font-size:20px;letter-spacing:.4px}
+#cw .cwh label{color:#e2ebfa}
+#cw .cwh select{border-color:#ffffff40!important;background:#ffffff1f!important;color:#fff!important;border-radius:999px!important}
+#cw .cwh select option{color:#1a2233;background:#fff}
+#cw .cwh .btn.o{background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:999px}
+#cw .cwh .btn.o:hover{background:#ffffff38}
+#cw .cwb{padding:14px;gap:0}
+#cw .cl,#cw .cp{background:var(--sf);border:1px solid var(--ln);border-radius:16px;box-shadow:0 1px 3px #0000000d}
+/* tabs */
+#cw .ctabs{display:flex;gap:4px;margin:10px;padding:4px;border-radius:12px;background:var(--soft);border:1px solid var(--ln);position:sticky;top:8px;z-index:2;flex:none}
+#cw .ctabs button{flex:1;border:0;background:transparent;color:var(--mu);font:inherit;font-size:13px;font-weight:700;padding:7px;border-radius:9px;cursor:pointer;transition:background .15s,color .15s}
+#cw .ctabs button:hover{color:var(--h)}
+#cw .ctabs button.sel{background:var(--g2);color:#fff;box-shadow:0 2px 8px -2px color-mix(in srgb,var(--g) 60%,transparent)}
+#cw .ctabs i{font-style:normal;font-size:11px;opacity:.8}
+/* contact rows */
+#cw .cr{flex:none;margin:0 8px 4px;border:0;border-radius:12px;padding:9px 10px;transition:background .15s}
+#cw .cr:hover{background:var(--sf2)}
+#cw .cr.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--au)}
+#cw .cr b{color:var(--ink)}#cw .cr.un b{color:var(--h)}
+#cw .cav{position:relative;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--g2),var(--g));color:#fff;font-weight:700;box-shadow:0 2px 6px -2px color-mix(in srgb,var(--g) 55%,transparent)}
+#cw .cav i{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--sf)}
+#cw .cb{background:#d6453b;box-shadow:0 0 0 2px var(--sf)}
+/* conversation header + messages */
+#cw .chd{padding:14px 18px;background:var(--sf);border-bottom:1px solid var(--ln)}
+#cw .chd b{color:var(--h)}
+#cw .cms{background:var(--sf2);padding:18px;gap:8px}
+#cw .cg small{color:var(--mu)}
+#cw .cbb{background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:16px 16px 16px 5px;padding:9px 14px;line-height:1.45;box-shadow:0 1px 2px #0000000d}
+#cw .cg.me .cbb{background:linear-gradient(135deg,var(--g2),var(--g));color:#fff;border-color:transparent;border-radius:16px 16px 5px 16px;box-shadow:0 4px 12px -6px color-mix(in srgb,var(--g) 70%,transparent)}
+#cw .cbb.un,#cw .cg.me .cbb.un{background:transparent;color:var(--mu);border:1px dashed var(--ln2);box-shadow:none;border-radius:12px}
+#cw .cbb.gb,#cw .cg.me .cbb.gb{background:transparent;border:0;box-shadow:none;padding:0}
+#cw .ceh{background:var(--sf);border-left-color:var(--au)}
+#cw .cs.seen{color:var(--lk)}
+#cw .cdv{color:#d6453b}
+/* input bar */
+#cw .cin{padding:12px 14px;gap:8px;background:var(--sf);border-top:1px solid var(--ln);align-items:flex-end}
+#cw .cin textarea{border-radius:22px;padding:11px 16px;resize:none;background:var(--sf2);border:1px solid var(--ln2);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+#cw .cin textarea::placeholder{color:var(--mu)}
+#cw .cin textarea:focus{outline:0;border-color:var(--g2);box-shadow:0 0 0 4px color-mix(in srgb,var(--g2) 22%,transparent)}
+#cw .cin textarea{height:44px;min-height:44px;line-height:20px;padding:11px 16px;box-sizing:border-box;overflow-y:auto;white-space:pre-wrap}
+#cw .cin textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cw .cin .btn{border-radius:22px;height:44px}
+#cw .cin .btn.o{background:var(--sf2);border-color:var(--ln2);color:var(--ink2)}
+#cw .cin .btn.o:hover{background:var(--soft)}
+#cw #cpop{background:var(--sf);border:1px solid var(--ln2);border-radius:14px;box-shadow:0 14px 36px -10px #0000004d}
+/* floating chat button */
+#cfab{background:linear-gradient(135deg,var(--g2),var(--g));box-shadow:0 10px 24px -8px color-mix(in srgb,var(--g) 70%,transparent),0 0 0 3px color-mix(in srgb,var(--g2) 18%,transparent);transition:transform .15s,box-shadow .15s}
+#cfab:hover{background:linear-gradient(135deg,var(--g2),var(--g));transform:translateY(-2px) scale(1.04)}
+#cfab i{background:#d6453b;box-shadow:0 0 0 2px var(--bg)}
+/* dark theme tweaks */
+html[data-theme=dark] #cw{border-color:var(--ln2);box-shadow:0 28px 70px -10px #000c,0 0 0 1px #ffffff08}
+html[data-theme=dark] #cw .cwh{background:linear-gradient(135deg,color-mix(in srgb,var(--g) 80%,#000) 0%,var(--g2) 140%)}
+html[data-theme=dark] #cw .cl,html[data-theme=dark] #cw .cp{box-shadow:none}
+html[data-theme=dark] #cw .cms{background:var(--sf2)}
+html[data-theme=dark] #cw .cbb{background:var(--soft);border-color:var(--ln2);box-shadow:none}
+html[data-theme=dark] #cw .cg.me .cbb{background:linear-gradient(135deg,var(--g2),color-mix(in srgb,var(--g) 85%,#000));box-shadow:none}
+html[data-theme=dark] #cw .cbb.gb,html[data-theme=dark] #cw .cg.me .cbb.gb{background:transparent}
+html[data-theme=dark] #cw .cbb.un,html[data-theme=dark] #cw .cg.me .cbb.un{background:transparent}
+html[data-theme=dark] #cw .ctabs{background:var(--sf2);border-color:var(--ln2)}
+html[data-theme=dark] #cw .ctabs button.sel{background:var(--g2)}
+html[data-theme=dark] #cw .cr.on{background:var(--soft)}
+html[data-theme=dark] #cw .cin textarea:focus{border-color:var(--lk);box-shadow:0 0 0 4px #86aeea26}
+html[data-theme=dark] #cw #crb{background:#33290f!important;color:#e6c97a!important;border-color:#5b4a1c!important}
+html[data-theme=dark] #cfab{box-shadow:0 10px 24px -8px #000c,0 0 0 3px #ffffff10}
+</style>
+<style id="mob-css">
+/* Mobile layout (phones/small tablets). Screen only: printing is untouched. */
+#mnb{display:none}
+@media screen and (max-width:800px){
+ html{-webkit-text-size-adjust:100%}
+ body{overflow-x:hidden}
+ body.mnav{overflow:hidden}
+ /* compact top bar + full-screen menu drawer */
+ .side{position:sticky;top:0;bottom:auto;left:0;z-index:60;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px;width:100%;height:56px;padding:0 12px;overflow:hidden;border-right:0;border-bottom:1px solid #ffffff14;transition:height .25s ease}
+ body.mnav .side{height:100vh;height:100dvh;overflow-y:auto;padding-bottom:28px;-webkit-overflow-scrolling:touch}
+ .brand{display:flex;align-items:center;gap:10px;height:56px;min-height:56px;flex:none;padding:0 56px 0 0;margin:0;border:0;text-align:left}
+ .brand img.lg{height:36px;width:36px;margin:0;padding:3px;border-radius:10px;outline:0;box-shadow:none;flex:none}
+ .brand b{display:block;font-size:18px;white-space:nowrap}
+ .brand small{display:none}
+ body.mnav .brand{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--g) 90%,#000);box-shadow:0 1px 0 #ffffff14;margin:0 -12px;padding-left:12px}
+ .brand .schip{margin:0 0 0 auto;padding:4px 10px;font-size:12px;min-height:0;height:auto;white-space:nowrap}
+ .side a{flex:none;margin:0;padding:12px 14px;font-size:15px;white-space:normal}
+ .side a.on::before{display:none}
+ #mnb{display:grid;place-items:center;position:fixed;top:6px;right:10px;z-index:61;width:44px;height:44px;border-radius:12px;border:1px solid #ffffff38;background:#ffffff18;color:#fff;padding:0;cursor:pointer}
+ #mnb:active{background:#ffffff30}
+ #mnb .x{display:none}body.mnav #mnb .x{display:block}body.mnav #mnb .m{display:none}
+ body.mnav #cfab{display:none!important}
+ /* page area */
+ #main{padding:16px 14px 92px}
+ #main h1{font-size:26px;overflow-wrap:break-word}
+ #main h2,#main h3,#main p,#main .sub{overflow-wrap:break-word}
+ #main [style*="display:flex"]:not([style*="nowrap"]),.ov [style*="display:flex"]:not([style*="nowrap"]){flex-wrap:wrap}
+ #main input:not([type=checkbox]):not([type=radio]),#main select,#main textarea,.ov input:not([type=checkbox]):not([type=radio]),.ov select,.ov textarea{max-width:100%}
+ .fi,.panel input:not([type=checkbox]):not([type=radio]),.panel select,.panel textarea,.tb input,.tb select,#login input,#cw textarea,#cw select{font-size:16px}
+ .btn:not(table .btn){min-height:40px}.btn.sm:not(table .btn){min-height:36px}
+ .tb{flex-wrap:wrap;gap:8px}.tb>*{max-width:100%}
+ .ov>div{max-width:96vw!important;max-height:90vh!important;max-height:90dvh!important;overflow:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
+ #toast{max-width:calc(100vw - 24px);box-sizing:border-box}
+ /* chat: full-screen sheet so nothing is squeezed */
+ #cw{left:8px;right:8px;top:8px;bottom:8px;width:auto;height:auto;z-index:70;border-radius:18px}
+ #cw .cwh{padding:10px 12px;gap:8px;flex-wrap:wrap}
+ #cw .cwh b{font-size:18px}
+ #cw .cwb{padding:8px}
+ #cw .chat{gap:8px;grid-template-rows:auto minmax(0,1fr)}
+ #cw .cl{max-height:150px}
+ #cw .chd{padding:10px 12px;flex-wrap:wrap;gap:6px 10px}
+ #cw .chd .btn{margin-left:auto}
+ #cw .cms{padding:12px}
+ #cw .cg{max-width:90%}
+ #cw .cin{padding:8px;gap:6px}
+ #cw .cin textarea{min-width:0}
+ #cw .cin .cem{padding:0 9px;min-width:40px}
+ #cw .cin .btn{padding-left:14px;padding-right:14px}
+ #cpop{left:8px;right:8px;bottom:62px}
+}
+@media screen and (max-width:380px){.brand b{display:none}#main{padding:14px 10px 92px}}
+</style>
+<script id="mob-js">
+(function(){
+ function init(){
+  var s=document.querySelector('.side');if(!s||document.getElementById('mnb'))return;
+  var b=document.createElement('button');b.id='mnb';b.type='button';b.className='no-print';b.setAttribute('aria-label','Open menu');b.setAttribute('aria-expanded','false');
+  b.innerHTML='<svg class="m" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  document.body.appendChild(b);
+  function set(o){document.body.classList.toggle('mnav',!!o);b.setAttribute('aria-expanded',o?'true':'false');b.setAttribute('aria-label',o?'Close menu':'Open menu');if(o)s.scrollTop=0;}
+  b.addEventListener('click',function(){set(!document.body.classList.contains('mnav'))});
+  s.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a||a.id==='n14'||a.id==='nRq')return;set(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
+  window.addEventListener('resize',function(){if(innerWidth>800)set(false)});
+  /* the button only belongs to the signed-in app */
+  var app=document.getElementById('app');
+  function vis(){b.style.visibility=(app&&app.style.display==='none')?'hidden':''}
+  vis();if(app)new MutationObserver(vis).observe(app,{attributes:true,attributeFilter:['style']});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<style id="cav-css">
+/* Chat profile pictures */
+#cw .cav.sm{width:30px;height:30px;font-size:13px;flex:none;box-shadow:none}
+#cw .chd .cav.sm{width:34px;height:34px}
+#cw .cav.pic{font-size:0;color:transparent;box-shadow:0 0 0 2px var(--sf),0 0 0 3px var(--ln2)}
+#cw .cgr{display:flex;align-items:flex-end;gap:8px;max-width:88%;align-self:flex-start}
+#cw .cgr.me{align-self:flex-end;flex-direction:row-reverse}
+#cw .cgr>.cav{margin-bottom:20px}
+#cw .cgr>.cg,#cw .cgr>.cg.me{max-width:none;min-width:0;align-self:auto}
+#cw .cgr>.cg.me{align-items:flex-end}
+@media screen and (max-width:800px){#cw .cgr{max-width:94%}}
+</style>
 </body></html>
