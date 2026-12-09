@@ -15379,42 +15379,44 @@ body.chat-open #cfab{display:none!important}
 })();
 </script>
 <style id="chat-pop">
-#cpops{position:fixed;top:78px;right:20px;z-index:9998;width:min(344px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;pointer-events:none}
-#cpops .cp1{pointer-events:auto;position:relative;display:flex;align-items:center;gap:12px;padding:13px 40px 13px 14px;background:var(--sf);border:1px solid var(--ln2);border-radius:16px;box-shadow:0 20px 44px -14px #0a1f3f73,0 2px 8px #0a1f3f14;cursor:pointer;overflow:hidden;animation:cp1in .28s cubic-bezier(.2,.8,.2,1) both;transition:transform .15s,box-shadow .15s}
+#cpops{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:19;width:min(300px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#cpops .cp1{pointer-events:auto;position:relative;display:flex;align-items:center;gap:10px;padding:10px 34px 10px 13px;background:var(--sf);border:1px solid var(--ln2);border-radius:14px;box-shadow:0 14px 32px -12px #0a1f3f66,0 2px 6px #0a1f3f12;cursor:pointer;overflow:hidden;animation:cp1in .28s cubic-bezier(.2,.8,.2,1) both;transition:transform .15s,box-shadow .15s}
 #cpops .cp1::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--au),#8a6a22)}
 #cpops .cp1:hover{transform:translateY(-1px);box-shadow:0 24px 50px -14px #0a1f3f8c,0 2px 8px #0a1f3f14}
 #cpops .cp1.out{animation:cp1out .22s ease both}
-#cpops .cpa{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:17px;background:linear-gradient(135deg,var(--g2),var(--g));background-size:cover;background-position:center;box-shadow:0 0 0 2px var(--sf),0 0 0 3px color-mix(in srgb,var(--au) 70%,transparent)}
+#cpops .cpa{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:15px;background:linear-gradient(135deg,var(--g2),var(--g));background-size:cover;background-position:center;box-shadow:0 0 0 2px var(--sf),0 0 0 3px color-mix(in srgb,var(--au) 70%,transparent)}
 #cpops .cpa.tm{background:linear-gradient(135deg,var(--au),#8a6a22)}
-#cpops .cpa svg{width:20px;height:20px}
+#cpops .cpa svg{width:18px;height:18px}
 #cpops .cpt{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
 #cpops .cpn{display:flex;align-items:baseline;gap:8px}
-#cpops .cpn b{font-size:14.5px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cpops .cpn b{font-size:13.5px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cpops .cpn time{flex:none;margin-left:auto;font-size:11px;color:var(--au);font-weight:700;letter-spacing:.3px}
-#cpops .cpm{font-size:13.5px;line-height:1.4;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-#cpops .cpr{margin-top:3px;font-size:12px;font-weight:600;color:var(--lk)}
-#cpops .cpx{position:absolute;top:8px;right:8px;width:26px;height:26px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mu)}
+#cpops .cpm{font-size:12.5px;line-height:1.35;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+#cpops .cpr{margin-top:2px;font-size:11.5px;font-weight:600;color:var(--lk);display:flex;gap:10px;align-items:center}#cpops .cpr button{padding:0;border:0;background:none;color:var(--mu);font:inherit;font-size:11.5px;font-weight:500;text-decoration:underline;text-underline-offset:2px}#cpops .cpr button:hover{color:var(--ink)}
+#cpops .cpx{position:absolute;top:6px;right:6px;width:24px;height:24px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mu)}
 #cpops .cpx:hover{background:var(--soft);color:var(--ink)}
-#cpops .cp1 i.cpb{position:absolute;left:0;bottom:0;height:2px;width:100%;background:color-mix(in srgb,var(--au) 55%,transparent);transform-origin:left;animation:cpbar 9s linear forwards}
+#cpops .cp1 i.cpb{position:absolute;left:0;bottom:0;height:2px;width:100%;background:color-mix(in srgb,var(--au) 55%,transparent);transform-origin:left;animation:cpbar 6s linear forwards}
 #cpops .cp1:hover i.cpb{animation-play-state:paused}
-@keyframes cp1in{from{opacity:0;transform:translateX(24px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes cp1out{to{opacity:0;transform:translateX(24px) scale(.97)}}
+@keyframes cp1in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes cp1out{to{opacity:0;transform:translateY(10px) scale(.97)}}
 @keyframes cpbar{to{transform:scaleX(0)}}
 /* chat tab glows softly while there are unread messages (no movement, so it never jitters) */
 @keyframes cfglow{0%{box-shadow:-6px 8px 22px -8px #0a1f3f80,inset 3px 0 0 var(--au),0 0 0 0 color-mix(in srgb,var(--au) 70%,transparent)}70%{box-shadow:-6px 8px 22px -8px #0a1f3f80,inset 3px 0 0 var(--au),0 0 0 12px transparent}100%{box-shadow:-6px 8px 22px -8px #0a1f3f80,inset 3px 0 0 var(--au),0 0 0 0 transparent}}
 #cfab.has-un{animation:cfglow 1.8s ease-out infinite}
-@media screen and (max-width:800px){#cpops{top:62px;right:12px}#cfab.has-un{animation:none}}
+@media screen and (max-width:800px){#cpops{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}#cfab.has-un{animation:none}}
 @media(prefers-reduced-motion:reduce){#cpops .cp1,#cfab.has-un{animation:none}#cpops .cp1 i.cpb{display:none}}
 </style>
 <script>
 (function(){
- var box=null,MAX=3,LIFE=9000;
+ var box=null,MAX=2,LIFE=6000;
+ function muted(){try{return Date.now()<+localStorage.hrd_cpmute}catch(e){return false}}
  function root(){if(!box){box=document.createElement('div');box.id='cpops';box.className='no-print';box.setAttribute('aria-live','polite');document.body.appendChild(box)}return box}
  function drop(el){if(!el||!el.parentNode)return;clearTimeout(el._t);el.classList.add('out');setTimeout(function(){el.remove()},200)}
  function arm(el){clearTimeout(el._t);el._t=setTimeout(function(){drop(el)},LIFE)}
  window.chatGo=function(k){try{(CW?Promise.resolve():chatOpen()).then(function(){chatPick(k)})}catch(e){}};
  window.chatPopup=function(m){
   try{
+   if(muted())return;
    var k=m.to_id?m.from_id:'all',nm=cname(k),who=m.to_id?nm:'Team chat',
        pv=cPv(m.body).replace(/\s+/g,' ').slice(0,140),
        im=k==='all'?'':cavOf(k),tm=k==='all',
@@ -15423,9 +15425,9 @@ body.chat-open #cfab{display:none!important}
    while(b.children.length>=MAX)b.firstChild.remove();
    var el=document.createElement('div');el.className='cp1';el.setAttribute('data-k',String(k).replace(/[^\w-]/g,''));el.setAttribute('role','alert');el.tabIndex=0;
    el.innerHTML='<span class="cpa'+(tm?' tm':'')+'"'+(im?" style=\"background-image:url('"+im+"')\"":'')+'>'+(im?'':(tm?C_TEAM:esc(String(nm).trim().charAt(0).toUpperCase())))+'</span>'
-    +'<div class="cpt"><div class="cpn"><b>'+esc(who)+'</b><time>NEW</time></div><div class="cpm">'+esc(sender+pv)+'</div><span class="cpr">Click to reply \u2192</span></div>'
+    +'<div class="cpt"><div class="cpn"><b>'+esc(who)+'</b><time>NEW</time></div><div class="cpm">'+esc(sender+pv)+'</div><span class="cpr">Reply \u2192<button type="button" class="cpmu" title="Hide popups for 1 hour (sound and the glowing Chat tab stay on)">Mute 1h</button></span></div>'
     +'<button type="button" class="cpx" aria-label="Dismiss"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><i class="cpb"></i>';
-   el.onclick=function(e){if(e.target.closest('.cpx')){e.stopPropagation();drop(el);return}drop(el);chatGo(k)};
+   el.onclick=function(e){if(e.target.closest('.cpmu')){e.stopPropagation();try{localStorage.hrd_cpmute=String(Date.now()+36e5)}catch(x){}box.querySelectorAll('.cp1').forEach(drop);if(window.toast)toast('Chat popups muted for 1 hour');return}if(e.target.closest('.cpx')){e.stopPropagation();drop(el);return}drop(el);chatGo(k)};
    el.onkeydown=function(e){if(e.key==='Enter'){drop(el);chatGo(k)}else if(e.key==='Escape')drop(el)};
    el.onmouseenter=function(){clearTimeout(el._t)};el.onmouseleave=function(){arm(el)};
    b.appendChild(el);arm(el);
