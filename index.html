@@ -15395,7 +15395,7 @@ body.chat-open #cfab{display:none!important}
 #cpops .cpr{margin-top:2px;font-size:11.5px;font-weight:600;color:var(--lk);display:flex;gap:10px;align-items:center}#cpops .cpr button{padding:0;border:0;background:none;color:var(--mu);font:inherit;font-size:11.5px;font-weight:500;text-decoration:underline;text-underline-offset:2px}#cpops .cpr button:hover{color:var(--ink)}
 #cpops .cpx{position:absolute;top:6px;right:6px;width:24px;height:24px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mu)}
 #cpops .cpx:hover{background:var(--soft);color:var(--ink)}
-#cpops .cp1 i.cpb{position:absolute;left:0;bottom:0;height:2px;width:100%;background:color-mix(in srgb,var(--au) 55%,transparent);transform-origin:left;animation:cpbar 6s linear forwards}
+#cpops .cp1 i.cpb{position:absolute;left:0;bottom:0;height:2px;width:100%;background:color-mix(in srgb,var(--au) 55%,transparent);transform-origin:left;animation:cpbar 10s linear forwards}
 #cpops .cp1:hover i.cpb{animation-play-state:paused}
 @keyframes cp1in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes cp1out{to{opacity:0;transform:translateY(10px) scale(.97)}}
@@ -15408,7 +15408,7 @@ body.chat-open #cfab{display:none!important}
 </style>
 <script>
 (function(){
- var box=null,MAX=2,LIFE=6000;
+ var box=null,MAX=2,LIFE=10000;
  function muted(){try{return Date.now()<+localStorage.hrd_cpmute}catch(e){return false}}
  function root(){if(!box){box=document.createElement('div');box.id='cpops';box.className='no-print';box.setAttribute('aria-live','polite');document.body.appendChild(box)}return box}
  function drop(el){if(!el||!el.parentNode)return;clearTimeout(el._t);el.classList.add('out');setTimeout(function(){el.remove()},200)}
