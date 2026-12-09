@@ -4914,7 +4914,7 @@ const pDayNote=()=>{const n=pDays(PSF,PST);return n===7?'':'<br><span style="col
 function pWeek(){if(!PSF)return;const a=new Date(PSF+'T00:00:00');if(isNaN(a))return;a.setDate(a.getDate()+6);PST=pD(a);const i=$('pst');if(i)i.value=PST;pSetupSync()}
 function pBegin(){if(!PSD||!PSF||!PST||PSF>PST)return;{const du=pDup(PSD,PSF,PST);if(du)return alert(pDupMsg(PSD,du))}
  {const n=pDays(PSF,PST);if(n!==7&&!confirm('⚠ This cutoff is '+n+' day'+(n===1?'':'s')+' ('+pLabOf(PSF,PST)+'), not 7 days.\n\nGross-salary payrolls are computed per 7 days (Gross ÷ 7 × days worked).\n\nPress OK to create the form anyway, or Cancel to change the dates.'))return}
- PF=PSD;PP=pNew(PSD,PSF);PP.from=PSF;PP.to=PST;PP.title=PSD;PP.dirty=false;PU=false;PV='form';drawP();scrollTo(0,0)}
+ PF=PSD;PP=pNew(PSD,PSF);PP.from=PSF;PP.to=PST;PP.title=PSD;PP.smBn=1;/* B-number order: payrolls created from now on */PP.dirty=false;PU=false;PV='form';drawP();scrollTo(0,0)}
 function pSync(){if(PV!=='form')return;const s=$('psv'),un=!PP.runId||PP.dirty;
  if(s){s.className='pz-note no-print'+(un?' edit':'');s.innerHTML=!PP.runId?'⚠ <b>Not saved yet.</b> You must save this payroll before you can print or export it. Once saved, it goes to Payroll History.':PP.dirty?'⚠ <b>Unsaved changes.</b> Click Save changes to update this payroll in Payroll History.':'✔ Saved. This payroll is in Payroll History.'}
  if(s&&un&&PDLAST)s.innerHTML+=' <span style="opacity:.8">💾 Draft auto-saved at '+PDLAST+'.</span>';
@@ -6370,7 +6370,14 @@ function smMergeDept(S){if(!Array.isArray(S))return;const en=x=>Math.max(1,parse
 function smAutoClean(S){if(!Array.isArray(S))return;const en=x=>Math.max(1,parseInt(x.en)||1),real=new Set(S.filter(x=>x.k==='sal'&&!x.man).map(en)),man=new Set(S.filter(x=>x.man).map(en));
  for(let i=S.length-1;i>=0;i--){const x=S[i];if(!x.man&&/^(sl_|stax|sel)/.test(x.id||'')&&man.has(en(x))&&!real.has(en(x)))S.splice(i,1)}}
 function smFmGrp(e){const z=e.lines.find(z=>z.x.k==='sal');const g=z?String(z.x.l||'').replace(/\s+Salaries$/i,'').trim():'';return g||String(PF).toUpperCase()}
-const smGrpSort=R=>R; /* rows stay in order: salaries / manual lines first, deductions below, each row keeps its own department name */
+/* rows stay in order: salaries / manual lines first, deductions below, each row keeps its own department name.
+   BROILER: inside each block (Salaries, then Electricity ...) the rows with a B number (B1:193, B2:192 ...) are sorted by that number, ascending (B1, B2, B3 ... B10, B11 ...). */
+/* the B-number order starts with the LATEST cutoff only: a payroll saved for an older cutoff keeps its old row order (PP.smBn=0). The decision is stamped on the payroll (PP.smBn) the first time it is drawn, so it never changes later. */
+const smBnOn=()=>{if(PP.smBn===1||PP.smBn===0)return PP.smBn===1;let on=true;try{const L=pLastH(PF),lt=L&&L.data&&String(L.data.to||'');if(lt&&PP.to&&String(PP.to)<lt)on=false}catch(e){}PP.smBn=on?1:0;return on};
+const smGrpSort=R=>{if(!/^\s*broiler/i.test(String(PF))||!smBnOn())return R;const bn=r=>{const m=/^\s*B\s*(\d+)/i.exec(r.g||'');return m?parseInt(m[1],10):null};const out=[];let i=0;
+ while(i<R.length){if(bn(R[i])==null){out.push(R[i]);i++;continue}let j=i;while(j<R.length&&bn(R[j])!=null&&R[j].z.x.k===R[i].z.x.k)j++;
+  out.push(...R.slice(i,j).map((r,ix)=>[r,ix]).sort((a,b)=>bn(a[0])-bn(b[0])||a[1]-b[1]).map(a=>a[0]));i=j}
+ return out};
 function smFmRows(e){return smGrpSort(e.lines.filter(z=>!smRowHid(z)).map(z=>{const x=z.x,g=smLineG(e,x),it0=x.k==='sal'&&String(x.l||'').replace(/\s+Salaries$/i,'').trim().toLowerCase()===g.toLowerCase()?'Salaries':String(x.l||''),it=x.man?it0:smLb(x,it0);return{z,g,it}}))}
 /* v593: BROILER COMMON people (e.g. Rodrigo, Ernesto): the user chooses the classes that share his salary. It is divided equally among them and shown inside each class's Salaries line in the summary; the COMMON line then disappears. */
 const csGet=id=>{const c=PP.cs,a=c&&c[id];return Array.isArray(a)?a.map(x=>typeof x==='string'?{c:x,d:''}:{c:String((x&&x.c)||''),d:(x&&x.d!=null)?x.d:''}):[]};
