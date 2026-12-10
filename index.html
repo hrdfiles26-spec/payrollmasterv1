@@ -7323,7 +7323,7 @@ function m13SlipList(f){const o=[],br=gnBrDept(f.dept),sid=gnCsSid();gnGroups(f,
 function m13SlipPages(L,per){const P=[];L.forEach(x=>{const l=P[P.length-1];if(!l||l.length>=per||l[0].cl!==x.cl)P.push([x]);else l.push(x)});return P}
 function m13SlipM(f,x){const {r,c}=x,v={pay:c.pay,net:c.net,k0:pn(r.ar),k1:pn(r.v)},L={k0:'A/R',k1:'Vale'},lss=['k0','k1'];
  f.dc.forEach(k=>{const a=pn((r.d||{})[k.id]);if(a){v['d'+k.id]=a;L['d'+k.id]=k.l;lss.push('d'+k.id)}});
- return{s:{name:r.name},cl:x.cl,g:x.cl||f.dept,v,r:{rem:r.rem||''},lab:k=>L[k]||k,adds:[],lss,gross:c.pay,td:r2(c.pay-c.net),bal:()=>0,rd:null,cm:''}}
+ return{s:{name:r.name},cl:x.cl,g:/broiler/i.test(f.dept)&&x.cl?'Broiler-'+x.cl.replace(/^BROILER[\s:\-]*/,''):x.cl||f.dept,v,r:{rem:r.rem||''},lab:k=>L[k]||k,adds:[],lss,gross:c.pay,td:r2(c.pay-c.net),bal:()=>0,rd:null,cm:''}}
 function m13SlipHm(m){const P=v=>pf(r2(v))||'-';
  return`<div class="p13"><div class="hd"><div class="co">Rayanton Farms &amp; Livestock Corp.</div><div class="yr">13th Month Pay ${esc(MY)}</div></div>
 <div class="nm"><span>${esc(m.s.name)}</span></div><div class="dp">${esc(m.g)}</div>
