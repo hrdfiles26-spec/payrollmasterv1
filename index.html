@@ -1032,6 +1032,50 @@ html[data-theme=dark] #main .stat.al-r .si{background:#4a2024;color:#ff8a80}
 /* Delete buttons of rows / items stay hidden until RIGHT-CLICK (long-press on touch) on that row */
 button[data-rcd]{visibility:hidden!important}
 button[data-rcd].rcd-show{visibility:visible!important}
+/* 13th Month payslips: same slip size as Payroll, bigger font */
+.slpage.m13p{padding:3mm}
+.m13g{display:grid;grid-template-columns:repeat(3,66mm);grid-auto-rows:var(--slh,75mm);gap:1.2mm;justify-content:center;align-content:start}
+.m13g .p13{height:100%;font-size:11pt;line-height:1.25}
+.m13g .p13>*{padding-left:1.8mm;padding-right:1.8mm}
+.m13g .p13 .co{font-size:.9em;letter-spacing:0}
+.m13g .p13 .yr{font-size:.8em;letter-spacing:1px}
+.m13g .p13 .dp,.m13g .p13 .cm{font-size:.82em}.m13g .p13 .sc{font-size:.8em}.m13g .p13 .sg i{font-size:.78em}
+.m13g .p13 .nm{font-size:1.32em;padding-left:1mm;padding-right:1mm}
+/* elegant finish: fine double frame, centred letterhead, gold rules */
+.m13g .p13{position:relative;border:1.2px solid #12305c;border-radius:1.6mm;color:#17213a}
+.m13g .p13::after{content:"";position:absolute;inset:.8mm;border:.8px solid #c2a257;border-radius:1mm;pointer-events:none}
+.m13g .p13>*{padding-left:3.2mm;padding-right:3.2mm}
+.m13g .p13 .hd{background:none;border:0;padding-top:2.8mm;padding-bottom:0}
+.m13g .p13 .co{font:700 .9em Georgia,'Times New Roman',serif}
+.m13g .p13 .yr{font:italic 400 .86em Georgia,'Times New Roman',serif;letter-spacing:.3px;text-transform:capitalize;color:#8a6a1f;margin-top:.5mm;padding-bottom:1.1mm;border-bottom:1px solid #c2a257}
+.m13g .p13 .nm{margin-top:1.8mm;color:#12305c}
+.m13g .p13 .nm::after{content:"";display:block;width:14mm;height:1px;margin:.7mm auto 0;background:#c2a257}
+.m13g .p13 .dp{margin-top:.7mm;letter-spacing:2px}
+.m13g .p13 .sc{margin-left:3.2mm;margin-right:3.2mm;padding-left:0;padding-right:0;text-align:center;border-top:.8px solid #d9dde6;color:#8a6a1f}
+.m13g .p13 .td{border-top:.8px solid #12305c;margin:.6mm 3.2mm 0;padding-left:0;padding-right:0}
+.m13g .p13 .net{margin:1.2mm 2.4mm 0;padding:1.1mm 2mm;background:#fbf6e8;border:0;border-top:1px solid #c2a257;border-bottom:3px double #c2a257;color:#12305c}
+.m13g .p13 .net b{font-family:Georgia,'Times New Roman',serif}
+.m13g .p13 .sg{padding-bottom:2.4mm}
+.m13g .p13 .sg i{border-top:.8px solid #12305c;font:italic .8em Georgia,'Times New Roman',serif;letter-spacing:.3px;margin:0 7mm}
+/* bigger type: stacked letterhead, large company name and figures */
+.m13g .p13{font-size:12pt;line-height:1.16}
+.m13g .p13 .hd{display:block;text-align:center;padding-top:2.2mm}
+.m13g .p13 .co{display:block;font-size:.93em;line-height:1.15;white-space:nowrap;letter-spacing:-.1px}
+.m13g .p13>.hd{padding-left:1.6mm;padding-right:1.6mm}
+.m13g .p13 .r{margin-top:0;margin-bottom:0;padding-top:.15mm;padding-bottom:.15mm;line-height:1.12}
+.m13g .p13>.td{margin-top:.5mm;padding-top:.6mm}
+.m13g .p13 .yr{display:block;font-size:.88em;margin-top:.3mm;padding-bottom:.6mm}
+.m13g .p13 .nm{font-size:1.25em;margin-top:1mm}
+.m13g .p13 .nm::after{display:none}
+.m13g .p13 .dp{font-size:.88em;font-weight:700;margin:0 0 .6mm;letter-spacing:1.6px}
+.m13g .p13 .sc{font-size:.8em;margin-top:.6mm;padding-top:.5mm}
+.m13g .p13 .r b{font-size:1.06em}
+.m13g .p13 .net{margin-top:.8mm;padding-top:.8mm;padding-bottom:.8mm}
+.m13g .p13 .net b{font-size:1.4em}
+.m13g .p13 .rm{font-size:.74em;white-space:normal}
+.m13g .p13 .rm span{white-space:normal}
+.m13g .p13 .sg{display:block;padding-top:3.8mm;padding-bottom:1.6mm}
+.m13g .p13 .sg i{white-space:nowrap;margin:0 8mm;font-size:.76em}
 </style><style>
 /* (dark-theme paper text is handled by the adaptive rules below) */
 </style>
@@ -6885,7 +6929,7 @@ function m13HistBody(){
   return `<div class="m13hy"><div class="m13hy-h"><div>${M13HMODE?`<input type="checkbox" class="m13hck" title="Tick every department of ${esc(y)}" ${ns===L.length?'checked':''} data-y="${esc(y)}" onchange="m13HSelY(this.dataset.y,this.checked)">`:''}<b class="m13hy-y">${esc(y)}</b><span class="m13hy-s">Saved ${esc(fd(L[0]))}${rec.updated_by?' · '+esc(rec.updated_by):''}</span></div><div class="m13hy-a"><span class="m13hchip"><b>${L.length}</b> department${L.length===1?'':'s'}</span><span class="m13hchip"><b>${E}</b> employees</span><span class="m13hchip">Net pay <b>${fwd(N)}</b></span>${dirty?'<span class="cx-tag">Unsaved changes</span>':''}<button class="btn dlo sm" title="Delete the saved record of ${esc(y)} (all departments)" data-y="${esc(y)}" onclick="m13DelYear(this.dataset.y)">Delete year</button></div></div>
   <div class="m13hy-b"><table class="cx-t" style="min-width:0"><thead><tr>${M13HMODE?'<th class="m13hc"></th>':''}<th>Department</th><th class="n">Employees</th><th class="n">With days</th><th class="n">13th Month Pay</th><th class="n">Net Pay</th><th></th></tr></thead><tbody>${L.map(r=>`<tr class="dbo ${M13HSEL.has(m13Hk(r.y,r.d))?'m13hsel':''}${M13HLAST===m13Hk(r.y,r.d)?' m13hcur':''}" data-hk="${esc(m13Hk(r.y,r.d))}" data-y="${esc(r.y)}" data-d="${esc(r.d)}" data-g="${r.gen?1:0}" title="Double-click to open" ondblclick="if(!event.target.closest('button,a,input,select'))m13OpenDept(this.dataset.y,this.dataset.d,this.dataset.g==='1')">${M13HMODE?`<td class="m13hc">${ck(r.y,r.d)}</td>`:''}<td><b>${esc(r.d)}</b></td><td class="n">${r.n}</td><td class="n">${r.wd}/${r.n}</td><td class="n">${fwd(r.p)}</td><td class="n">${fwd(r.net)}</td><td class="n">${acts(r)}</td></tr>`).join('')}</tbody><tfoot><tr>${M13HMODE?'<td></td>':''}<td>Total</td><td class="n">${E}</td><td class="n">${W}/${E}</td><td class="n">${fwd(P)}</td><td class="n">${fwd(N)}</td><td></td></tr></tfoot></table></div></div>`}).join('')+`</div>`}
 /* Payslip button in the saved 13th Month Pay History: opens that department and shows its payslips */
-function m13HSlip(y,d){m13OpenDept(y,d,true);if(GD===d&&m13AF())m13Slips();else toast('No payslips for this department yet.')}
+function m13HSlip(y,d){if(!m13OkD(d))return toast('No access to this department.');m13OpenDept(y,d,true);if(GD===d&&m13AF())m13Slips();else toast('No payslips for this department yet.')}
 function m13OpenDept(y,d,g){y=String(y);try{M13HLAST=m13Hk(y,d)}catch(e){}if(y!==String(MY)){if(!m13Leave())return;MY=y;m13Open(MY)}GD=(g&&M13S&&M13S.gen&&M13S.gen[d])?d:'';GN_SET=false;MD=d;MQ='';mDraw();scrollTo(0,0)}
 function m13Q(v){MQ=v;mDraw();const e=$('mq');if(e){e.focus();try{e.setSelectionRange(v.length,v.length)}catch(_){}}}
 function mDraw(){if(PG!=='m13')return;return m13Keep(mDraw0)}
@@ -7272,57 +7316,58 @@ function m13AtmM(f){const secs=gnGroups(f,1).map(g=>({g:g.title||f.dept,rows:g.r
  all.forEach(x=>{if(x.a)own[x.a]=(own[x.a]?own[x.a]+' / ':'')+x.name;(G[x.a||'?']=G[x.a||'?']||[]).push(x)});
  return{dept:f.dept,secs:secs,groups:Object.entries(G).map(([a,L])=>({a:a==='?'?'':a,holder:(L.find(x=>x.o)||{}).o||own[a]||'',rows:L,sum:r2(L.reduce((t,x)=>t+x.n,0))})),tot:r2(all.reduce((t,x)=>t+x.n,0)),de:0,co:0,tmrAcct:'',coAcct:'',n:all.length,miss:all.filter(x=>!x.a).length}}
 /* ===== 13th Month Pay: AUTO PAYSLIPS (same look as the Payroll payslip, 3 x 4 per page), made from the open department form ===== */
-function m13SlipList(f){const o=[];gnGroups(f,1).forEach(g=>g.rows.forEach(r=>{if(gnStat(r)==='no')return;const c=gnCalc(r,f);if(!c.has)return;o.push({r,c})}));return o.sort((a,b)=>String(a.r.name).localeCompare(String(b.r.name)))}
+function m13SlipList(f){const o=[],br=gnBrDept(f.dept),sid=gnCsSid();gnGroups(f,1).forEach(g=>g.rows.forEach(r=>{if(gnStat(r)==='no')return;const c=gnCalc(r,f);if(!c.has)return;const e=sid.get(String(r.id));o.push({r,c,cl:String((br?gnFarmOf(r,e):gnCsBs(gnGrpOf(r,e)))||'').trim().toUpperCase()})}));
+ const ord=(br?GN_FARMS:(PGO[f.dept]||[])).map(x=>gnCsBs(x).toUpperCase()),ix=k=>{const i=ord.indexOf(k);return i<0?999:i};
+ return o.sort((a,b)=>ix(a.cl)-ix(b.cl)||a.cl.localeCompare(b.cl,undefined,{numeric:true})||String(a.r.name).localeCompare(String(b.r.name)))}
+/* each class starts on its own sheet (same as Payroll payslips) */
+function m13SlipPages(L,per){const P=[];L.forEach(x=>{const l=P[P.length-1];if(!l||l.length>=per||l[0].cl!==x.cl)P.push([x]);else l.push(x)});return P}
 function m13SlipM(f,x){const {r,c}=x,v={pay:c.pay,net:c.net,k0:pn(r.ar),k1:pn(r.v)},L={k0:'A/R',k1:'Vale'},lss=['k0','k1'];
  f.dc.forEach(k=>{const a=pn((r.d||{})[k.id]);if(a){v['d'+k.id]=a;L['d'+k.id]=k.l;lss.push('d'+k.id)}});
- const mo=(r.mi!==''&&r.mi!=null&&pn(r.mi)>0&&pn(r.mi)<=12)?pn(r.mi):(r.hd&&gnStat(r)!=='reg'?gnMo(r):null),
-  cm=gnFx(r)?'Fixed amount':(r.days!==''&&r.days!=null?(()=>{const g=gnGross(r,f);return g?pf(g.d)+' \u00F7 '+gnDv(r)+' \u00D7 '+r.days:pf(pn(r.rate))+' \u00D7 '+r.days})()+(mo!=null?' \u00D7 '+mo+'/12':''):'');
- return{s:{name:r.name},g:f.dept,v,r:{rem:r.rem||''},lab:k=>L[k]||k,adds:[],lss,gross:c.pay,td:r2(c.pay-c.net),bal:()=>0,rd:null,cm}}
+ return{s:{name:r.name},cl:x.cl,g:x.cl||f.dept,v,r:{rem:r.rem||''},lab:k=>L[k]||k,adds:[],lss,gross:c.pay,td:r2(c.pay-c.net),bal:()=>0,rd:null,cm:''}}
 function m13SlipHm(m){const P=v=>pf(r2(v))||'-';
- return`<div class="p13"><div class="hd"><div class="co">Rayanton Farms &amp; Livestock Corp.</div><div class="yr">13TH MONTH PAY ${esc(MY)}</div></div>
+ return`<div class="p13"><div class="hd"><div class="co">Rayanton Farms &amp; Livestock Corp.</div><div class="yr">13th Month Pay ${esc(MY)}</div></div>
 <div class="nm"><span>${esc(m.s.name)}</span></div><div class="dp">${esc(m.g)}</div>
 <div class="r pay"><span>13th Month Pay</span><b>${P(m.v.pay)}</b></div>${m.cm?`<div class="cm"><span>${esc(m.cm)}</span></div>`:''}
 <div class="sc">DEDUCTIONS</div>${m.lss.map(k=>`<div class="r dd"><span>${esc(m.lab(k))}</span><b>${P(m.v[k])}</b></div>`).join('')}
 <div class="r td"><span>Total Deductions</span><b>${P(m.td)}</b></div>
 <div class="net"><span>NET PAY</span><b>${P(m.v.net)}</b></div>${m.r.rem?`<div class="rm"><span>Remarks: ${esc(m.r.rem)}</span></div>`:''}
 <div class="sg"><i>Employee's Signature</i></div></div>`}
-/* every slip gets the same font size (the smallest that makes the longest line fit); a long name only shrinks its own line */
+/* big fixed size; only a slip that overflows shrinks (never all of them), a long name only shrinks its own line */
 function m13Fit(){const L=[...document.querySelectorAll('.p13')];if(!L.length)return;
  const cw=x=>{const c=getComputedStyle(x);return x.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)},
   nd=x=>[...x.children].reduce((a,c)=>a+Math.max(c.offsetWidth,c.scrollWidth),0)+7.6*Math.max(0,x.children.length-1),
-  bad=e=>e.scrollHeight>e.clientHeight+1||[...e.querySelectorAll('.r,.net,.cm,.rm')].some(x=>nd(x)>cw(x)+1);
- L.forEach(e=>{e.style.fontSize='';const n=e.querySelector('.nm');if(n)n.style.fontSize=''});let m=0;
- L.forEach(e=>{let px=parseFloat(getComputedStyle(e).fontSize);while(bad(e)&&px>5){px-=.3;e.style.fontSize=px+'px'}m=m?Math.min(m,px):px});
- m=Math.max(5,m*.97);
- L.forEach(e=>{e.style.fontSize=m+'px';const n=e.querySelector('.nm');if(n){let p=parseFloat(getComputedStyle(n).fontSize);while(nd(n)>cw(n)-2&&p>5){p-=.3;n.style.fontSize=p+'px'}}})}
-function m13Slips(){const f=m13AF();if(!f)return;const L=m13SlipList(f),pages=[];for(let i=0;i<L.length;i+=12)pages.push(L.slice(i,i+12));
+  bad=e=>e.scrollHeight>e.clientHeight+1||[...e.querySelectorAll('.r,.net')].some(x=>nd(x)>cw(x)+1);
+ L.forEach(e=>{e.style.fontSize='';const n=e.querySelector('.nm');if(n)n.style.fontSize='';let px=parseFloat(getComputedStyle(e).fontSize);while(bad(e)&&px>8){px-=.25;e.style.fontSize=px+'px'}
+  if(n){n.style.whiteSpace='';let p=parseFloat(getComputedStyle(n).fontSize);const p0=p;while(nd(n)>cw(n)-2&&p>14){p-=.3;n.style.fontSize=p+'px'}
+   if(nd(n)>cw(n)-2){n.style.whiteSpace='normal';n.style.fontSize=Math.min(p0,15)+'px';while(e.scrollHeight>e.clientHeight+1&&px>8){px-=.25;e.style.fontSize=px+'px'}}}})}
+function m13Slips(){const f=m13AF();if(!f)return;if(!m13OkD(f.dept))return toast('No access to this department.');try{pSlipPage()}catch(e){}const L=m13SlipList(f),per=3*pSlRows(),pages=m13SlipPages(L,per);
  $('main').innerHTML=`<div class="pz-bar no-print" id="m13slx"><button class="btn o" onclick="gnDraw()">\u2190 Back to 13th Month</button><span class="pz-sep"></span><b style="font-size:15px;color:var(--h)">Payslips \u00B7 ${esc(f.dept)} \u00B7 13th Month Pay ${esc(MY)}</b><span class="sp1"></span>
 <select class="fi" style="width:auto;margin:0" title="Paper size" onchange="PSZ=this.value;try{localStorage.setItem('hrd_pslip_sz',PSZ)}catch(e){};m13Slips()">${[['8.5in|11in','Letter 8.5 \u00D7 11'],['210mm|297mm','A4'],['8.5in|13in','Long bond 8.5 \u00D7 13'],['8.5in|14in','Legal 8.5 \u00D7 14']].map(([v,l])=>`<option value="${v}"${PSZ===v?' selected':''}>${l}</option>`).join('')}</select><button class="btn" onclick="m13SlipPrint()"${L.length?'':' disabled'}>Print</button><button class="btn ok" onclick="m13SlipXlsx()"${L.length?'':' disabled'}>Export to Excel</button></div>
-<p class="pz-note no-print"><span>${L.length} payslip${L.length===1?'':'s'} \u00B7 ${pages.length} page${pages.length===1?'':'s'} (12 per page, 3 \u00D7 4, all the same size), made automatically from this 13th Month form. Print and Export to Excel have the same layout. Employees marked No 13th MP, or without No. of days yet, are left out. In the print window set the Paper size to match the one above, Scale to 100% and Margins to None, and turn off Headers and footers.</span></p>
-${L.length?`<div class="slwrap" style="--pw:${PSZ.split('|')[0]};--ph:${PSZ.split('|')[1]}">${pages.map(pg=>`<div class="slpage m13p"><table class="m13t"><colgroup><col><col><col></colgroup><tbody>${[0,1,2,3].map(r=>`<tr>${[0,1,2].map(c=>{const x=pg[r*3+c];return`<td>${x?m13SlipHm(m13SlipM(f,x)):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`).join('')}</div>`:'<p class="empty no-print" style="padding:14px">No employees with 13th Month Pay yet. Type the No. of days first.</p>'}`;
+<p class="pz-note no-print"><span>${L.length} payslip${L.length===1?'':'s'} \u00B7 ${pages.length} page${pages.length===1?'':'s'} (up to ${per} per page, 3 \u00D7 ${per/3}, each class on its own page, all the same size), made automatically from this 13th Month form. Print and Export to Excel have the same layout. Employees marked No 13th MP, or without No. of days yet, are left out. In the print window set the Paper size to match the one above, Scale to 100% and Margins to None, and turn off Headers and footers.</span></p>
+${L.length?`<div class="slwrap" style="--pw:${PSZ.split('|')[0]};--ph:${PSZ.split('|')[1]};--slh:${pSlH()}mm">${pages.map((pg,pi)=>`<div class="pgtag">Page ${pi+1} of ${pages.length}${pg[0].cl?' \u00B7 '+esc(pg[0].cl):''}</div><div class="slpage m13p"><div class="m13g">${pg.map(x=>m13SlipHm(m13SlipM(f,x))).join('')}</div></div>`).join('')}</div>`:'<p class="empty no-print" style="padding:14px">No employees with 13th Month Pay yet. Type the No. of days first.</p>'}`;
  scrollTo(0,0);m13Fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(m13Fit)}
 function m13SlipXlsxBuild(M){if(!M.length)return null;const NV='FF12305C',GD='FFB8923A',GR='FF66738A',SF='FFEEF3FB',TN='FFFBF6E8',
  plan=[['hd',19],['yr',12],['nm',19],['dp',13],['pay',16],...(M.some(m=>m.cm)?[['cm',11]]:[]),['sc',14],...Array.from({length:Math.max(2,...M.map(m=>m.lss.length))},()=>['dd',14.5]),['td',15],['net',26],...(M.some(m=>m.r.rem)?[['rm',13]]:[]),['sg',30]],
- R=plan.length,GAP=8,slipH=plan.reduce((a,p)=>a+p[1],0),cw=[10.7,9.3,10.7,9.3,9.3],SP=1.6,pages=Math.ceil(M.length/12),pageRows=4*(R+1),cells=new Map(),merges=[],hts={},
+ R=plan.length,GAP=8,slipH=plan.reduce((a,p)=>a+p[1],0),cw=[7.2,6.2,7.2,6.2,6.2],SP=1.6,NR=pSlRows(),per=3*NR,POS=(()=>{let n=0,p;return M.map(m=>{if(p!==undefined&&m.cl!==p)n=Math.ceil(n/per)*per;p=m.cl;return n++})})(),pages=Math.ceil((POS[POS.length-1]+1)/per),pageRows=NR*(R+1),cells=new Map(),merges=[],hts={},
  key=(r,c)=>r+','+c,cell=(r,c)=>{let o=cells.get(key(r,c));if(!o){o={st:{}};cells.set(key(r,c),o)}return o},
  put=(r,c1,c2,v,st)=>{const o=cell(r,c1);if(v!==undefined&&v!==null&&v!=='')o.v=v;for(let c=c1;c<=c2;c++)Object.assign(cell(r,c).st,st||{});if(c2>c1)merges.push(pColL(c1)+r+':'+pColL(c2)+r)},T='thin';
- M.forEach((m,ix)=>{const pg=Math.floor(ix/12),k=ix%12,r0=pg*pageRows+Math.floor(k/3)*(R+1)+1,c0=1+(k%3)*6,c4=c0+4;let r=r0,di=0;
+ M.forEach((m,ix)=>{const pg=Math.floor(POS[ix]/per),k=POS[ix]%per,r0=pg*pageRows+Math.floor(k/3)*(R+1)+1,c0=1+(k%3)*6,c4=c0+4;let r=r0,di=0;
   plan.forEach(([kd,h])=>{hts[r]=h;
-   if(kd==='hd')put(r,c0,c4,'Rayanton Farms & Livestock Corp.',{fn:'Georgia',sz:11,b:1,col:NV,h:'center',fill:SF});
-   else if(kd==='yr')put(r,c0,c4,'13TH MONTH PAY '+MY,{sz:8,b:1,col:GD,h:'center',fill:SF,bb:T});
-   else if(kd==='nm')put(r,c0,c4,m.s.name,{fn:'Georgia',sz:10,b:1,h:'center'});
-   else if(kd==='dp')put(r,c0,c4,String(m.g).toUpperCase(),{sz:8,col:GR,h:'center'});
+   if(kd==='hd')put(r,c0,c4,'Rayanton Farms & Livestock Corp.',{fn:'Georgia',sz:10,b:1,col:NV,h:'center',fill:SF});
+   else if(kd==='yr')put(r,c0,c4,'13TH MONTH PAY '+MY,{sz:10,b:1,col:GD,h:'center',fill:SF,bb:T});
+   else if(kd==='nm')put(r,c0,c4,m.s.name,{fn:'Georgia',sz:String(m.s.name).length>24?10:12,b:1,h:'center'});
+   else if(kd==='dp')put(r,c0,c4,String(m.g).toUpperCase(),{sz:10,col:GR,h:'center'});
    else if(kd==='pay'){put(r,c0,c0+2,'13th Month Pay',{sz:10});put(r,c0+3,c4,m.v.pay,{sz:10,b:1,nf:1,h:'right'})}
-   else if(kd==='cm')put(r,c0,c4,m.cm||'',{sz:8,col:GR,h:'right'});
-   else if(kd==='sc')put(r,c0,c4,'DEDUCTIONS',{sz:8,b:1,col:NV,bt:T});
-   else if(kd==='dd'){const q=m.lss[di++];if(q){put(r,c0,c0+2,m.lab(q),{sz:9});put(r,c0+3,c4,m.v[q],{sz:9,nf:1,h:'right'})}}
-   else if(kd==='td'){put(r,c0,c0+2,'Total Deductions',{sz:9,b:1,bt:T});put(r,c0+3,c4,m.td,{sz:9,b:1,nf:1,h:'right',bt:T})}
-   else if(kd==='net'){put(r,c0,c0+1,'NET PAY',{sz:9,b:1,col:NV,fill:TN,bt:T,bb:T});put(r,c0+2,c4,m.v.net,{sz:14,b:1,col:NV,nf:1,h:'right',fill:TN,bt:T,bb:T})}
-   else if(kd==='rm')put(r,c0,c4,m.r.rem?'Remarks: '+m.r.rem:'',{sz:8,col:GR});
-   else if(kd==='sg')put(r,c0+1,c4-1,"Employee's Signature",{sz:8,col:GR,h:'center',bt:T,v:'top'});
+   else if(kd==='cm')put(r,c0,c4,m.cm||'',{sz:10,col:GR,h:'right'});
+   else if(kd==='sc')put(r,c0,c4,'DEDUCTIONS',{sz:10,b:1,col:NV,bt:T});
+   else if(kd==='dd'){const q=m.lss[di++];if(q){put(r,c0,c0+2,m.lab(q),{sz:10});put(r,c0+3,c4,m.v[q],{sz:10,nf:1,h:'right'})}}
+   else if(kd==='td'){put(r,c0,c0+2,'Total Deductions',{sz:10,b:1,bt:T});put(r,c0+3,c4,m.td,{sz:10,b:1,nf:1,h:'right',bt:T})}
+   else if(kd==='net'){put(r,c0,c0+1,'NET PAY',{sz:10,b:1,col:NV,fill:TN,bt:T,bb:T});put(r,c0+2,c4,m.v.net,{sz:14,b:1,col:NV,nf:1,h:'right',fill:TN,bt:T,bb:T})}
+   else if(kd==='rm')put(r,c0,c4,m.r.rem?'Remarks: '+m.r.rem:'',{sz:10,col:GR});
+   else if(kd==='sg')put(r,c0+1,c4-1,"Employee's Signature",{sz:10,col:GR,h:'center',bt:T,v:'top'});
    r++});
   for(let rr=r0;rr<r0+R;rr++)for(let c=c0;c<=c4;c++){const st=cell(rr,c).st;if(c===c0)st.bl=T;if(c===c4)st.br=T;if(rr===r0)st.bt=T;if(rr===r0+R-1)st.bb=T}});
- for(let pg=0;pg<pages;pg++)for(let b=0;b<4;b++)hts[pg*pageRows+b*(R+1)+R+1]=GAP;
+ for(let pg=0;pg<pages;pg++)for(let b=0;b<NR;b++)hts[pg*pageRows+b*(R+1)+R+1]=GAP;
  const fonts=['Calibri|11|0|FF000000'],bords=[],fills=[],xfs=[],idx=(a,k)=>{let i=a.indexOf(k);if(i<0){i=a.length;a.push(k)}return i},
   xi=o=>idx(xfs,[idx(fonts,[o.fn||'Arial',o.sz||10,o.b?1:0,o.col||'FF000000'].join('|')),idx(bords,[o.bl||'',o.br||'',o.bt||'',o.bb||''].join('|')),o.fill?2+idx(fills,o.fill):0,o.nf?164:0,o.h||'left',o.v||'center'].join('|'));
  bords.push('|||');xfs.push('0|0|0|0|left|center');
@@ -7331,7 +7376,7 @@ function m13SlipXlsxBuild(M){if(!M.length)return null;const NV='FF12305C',GD='FF
   if(cs.length||hts[r])rowsX.push(`<row r="${r}"${hts[r]?` ht="${hts[r]}" customHeight="1"`:''}>${cs.join('')}</row>`)}
  const side=(n,t)=>t?`<${n} style="${t}"><color rgb="${NV}"/></${n}>`:`<${n}/>`,
   styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00;-#,##0.00;&quot;-&quot;"/></numFmts><fonts count="${fonts.length}">${fonts.map(k=>{const [n,z,b,c]=k.split('|');return`<font>${+b?'<b/>':''}<sz val="${z}"/><color rgb="${c}"/><name val="${n}"/></font>`}).join('')}</fonts><fills count="${2+fills.length}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fills.map(c=>`<fill><patternFill patternType="solid"><fgColor rgb="${c}"/><bgColor indexed="64"/></patternFill></fill>`).join('')}</fills><borders count="${bords.length}">${bords.map(k=>{const [l,r,t,b]=k.split('|');return`<border>${side('left',l)}${side('right',r)}${side('top',t)}${side('bottom',b)}<diagonal/></border>`}).join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.map(k=>{const [f,b,fl,n,h,v]=k.split('|');return`<xf numFmtId="${n}" fontId="${f}" fillId="${fl}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${h}" vertical="${v}"/></xf>`}).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
-  z=PXP[PSZ]||PXP['8.5in|11in'],px=w=>Math.round(w*7+5),Wpt=(cw.reduce((a,w)=>a+px(w),0)*3+px(SP)*2)*.75,Hpt=4*(slipH+GAP),scale=Math.max(10,Math.min(100,Math.floor(100*Math.min((z[1]-.4)*72/Wpt,(z[2]-.5)*72/Hpt)))),
+  z=PXP[PSZ]||PXP['8.5in|11in'],px=w=>Math.round(w*7+5),Wpt=(cw.reduce((a,w)=>a+px(w),0)*3+px(SP)*2)*.75,Hpt=NR*(slipH+GAP),scale=Math.max(10,Math.min(100,Math.floor(100*Math.min((z[1]-.4)*72/Wpt,(z[2]-.5)*72/Hpt)))),
   cols=[0,1,2].map(i=>cw.map((w,j)=>`<col min="${1+i*6+j}" max="${1+i*6+j}" width="${w}" customWidth="1"/>`).join('')+(i<2?`<col min="${6+i*6}" max="${6+i*6}" width="${SP}" customWidth="1"/>`:'')).join(''),
   brk=Array.from({length:pages-1},(_,i)=>`<brk id="${(i+1)*pageRows}" max="16383" man="1"/>`).join(''),
   sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${rowsX.join('')}</sheetData><mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.2" right="0.2" top="0.25" bottom="0.25" header="0" footer="0"/><pageSetup paperSize="${z[0]}" scale="${scale}" orientation="portrait"/>${pages>1?`<rowBreaks count="${pages-1}" manualBreakCount="${pages-1}">${brk}</rowBreaks>`:''}</worksheet>`,
@@ -7540,7 +7585,7 @@ function gnDraw0(){const S=M13S;gnSync(S);const f=(S.gen||{})[GD];if(!f){GD='';r
  $('main').innerHTML=`<section class="cx-wrap m13w${M13HR?' hrh':''}">${M13OK===false?m13SqlH():''}<div class="m13-ph"><img src="${LOGO}" alt=""><div><b>RAYANTON FARMS &amp; LIVESTOCK CORP.</b><span>14 Virgo St., Sierra Vista Sub., Cupang, Antipolo City</span><i>13TH MONTH PAY ${esc(MY)} \u00B7 ${esc(String(f.dept).toUpperCase())}</i></div></div><div class="cx-head"><div><button class="btn o sm no-print" style="margin:0 0 10px" onclick="gnBack()">← Back</button><h1>13th Month Pay ${esc(MY)}</h1><p class="sub"><b>${esc(f.dept)}</b> · active employees of the latest payroll. 13th Month Pay = Rate × No. of Days. Net Pay = 13th Month Pay − A/R − Vale − other deductions.</p></div>
  <div class="cx-sum"><span><b id="gnSp">${fwd(T.pay)}</b>13th Month Pay</span><span><b id="gnSn">${fwd(T.net)}</b>Net Pay</span><span><b>${T.n}</b>Employees</span></div></div>
  <div class="cx-card"><div class="cx-bar no-print m13-tb"><div class="grow"><label for="gn_q">Search employee</label><input id="gn_q" type="search" autocomplete="off" placeholder="Type a name to find an employee in this form" value="${esc(GQ)}" oninput="gnQ(this.value)"></div><span id="gn_qc" class="m13s" style="max-width:none"></span><span id="m13st" class="m13b n"></span></div>
- <div class="cx-bar no-print m13-ar">${m13Acts('gnExport()','')}<button class="btn o" title="Update date started, status and corrected names of this form from the 201 Files. Rate and ATM are not changed." onclick="gnRefresh()">Update from 201</button><button class="btn o m13-set-b${GN_SET?' on':''}" id="gn_setb" title="Show / hide the settings: rate, days, 13th Month Pay basis, deductions, columns, ATM accounts, payslips" onclick="gnSetTog()">⚙ Settings</button></div>
+ <div class="cx-bar no-print m13-ar">${m13Acts('gnExport()','')}<button class="btn ok" onclick="m13Slips()" title="Payslips of this department: preview, print, export">Payslips</button><button class="btn o" title="Update date started, status and corrected names of this form from the 201 Files. Rate and ATM are not changed." onclick="gnRefresh()">Update from 201</button><button class="btn o m13-set-b${GN_SET?' on':''}" id="gn_setb" title="Show / hide the settings: rate, days, 13th Month Pay basis, deductions, columns, ATM accounts, payslips" onclick="gnSetTog()">⚙ Settings</button></div>
  <div id="gn_set" class="cx-bar no-print m13-set${GN_SET?' on':''}" style="border-top:1px solid var(--ln);padding-top:14px"><div class="m13-g"><div><label for="gn_rb">Rate to use</label><select id="gn_rb"><option value="latest"${f.basis!=='old'?' selected':''}>Latest rate</option><option value="old"${f.basis==='old'?' selected':''}>Old rate</option></select></div><button class="btn o" onclick="gnRebasis()">Apply rate to all</button></div>
   <div class="m13-g"><div><label for="gn_dy">No. of days</label><input id="gn_dy" type="number" min="0" step="any" inputmode="decimal" style="width:100px" placeholder="e.g. 26" value="${esc(String(f.days==null?'':f.days))}"></div><button class="btn o" onclick="gnDaysAll()">Apply days to all</button></div><div class="m13-g"><div><label for="gn_bs">13th Month Pay</label><select id="gn_bs"><option value="days"${(f.bs==='fx'||(f.rows.length&&f.rows.every(gnFx)))?'':' selected'}>Rate × No. of days</option><option value="fx"${(f.bs==='fx'||(f.rows.length&&f.rows.every(gnFx)))?' selected':''}>Typed amount (not based on days)</option></select></div><button class="btn o" onclick="gnBasisAll()">Apply to all</button></div><div class="m13-g"><button class="btn o" onclick="gnAddDc()">+ Add deduction</button><button class="btn o" onclick="gnAddXc()" title="Add a column you can type in (for example Signature or Date received)">+ Add column</button><button class="btn o" onclick="gnColsOpen()" title="Choose which columns are shown and printed">${(()=>{const n=gnColList(f).filter(c=>(f.hc||[]).includes(c.k)).length;return 'Show / hide columns'+(n?' ('+n+' hidden)':'')})()}</button><button class="btn o" onclick="gnMarkAllNo()" title="Set every employee in this form to No 13th MP">Mark all as No 13th MP</button>${m13AtmBtn(f)}<button class="btn o" onclick="m13Slips()" title="Auto payslips of this form: preview and print">Payslips</button></div></div>
  <div class="cx-bar no-print" style="border-top:1px solid var(--ln);padding-top:14px"><div><label for="gn_an">Add name</label><input id="gn_an" list="gn_al" placeholder="Name" autocomplete="off" oninput="gnAddFill()" onchange="gnAddFill()"><datalist id="gn_al">${[...new Set((E||[]).map(e=>e.name).filter(Boolean))].sort().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div><div><label for="gn_aa">Account no.</label><input id="gn_aa" style="width:140px" placeholder="13 digits"></div><div><label for="gn_ar">Rate (₱)</label><input id="gn_ar" type="number" min="0" step="any" inputmode="decimal" style="width:110px" placeholder="0.00"></div><div><label for="gn_ac">Department / Farm <b style="color:#c00" title="Required">*</b></label><input id="gn_ac" list="gn_acl" style="width:170px" placeholder="Required" autocomplete="off" title="Required for every status. Pick the department / farm (for Broiler: B1, B2 ...) or type a new one. Applies to Add and + Blank row."><datalist id="gn_acl">${[...new Set([...gnGroups(f,1).map(g=>g.title).filter(Boolean),...gnClsOpts(f)])].filter(n=>n&&n!=='Less than 1 year'&&GN_STN.indexOf(String(n).toLowerCase())<0).map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div><div><label for="gn_as">Status</label><select id="gn_as" style="width:150px" title="Status of the person you add (also used by + Blank row)" onchange="var w=document.getElementById('gn_ahw');if(w)w.style.display=this.value==='new'?'':'none'"><option value="reg">Regular</option><option value="ext">Extra Regular</option><option value="xt">Extra</option><option value="pro">Probationary</option><option value="no">No 13th MP</option><option value="con">Contractual</option><option value="new">Newly hired</option></select></div><div id="gn_ahw" style="display:none"><label for="gn_ah">Date hired</label><input id="gn_ah" type="date" style="width:150px" title="Newly hired: 13th Month Pay = Rate × No. of Days ÷ 12 × months from this date until Dec 31"></div><button class="btn" onclick="gnAddName()">Add</button><button class="btn o" onclick="gnAddRow()" title="Add an empty row, then type the name and the amount in the table">+ Blank row</button><span class="m13s" style="max-width:320px">Names, rates, days and every amount can be edited right in the table. Payroll and 201 Files are not changed.</span></div>
@@ -8712,7 +8757,7 @@ function rmBoot(){let rt=null;try{rt=localStorage.getItem('hrd_rm')}catch(e){}if
  {const f=window.m13Mark;if(typeof f==='function')window.m13Mark=function(){if(RO())return;return f.apply(this,arguments)}}
  {const f=window.m13Leave;if(typeof f==='function')window.m13Leave=function(){if(RO()){try{m13DraftClear()}catch(e){}try{if(M13S)M13S.dirty=false}catch(e){}return true}return f.apply(this,arguments)}}
  const re=new RegExp('(?:^|[^A-Za-z0-9_$.])('+PAINT.join('|')+')\\s*\\(');
- const ALLOW=new RegExp('(?:^|[^A-Za-z0-9_$.])(m13FullView|mPrint|mXlsx|mExport|gnExport|gnExportCsv|m13Slips|m13SlipPrint|m13SlipXlsx|m13AtmOpen|m13AtmPrint|m13AtmXls|m13AtmClose|m13cmOpen|m13cmClose|m13cmSend|m13cmF|m13cmDone|m13cmDel|m13cmEdit|m13cmRep|m13cmRC|m13cmRS|m13cmRD|m13cmEC|m13cmES|m13cmClr|m13OpenDept|m13View|m13Back|gnBack|gnDraw|gnShow)\\s*\\(');
+ const ALLOW=new RegExp('(?:^|[^A-Za-z0-9_$.])(m13FullView|mPrint|mXlsx|mExport|gnExport|gnExportCsv|m13HSlip|m13Slips|m13SlipPrint|m13SlipXlsx|m13AtmOpen|m13AtmPrint|m13AtmXls|m13AtmClose|m13cmOpen|m13cmClose|m13cmSend|m13cmF|m13cmDone|m13cmDel|m13cmEdit|m13cmRep|m13cmRC|m13cmRS|m13cmRD|m13cmEC|m13cmES|m13cmClr|m13OpenDept|m13View|m13Back|gnBack|gnDraw|gnShow)\\s*\\(');
  const paint=()=>{
   /* inputs / selects / checkboxes that edit something: locked */
   document.querySelectorAll('[onclick],[onchange],[oninput]').forEach(el=>{
