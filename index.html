@@ -11768,15 +11768,15 @@ async function sepRows(only){
  const A2=(Array.isArray(EALL)&&EALL.length)?EALL:(E||[]),pool=A2.map(o=>{const t=tkn(o.name);return{o,t,k:t.join(' '),ks:t.slice().sort().join(' ')}});
  const P=new Map();
  const AL=allowed();allKeys().map(k=>({k,s:ATD[k]})).filter(x=>atOk(x.s)&&(!AL||AL.includes(x.s.dept))).forEach(({k,s})=>{const D=dayList(s);
-  (s.emps||[]).forEach(e=>{const nk=tmN(e.n);if(!nk)return;let o=P.get(nk);if(!o){o={n:e.n,w:[],sp:[]};P.set(nk,o)}
-   const row=(s.d||{})[e.k]||{};D.forEach(dt=>{if(wkd(row[dt]))o.w.push(dt)});
+  (s.emps||[]).forEach(e=>{const nk=tmN(e.n);if(!nk)return;let o=P.get(nk);if(!o){o={n:e.n,w:[],wc:{},sp:[]};P.set(nk,o)}
+   const row=(s.d||{})[e.k]||{};D.forEach(dt=>{if(wkd(row[dt])){o.w.push(dt);o.wc[dt]=[s.from,s.to]}});
    const kd=sepKind(s.rm&&s.rm[e.k]);if(kd)o.sp.push({kind:kd,k,from:s.from,to:s.to,dept:s.dept})})});
  const out=[];
  P.forEach(o=>{if(!o.sp.length)return;o.sp.sort((a,b)=>String(b.to).localeCompare(String(a.to))||String(b.from).localeCompare(String(a.from)));const sp=o.sp[0];
   if(only&&!o.sp.some(z=>z.k===only))return;
   const ws=o.w.filter(d=>d<=sp.to).sort(),last=ws.length?ws[ws.length-1]:'',e=find201(pool,o.n),cur=e?String(splitN(e.notes).x.lastwork||'').slice(0,10):'';
   let act='set';if(!e)act='nomatch';else if(!last)act='nolast';else if(cur===last)act='same';
-  out.push({n:o.n,e,kind:sp.kind,last,cur,act,dept:sp.dept,cut:lab(sp.from,sp.to)})});
+  /* the cutoff shown is the one that holds the last day worked (not the cutoff where the status was marked) */const lc=last&&o.wc[last]?o.wc[last]:[sp.from,sp.to];out.push({n:o.n,e,kind:sp.kind,last,cur,act,dept:sp.dept,cut:lab(lc[0],lc[1])})});
  out.sort((a,b)=>String(a.n).localeCompare(String(b.n)));return out}
 async function sepApply(L){let ok=0,bad=0;
  for(const r of L){try{const P0=splitN(r.e.notes),X0=P0.x;X0.lastwork=r.last;const nt=joinN(X0,P0.rest),b={notes:nt};if(typeof HASAUD==='function'&&HASAUD()){b.updated_by=ME.email||null;b.updated_at=new Date().toISOString()}
@@ -15811,4 +15811,23 @@ tr.rctx-on td{background:color-mix(in srgb,var(--au) 15%,var(--sf))!important}tr
  window.addEventListener('resize',close);window.addEventListener('blur',close);window.addEventListener('scroll',close,true);
 })();
 </script>
+<style id="dark-season-fit">
+/* Dark mode + seasonal theme: the dark surfaces take a little of the season colour, so the sidebar, cards and page read as one palette instead of a bright sidebar on a navy page */
+html[data-theme=dark][data-season]{
+ --bg:color-mix(in srgb,var(--s-g) 12%,#0b0e13);
+ --sf:color-mix(in srgb,var(--s-g) 16%,#12161d);
+ --sf2:color-mix(in srgb,var(--s-g) 13%,#0f1318);
+ --ln:color-mix(in srgb,var(--s-g) 32%,#1b2028);
+ --ln2:color-mix(in srgb,var(--s-g) 42%,#262c36);
+ --soft:color-mix(in srgb,var(--s-g) 30%,#12161d);
+ --mu:color-mix(in srgb,var(--s-g) 14%,#9aa3b1);
+ --ink:#e6e9ee;--ink2:#c8cdd6}
+html[data-theme=dark][data-season] .side{background:linear-gradient(180deg,color-mix(in srgb,var(--s-g) 48%,#0b0e13) 0%,color-mix(in srgb,var(--s-g) 20%,#0b0e13) 100%);border-right:1px solid var(--ln)}
+html[data-theme=dark][data-season] .side a{color:#d5dbe3}
+html[data-theme=dark][data-season] .side a:hover,html[data-theme=dark][data-season] .side a.on{background:color-mix(in srgb,var(--s-g2) 30%,transparent);color:#fff}
+html[data-theme=dark][data-season] .bdt{background:linear-gradient(90deg,color-mix(in srgb,var(--s-g) 70%,#0b0e13),color-mix(in srgb,var(--s-g2) 55%,#0b0e13));box-shadow:none;border:1px solid var(--ln)}
+html[data-theme=dark][data-season] .bdt .bl{background:color-mix(in srgb,var(--s-au) 75%,#0b0e13)}
+html[data-season][data-theme=dark] #main .stat.al-r,html[data-season][data-theme=dark] #main .stat.al-b,html[data-season][data-theme=dark] #main .stat.al-p,html[data-season][data-theme=dark] #main .stat.al-g{--alt:color-mix(in srgb,var(--fc) 10%,var(--sf))}
+html[data-season][data-theme=dark] #main .stat.al-r .si,html[data-season][data-theme=dark] #main .stat.al-b .si,html[data-season][data-theme=dark] #main .stat.al-p .si,html[data-season][data-theme=dark] #main .stat.al-g .si{background:color-mix(in srgb,var(--fc) 28%,var(--sf))}
+</style>
 </body></html>
