@@ -5403,14 +5403,14 @@ function pcAuto(){document.querySelectorAll('#pcm .pcc').forEach(i=>{i.checked=i
 function pPrep(sz){const wIn=parseFloat(sz)||13,avail=wIn*96-2*15.1-6;let st=document.getElementById('pgs');if(!st){st=document.createElement('style');st.id='pgs';document.head.appendChild(st)}
  const cols=pCols(),S=[].concat(...pGroups().map(g=>g[1])),V=S.map(s=>({s,v:pVals(s),r:pRow(s)})),txt=k=>V.map(x=>String(k==='acct'?pAcctV(x.s):(x.r[k]||'')));
  const used=k=>{if(PF==='EXTRA BREEDER')return true;if(['pay','net','tot'].includes(k))return true;if(k==='rem'||k==='arem'||k==='acct')return txt(k).some(x=>x.trim());if(k==='days')return V.some(x=>pn(x.r.days)!==0);if(k==='fd'||k==='pd')return true;return V.some(x=>pn(x.v[k])!==0)};
- const man=null,hid=[],vis=cols.filter(c=>!hid.includes(c.k)),nl=Math.min(34,Math.max(14,...S.map(s=>s.name.length)));
- const w=f=>{let t=nl*.56*f+16+7*.6*f+12;vis.forEach(c=>{const k=c.k;let ch=k==='acct'?13:k==='rem'?Math.min(24,Math.max(6,...txt('rem').map(x=>x.length))):k==='arem'?Math.min(40,Math.max(8,...txt('arem').map(x=>x.length))):Math.max(8,...V.map(x=>pf(x.v[k]).length));t+=ch*.6*f+12});return t};
- let f=12.5;const fmin=PF==='EXTRA BREEDER'?6:9;while(f>fmin&&w(f)>avail)f-=.5;
+ const man=null,hid=[],vis=cols.filter(c=>!hid.includes(c.k)),nl=Math.min(30,Math.max(14,...S.map(s=>s.name.length)));
+ const w=f=>{let t=nl*.55*f+10+6*.55*f+7;vis.forEach(c=>{const k=c.k;let ch=k==='acct'?13:k==='rem'?Math.min(24,Math.max(6,...txt('rem').map(x=>x.length))):k==='arem'?Math.min(40,Math.max(8,...txt('arem').map(x=>x.length))):Math.max(6,...V.map(x=>pf(x.v[k]).length));if(k==='rem')ch=Math.min(ch,20);if(k==='arem')ch=Math.min(ch,30);t+=ch*.55*f+7});return t};
+ let f=14;const fmin=PF==='EXTRA BREEDER'?7:11;while(f>fmin&&w(f)>avail)f-=.5;
  const gh=['less','ssp'].filter(g=>cols.some(c=>c.g===g)&&cols.filter(c=>c.g===g).every(c=>hid.includes(c.k))).map(g=>'.gp_'+g);
  const hs=[...hid.map(k=>'.k_'+k),...gh].join(',');
  const runs=[];for(let i=0;i<cols.length;){const c=cols[i];if(c.g){let j=i;while(j<cols.length&&cols[j].g===c.g)j++;runs.push(cols.slice(i,j));i=j}else i++}
  document.querySelectorAll('table.ps th[class^="gp_"]').forEach((th,ix)=>{const r=runs[ix]||[],n=r.filter(c=>!hid.includes(c.k)).length;if(th.dataset.cs==null)th.dataset.cs=th.colSpan;th.colSpan=Math.max(1,n);th.style.display=n||!r.length?'':'none'});
- st.textContent='@page{size:'+sz+';margin:4mm}@media print{:root{--pf:'+f+'px}html,body{margin:0!important;padding:0!important}main,#main{margin:0!important;padding:0!important;max-width:none!important;width:auto!important}#main .pw,.pw{margin:0!important;padding:0!important;max-width:none!important;width:auto!important;box-sizing:border-box}#main .pw .ps,.pw .ps{width:100%!important}'+(hs?hs+'{display:none!important}':'')+'}';return{f,hid}}
+ st.textContent='@page{size:'+sz+';margin:4mm}@media print{:root{--pf:'+f+'px}html,body{margin:0!important;padding:0!important}main,#main{margin:0!important;padding:0!important;max-width:none!important;width:auto!important}#main .pw,.pw{margin:0!important;padding:0!important;max-width:none!important;width:auto!important;box-sizing:border-box}#main .pw .ps,.pw .ps{width:100%!important}'+(hs?hs+'{display:none!important}':'')+'#main .pw .ps td.nm,.pw .ps td.nm{white-space:nowrap!important}#main .pw .ps td.k_arem,.pw .ps td.k_arem{min-width:'+Math.round(f*17)+'px}#main .pw .ps td input.pi,.pw .ps td input.pi{field-sizing:content;width:auto!important;max-width:none!important}#main .pw .ps td.k_pd input.pi,#main .pw .ps td.k_pay input.pi{min-width:8.5ch!important}}';return{f,hid}}
 addEventListener('afterprint',()=>document.querySelectorAll('th[data-cs]').forEach(th=>{th.colSpan=+th.dataset.cs;th.style.display='';delete th.dataset.cs}));
 function pr(){if(PV==='form'&&!pxCan('exp'))return pxNo();if(PV==='form'&&(!PP.runId||PP.dirty))return toast('Save the payroll first.');const z=$('ppz');if(z){PPZ=z.value;PPZU=true}pPrep(PPZ);print()}
 addEventListener('beforeprint',()=>{if(PG==='pay'&&PV==='form'&&STF)try{pPrep(PPZ)}catch(e){}});
@@ -5524,7 +5524,19 @@ function pXls(){if(PV==='form'&&!pxCan('exp'))return pxNo();if(PV==='form'&&(!PP
   {const g1=r-1;SUBR.push(r);sumRow('Subtotal',S,'FFF7F9FC','FF2F3B52','thin:FF000000',{r0:g0,r1:g1})}});
  if(G.length){TOTR=r;sumRow('TOTAL',TS,'FFEAF0F9',NAVY,'medium:FF12305C',{rows:SUBR})}
  // --- Summary (same look as the on-screen summary): bold right-aligned label | Debit | Credit | Remarks. Salaries line in Debit; SSP / Tax / Deductions / Bank in Credit. ---
- {const SR=smVals();if(SR){const RC=NC,CC=NC-1,DC=NC-2,l1=NC-3;let l0=l1,lw=wd[l1]||11;while(l0>3&&lw<34){l0--;lw+=wd[l0]||11}let d1=l0-1,d0=d1,dw=wd[d1]||11;while(d0>2&&dw<14){d0--;dw+=wd[d0]||11}const sx0=d0,sl0={sz:10,col:INK,bl:GRID,br:GRID,bt:GRID,bb:GRID,v:'center'},rmS={sz:10,col:'FF66738A',v:'center',h:'left'},rk=k=>{try{return smRK(k)||''}catch(e){return''}};
+ const XK=1.2;/* payroll sheet is written 20% bigger */
+ {const isG=rr=>{const o=cells.get(ck(rr,1));return !!(o&&o.st.fill==='FFF3ECE0')},rows=[];for(let rr=HR+2;rr<=r;rr++)if(cells.has(ck(rr,2))&&!isG(rr))rows.push(rr);
+  const txt=o=>!o||o.v===undefined?'':typeof o.v==='number'?(o.st.nf===MONEY||o.st.nf===PESO?o.v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):String(o.v)):String(o.v);
+  const list=[];for(let c=1;c<=NC;c++)list.push(c);if(hasVC)list.push(XC);
+  list.forEach(c=>{const k=c===1?'name':c===2?'rate':c===XC&&hasVC?'vcm':(cols[c-3]||{}).k;
+   let need=0;rows.forEach(rr=>{const o=cells.get(ck(rr,c)),t=txt(o);if(t)need=Math.max(need,t.length*((o.st.sz||10)*XK/11)*(k==='name'?1.08:1)*(o.st.b?1.06:1)+(k==='acct'?2.6:1.8))});
+   const h=[cells.get(ck(HR,c)),cells.get(ck(HR+1,c))].map(txt).join(' '),hw=Math.max(0,...h.split(/\s+/).map(x=>x.length))*(9*XK/11)*1.08+1.8;
+   const lo=k==='arem'?24:k==='vcm'?18:k==='rem'?12:7,hi=k==='name'?44:k==='arem'?34:k==='vcm'?26:k==='rem'?22:60;
+   wd[c]=Math.round(Math.max(hw,Math.min(hi,Math.max(lo,need)))*10)/10});
+  rows.forEach(rr=>{let h=17;list.forEach(c=>{const o=cells.get(ck(rr,c));if(o&&o.st.wrap&&typeof o.v==='string')h=Math.max(h,wrapH(o.v,wd[c]/((o.st.sz||10)*XK/11*.9)))});hts[rr]=h});
+  let hl=1;list.forEach(c=>{const o=cells.get(ck(HR+1,c));if(o&&o.v)hl=Math.max(hl,Math.ceil((wrapH(o.v,wd[c]/(9*XK/11))-4)/13))});hts[HR+1]=Math.max(32,hl*13+6);
+  for(let i=0;i<cols.length;){const g=cols[i].g;let j=i+1;if(g){while(j<cols.length&&cols[j].g===g)j++;const o=cells.get(ck(HR,3+i));let w=0;for(let q=i;q<j;q++)w+=wd[3+q];if(o&&o.v)hts[HR]=Math.max(hts[HR],Math.ceil((wrapH(o.v,w/(9*XK/11))-4)/13)*13+6)}i=j}}
+ {const SR=smVals();if(SR){const RC=NC,CC=NC-1,DC=NC-2,l1=NC-3;let l0=l1,lw=wd[l1]||11;while(l0>3&&lw<40){l0--;lw+=wd[l0]||11}let d1=l0-1,d0=d1,dw=wd[d1]||11;while(d0>2&&dw<14){d0--;dw+=wd[d0]||11}const sx0=d0,sl0={sz:10,col:INK,bl:GRID,br:GRID,bt:GRID,bb:GRID,v:'center'},rmS={sz:10,col:'FF66738A',v:'center',h:'left'},rk=k=>{try{return smRK(k)||''}catch(e){return''}};
   const row=(lab,labSt,dv,cv,rem,vs)=>{r++;hts[r]=Math.max(hts[r]||0,18);put(r,d0,l1,lab,{...sl0,...labSt});put(r,DC,DC,dv,{...sl0,...vs,nf:PESO,h:'right'});put(r,CC,CC,cv,{...sl0,...vs,nf:PESO,h:'right'});put(r,RC,RC,rem,rmS)};
   r++;
   if(smFM()){const bd={bl:'thin:FF000000',br:'thin:FF000000',bt:'thin:FF000000',bb:'thin:FF000000'},fs={sz:10,col:'FF000000',v:'center',...bd},RED='FFC00000';
@@ -5625,9 +5637,9 @@ function pXls(){if(PV==='form'&&!pxCan('exp'))return pxNo();if(PV==='form'&&(!PP
   xi=o=>{const k=[fi(o),fl(o),bi(o),o.nf||0,o.h||'general',o.v||'center',o.wrap?1:0].join('|');let i=xfs.indexOf(k);if(i<0){i=xfs.length;xfs.push(k)}return i};
  fi({});bi({});xi({});
  const rowsX=[];
- for(let rr=1;rr<=lastR;rr++){const cs=[];for(let c=1;c<=TC;c++){const o=cells.get(ck(rr,VR[c]));if(!o)continue;const ref=pColL(c)+rr,st=xi(o.st);
+ for(let rr=1;rr<=lastR;rr++){const cs=[];for(let c=1;c<=TC;c++){const o=cells.get(ck(rr,VR[c]));if(!o)continue;const ref=pColL(c)+rr,z=o.st.sz||10,st=xi(z>1?{...o.st,sz:Math.round(z*(rr>7?XK:1)*2)/2}:o.st);
    cs.push(o.v===undefined?`<c r="${ref}" s="${st}"/>`:typeof o.v==='number'?(o.f?`<c r="${ref}" s="${st}"><f>${esc(o.f)}</f><v>${o.v}</v></c>`:`<c r="${ref}" s="${st}"><v>${o.v}</v></c>`):`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${esc(o.v)}</t></is></c>`)}
-  if(cs.length||hts[rr])rowsX.push(`<row r="${rr}"${hts[rr]?` ht="${hts[rr]}" customHeight="1"`:''}>${cs.join('')}</row>`)}
+  const ht=hts[rr]?(rr>7?Math.round(hts[rr]*XK*10)/10:hts[rr]):0;if(cs.length||ht)rowsX.push(`<row r="${rr}"${ht?` ht="${ht}" customHeight="1"`:''}>${cs.join('')}</row>`)}
 // --- 2nd sheet "ATM Accounts": exactly the same layout as 🏧 ATM Accounts > Export Excel ---
  const atM=atmModel(),AB='thin:FF9AA4B2',ab={bl:AB,br:AB,bt:AB,bb:AB},
   atS={t:xi({fn:'Arial',sz:15,b:1,v:'center'}),s:xi({fn:'Arial',sz:10,col:'FF64748B',v:'center'}),
@@ -5661,8 +5673,10 @@ function pXls(){if(PV==='form'&&!pxCan('exp'))return pxNo();if(PV==='form'&&(!PP
   styles=H+`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00;-#,##0.00;&quot;-&quot;"/><numFmt numFmtId="165" formatCode="#,##0.00"/></numFmts><fonts count="${fonts.length}">${fontX}</fonts><fills count="${fills.length}">${fillX}</fills><borders count="${bords.length}">${bordX}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfX}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
  const lg=HDI||pLogoPng(),PX=9525,lh=HDI?137:90,lw=lg?Math.round(lh*lg.w/lg.h):0,
   paper=/14in/.test(PPZ)?5:14,
+  wPt=Array.from({length:TC},(_,i)=>HIDR.has(i+1)?0:Math.floor((wd[VR[i+1]]||11)*7+5)*.75).reduce((a,b)=>a+b,0),
+  pScale=Math.max(30,Math.min(100,Math.floor(100*.97*((paper===5?14:13)-.4)*72/wPt))),
   colsX=wd.slice(1,TC+1).map((_,i)=>{const rc=i+1,w=wd[VR[rc]];return`<col min="${rc}" max="${rc}" width="${w}" customWidth="1"${HIDR.has(rc)?' hidden="1" outlineLevel="1"':HIDR.has(rc-1)?' collapsed="1"':''}/>`}).join('')+(HIDR.has(TC)?`<col min="${TC+1}" max="${TC+1}" width="11" customWidth="1" collapsed="1"/>`:''),
-  sheet=H+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr>${HXC.length?'<outlinePr summaryRight="1"/>':''}<pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"${HXC.length?' outlineLevelCol="1"':''}/><cols>${colsX}</cols><sheetData>${rowsX.join('')}</sheetData><mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.5" right="0.5" top="0.4" bottom="0.4" header="${HDI?'0.2':'0.2'}" footer="0.2"/><pageSetup paperSize="${paper}" orientation="landscape" fitToWidth="1" fitToHeight="0"/>${xbBrk?`<rowBreaks count="1" manualBreakCount="1"><brk id="${xbBrk}" max="16383" man="1"/></rowBreaks>`:''}${lg?'<drawing r:id="rId1"/>':''}</worksheet>`,
+  sheet=H+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr>${HXC.length?'<outlinePr summaryRight="1"/>':''}</sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"${HXC.length?' outlineLevelCol="1"':''}/><cols>${colsX}</cols><sheetData>${rowsX.join('')}</sheetData><mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.2" right="0.2" top="0.3" bottom="0.3" header="0.1" footer="0.1"/><pageSetup paperSize="${paper}" scale="${pScale}" orientation="landscape"/>${xbBrk?`<rowBreaks count="1" manualBreakCount="1"><brk id="${xbBrk}" max="16383" man="1"/></rowBreaks>`:''}${lg?'<drawing r:id="rId1"/>':''}</worksheet>`,
   RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships',
   files=[{name:'[Content_Types].xml',data:H+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>${xbX?'<Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>':''}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${lg?'<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':''}</Types>`},
   {name:'_rels/.rels',data:H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RT}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
@@ -9012,7 +9026,7 @@ seasonUI();
 .pw .psj td.n{padding-left:10px}
 .pw{box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;overflow:visible!important}
 .pw .ps{min-width:0!important;width:100%;table-layout:auto;border-collapse:collapse!important;border:1px solid #444!important;border-radius:0!important;overflow:visible!important;font-size:var(--pf,10.5px)!important}
-.pw .ps th,.pw .ps td{white-space:normal;border:1px solid #666!important;padding:2px 4px!important;font-size:var(--pf,10.5px)!important;color:#000!important;line-height:1.25}
+.pw .ps th,.pw .ps td{white-space:normal;border:1px solid #666!important;padding:2px 2px!important;font-size:var(--pf,10.5px)!important;color:#000!important;line-height:1.2}
 .pw .ps th{background:#e9edf4!important;color:#000!important;font-size:calc(var(--pf,10.5px) - 1px)!important;text-transform:none;letter-spacing:0;padding:4px 3px!important;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pw .ps td.cv,.pw .ps td[class*=k_]{white-space:nowrap}
 .pw .ps td.nm,.pw .ps td.k_acct{white-space:normal}
@@ -14321,7 +14335,7 @@ function evPrintTbl(x,s,a){const m=evKind(s);
  if(!/^[a-z]$/.test(m||'')||m==='s')return`<table><thead><tr><th>Criteria</th><th>Rating (1–5)</th></tr></thead><tbody>${EVC.map(c=>`<tr><td>${c[1]}</td><td class="n">${s[c[0]]||'—'}</td></tr>`).join('')}<tr><td><b>Average score</b></td><td class="n">${a.toFixed(2)}</td></tr><tr><td><b>Rating</b></td><td class="n">${esc(x.rating||evRate(a))}</td></tr></tbody></table>`;
  const D=evSet(m).secs;return`<table><thead><tr><th>Criteria</th><th>Rating (1–10)</th></tr></thead><tbody>${D.map((g,i)=>`<tr><td colspan="2" class="gh"><b>${i+1}. ${g.t}</b></td></tr>`+g.q.map((q,j)=>`<tr><td>${q}</td><td class="n">${s[m+(i+1)+'_'+(j+1)]||'—'}</td></tr>`).join('')).join('')}<tr><td><b>Average score (out of 10)</b></td><td class="n">${(a*2).toFixed(2)}</td></tr><tr><td><b>Rating</b></td><td class="n">${esc(x.rating||evRate(a))}</td></tr></tbody></table>`}
 const evRate=a=>a>=4.5?'Outstanding':a>=3.5?'Very Satisfactory':a>=2.5?'Satisfactory':a>=1.5?'Needs Improvement':'Poor';
-const evCol=a=>a>=4.5?'#1f7a3d':a>=3.5?'#2e7d4f':a>=2.5?'#8a5a00':a>=1.5?'#c0661a':'#b3392f';
+const evTone=a=>a>=4.5?'#1d6b5f':a>=3.5?'#3d8a4e':a>=2.5?'#b7861c':a>=1.5?'#cf6d28':'#b3392f',evCol=a=>a>=4.5?'#1f7a3d':a>=3.5?'#2e7d4f':a>=2.5?'#8a5a00':a>=1.5?'#c0661a':'#b3392f';
 const evAvg=s=>{const hk=Object.keys(s).filter(k=>/^[a-z]\d/.test(k));if(hk.length){const w=hk.map(k=>+s[k]).filter(x=>x>0);return w.length?Math.round(w.reduce((a,b)=>a+b,0)/w.length/2*100)/100:0}const v=EVC.map(c=>+s[c[0]]||0).filter(x=>x>0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)/100:0};
 const evDt=x=>x?(x.period_to?String(x.period_to).slice(0,10):String(x.created_at||'').slice(0,10)):'';
 const evCat=x=>{const m=evKind(x.scores||{});if(m==='h')return 0;if(m==='m')return 1;if(m==='t')return 2;return isMgt(x.dept)?(/\bhead\b/i.test(x.position||'')?0:1):2};
@@ -14356,11 +14370,11 @@ function evDraw(){
  $('main').innerHTML=`<style>.ev-t{width:100%;border-collapse:collapse;font-size:13.5px}.ev-t th{background:var(--soft);text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln2);white-space:nowrap}.ev-t td{padding:8px 10px;border-bottom:1px solid var(--ln2);vertical-align:middle}.ev-b{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700;font-size:12px;color:#fff}</style>
  ${isAdm()&&A.length&&!('created_uid' in A[0])?'<div class="cx-card" style="padding:14px;margin-bottom:12px"><b>Update required (one time):</b> so each user sees only the evaluations they made, copy the SQL, run it in Supabase → SQL Editor, then reload.<div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText(EVSQL).then(()=>toast(\'SQL copied ✔\'))">Copy SQL</button><button class="btn o sm" onclick="evl()">Reload</button></div></div>':''}
  <div class="evx-h"><div><h1>Employee Evaluation</h1><p class="evx-sub">Tick rows to print or export specific evaluations; otherwise everything listed is used.</p></div><div class="evx-ac"><button class="btn" onclick="evOpen()">+ New evaluation</button><button class="btn o" onclick="evPrintMany()" title="Prints the ticked rows, or everything listed">🖨 Print</button><button class="btn o" onclick="evXlsx()" title="One Excel file: one sheet each for Heads, Admin Assistants and Farm (ticked rows, or everything listed)">⬇ Export Excel</button>${evCreator()?'<button class="btn o" onclick="evcOpen()">⚙ Question settings</button>':''}</div></div>
- ${(()=>{const n=A.length,av=n?A.reduce((s,x)=>s+(+x.total||0),0)/n:0,o=A.filter(x=>(+x.total||0)>=4.5).length;return`<div class="evx-st"><div><b>${n}</b><span>Evaluations</span></div><div><b>${av.toFixed(2)}</b><span>Average (of 5)</span></div><div><b>${o}</b><span>Outstanding</span></div><div><b>${D.length}</b><span>Departments</span></div></div>`})()}
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input class="fi" type="search" placeholder="🔍 Search name, department, rating…" value="${esc(EVQ)}" style="width:260px;margin:0" oninput="EVQ=this.value;evBody()"><select class="fi" style="width:auto;margin:0" onchange="EVD=this.value;evBody()"><option value="">All departments</option>${D.map(d=>`<option${EVD===d?' selected':''}>${esc(d)}</option>`).join('')}</select><select class="fi" style="width:auto;margin:0" onchange="EVY=this.value;evBody()"><option value="">All years</option>${Y.map(y=>`<option${EVY===y?' selected':''}>${y}</option>`).join('')}</select><span id="evct" class="sub" style="align-self:center;margin:0"></span></div>
- <div class="cx-card" style="padding:0;overflow-x:auto"><table class="ev-t"><thead><tr><th style="width:34px"><input type="checkbox" onchange="evSelAll(this.checked)" title="Select all listed"></th><th>Date</th><th>Employee</th><th>Department</th><th>Type</th><th>Score</th><th>Rating</th><th>Recommendation</th><th>Evaluator</th><th></th></tr></thead><tbody id="evtb"></tbody></table></div>`;evBody()}
+ ${(()=>{const n=A.length,av=n?A.reduce((s,x)=>s+(+x.total||0),0)/n:0,o=A.filter(x=>(+x.total||0)>=4.5).length;return`<div class="evx-st"><div><span>Evaluations</span><b>${n}</b></div><div><span>Average score</span><b>${av.toFixed(2)}<small> / 5</small></b><i class="evm"><i style="width:${Math.min(100,av/5*100).toFixed(1)}%;background:${evTone(av)}"></i></i></div><div><span>Outstanding</span><b>${o}</b><small>4.5 / 5 and up</small></div><div><span>Departments</span><b>${D.length}</b></div>${n?(()=>{const G={};A.forEach(x=>{const t=+x.total||0,k=x.rating||evRate(t);G[k]=G[k]||{n:0,t:-1};G[k].n++;if(t>G[k].t)G[k].t=t});const L=Object.entries(G).sort((a,b)=>b[1].t-a[1].t);return`<div class="evx-dist"><span>Rating breakdown</span><div class="evx-bar">${L.map(([k,g])=>`<i style="flex:${g.n};background:${evTone(g.t)}" title="${esc(k)}: ${g.n}"></i>`).join('')}</div><div class="evx-lg">${L.map(([k,g])=>`<span><i style="background:${evTone(g.t)}"></i>${esc(k)}<b>${g.n}</b><em>${Math.round(g.n/n*100)}%</em></span>`).join('')}</div></div>`})():''}</div>`})()}
+ <div class="evx-tb"><input class="fi" type="search" placeholder="Search name, department, rating…" value="${esc(EVQ)}" style="width:260px;margin:0" oninput="EVQ=this.value;evBody()"><select class="fi" style="width:auto;margin:0" onchange="EVD=this.value;evBody()"><option value="">All departments</option>${D.map(d=>`<option${EVD===d?' selected':''}>${esc(d)}</option>`).join('')}</select><select class="fi" style="width:auto;margin:0" onchange="EVY=this.value;evBody()"><option value="">All years</option>${Y.map(y=>`<option${EVY===y?' selected':''}>${y}</option>`).join('')}</select><span id="evct" class="sub" style="align-self:center;margin:0"></span></div>
+ <div class="cx-card evx-tc" style="padding:0;overflow-x:auto"><table class="ev-t"><thead><tr><th style="width:34px"><input type="checkbox" onchange="evSelAll(this.checked)" title="Select all listed"></th><th>Date</th><th>Employee</th><th>Department</th><th>Type</th><th>Score</th><th>Rating</th><th>Recommendation</th><th>Evaluator</th><th></th></tr></thead><tbody id="evtb"></tbody></table></div>`;evBody()}
 function evBody(){const R=evRows(),tb=$('evtb'),c=$('evct');if(c)c.textContent=R.length+' evaluation'+(R.length===1?'':'s');if(!tb)return;
- tb.innerHTML=R.length?R.map(x=>{const a=+x.total||0;return`<tr><td><input type="checkbox" class="evsel" value="${x.id}"></td><td style="white-space:nowrap">${esc(evFd(evDt(x)))}</td><td><div class="evx-em"><i>${esc(String(x.emp_name||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</i><div><b>${esc(x.emp_name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(x.position||'')}</div></div></div></td><td>${esc(x.dept||'')}</td><td>${esc(x.eval_type||'')}</td><td><b>${Object.keys(x.scores||{}).some(k=>/^[a-z]\d/.test(k))?(a*2).toFixed(2)+' /10':a.toFixed(2)}</b></td><td><span class="ev-b" style="background:${evCol(a)}">${esc(x.rating||evRate(a))}</span></td><td>${esc(x.recommendation||'')}</td><td><b>${esc(x.evaluator||'')}</b><div class="sub" style="margin:0;font-size:12px">${esc([x.evaluator_position,x.evaluator_dept].filter(Boolean).join(' · '))}</div></td><td style="white-space:nowrap"><button class="btn o sm" onclick="evView('${x.id}')">View</button> ${can('evl_e')?`<button class="btn o sm" onclick="evOpen('${x.id}')">Edit</button>`:''} ${evCanP(x)?`<button class="btn o sm" onclick="evPrint('${x.id}')">🖨 Print</button><button class="btn o sm" onclick="evXlsx(['${x.id}'])">⬇ Excel</button>`:''} ${isAdm()?`<button class="btn o sm" style="color:#b3392f" onclick="evDel('${x.id}')">Delete</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="10" class="empty" style="padding:18px">No evaluations yet. Press “+ New evaluation”.</td></tr>'}
+ tb.innerHTML=R.length?R.map(x=>{const a=+x.total||0;return`<tr><td><input type="checkbox" class="evsel" value="${x.id}"></td><td class="evx-dt">${(m=>`<b>${esc(m[0])}</b><small>${esc(m[1]||'')}</small>`)(String(evFd(evDt(x))).split(', '))}</td><td><div class="evx-em" style="--c:${evTone(a)}"><i>${esc(String(x.emp_name||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</i><div><b>${esc(x.emp_name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(x.position||'')}</div></div></div></td><td>${x.dept?`<span class="evx-dp">${esc(x.dept)}</span>`:''}</td><td>${esc(x.eval_type||'')}</td><td>${(t=>`<span class="evx-sc"><b>${t?(a*2).toFixed(2):a.toFixed(2)}</b><small>${t?'/10':'/5'}</small><i class="evx-mt"><i style="width:${Math.min(100,a/5*100).toFixed(1)}%;background:${evTone(a)}"></i></i></span>`)(Object.keys(x.scores||{}).some(k=>/^[a-z]\d/.test(k)))}</td><td><span class="ev-b" style="--c:${evTone(a)};background:${evTone(a)}">${esc(x.rating||evRate(a))}</span></td><td>${esc(x.recommendation||'')}</td><td><b>${esc(x.evaluator||'')}</b><div class="sub" style="margin:0;font-size:12px">${esc([x.evaluator_position,x.evaluator_dept].filter(Boolean).join(' · '))}</div></td><td class="rcm" style="white-space:nowrap"><button class="btn o sm" onclick="evView('${x.id}')">View</button> ${can('evl_e')?`<button class="btn o sm" onclick="evOpen('${x.id}')">Edit</button>`:''} ${evCanP(x)?`<button class="btn o sm" onclick="evPrint('${x.id}')">🖨 Print</button><button class="btn o sm" onclick="evXlsx(['${x.id}'])">⬇ Excel</button>`:''} ${isAdm()?`<button class="btn o sm" style="color:#b3392f" onclick="evDel('${x.id}')">Delete</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="10" class="empty" style="padding:18px">No evaluations yet. Press “+ New evaluation”.</td></tr>'}
 async function evOpen(id,inl){if(EVPP){try{await EVPP}catch(e){}}
  const x=id?(EVL||[]).find(q=>q.id===id):null;if(id&&!x)return;EVCUR=x||null;const s=(x&&x.scores)||{},P=evPeople().slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))),d=inl?$('evf'):ovl('evf');
  const fi='width:100%;box-sizing:border-box;margin:3px 0 0',lb='display:block;font-size:12.5px;font-weight:600;color:var(--mu);margin-top:10px';
@@ -14461,12 +14475,12 @@ async function evMine(){const m=$('main');if(!m||PG!=='evl')return;let d=$('evmi
  if(PG!=='evl')return;
  const R=EVL,th='style="text-align:left;padding:8px 10px"',td='style="padding:8px 10px"';d.innerHTML=`<h2 style="margin:6px 0 8px">My evaluations</h2><p class="sub" style="margin:0 0 10px;font-size:13px">Only the evaluations you submitted are shown here.</p><div class="cx-card" style="padding:0;overflow-x:auto;max-width:760px"><table class="ev-t"><thead><tr><th ${th}>Date</th><th ${th}>Employee</th><th ${th}>Type</th><th ${th}>Rating</th><th></th></tr></thead><tbody>${R.length?R.map(x=>{const a=+x.total||0;return`<tr><td ${td}>${esc(evFd(x.period_to||x.created_at))}</td><td ${td}><b>${esc(x.emp_name)}</b><div class="sub" style="margin:0;font-size:12px">${esc([x.position,x.dept].filter(Boolean).join(' · '))}</div></td><td ${td}>${esc(x.eval_type||'')}</td><td ${td}><span class="ev-b" style="background:${evCol(a)}">${esc(x.rating||evRate(a))}</span></td><td ${td}><button class="btn o sm" onclick="evView('${x.id}')">View</button> ${evCanP(x)?`<button class="btn o sm" onclick="evPrint('${x.id}')">🖨 Print</button> <button class="btn o sm" onclick="evXlsx(['${x.id}'])">⬇ Excel</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty" style="padding:16px">You have not submitted an evaluation yet.</td></tr>'}</tbody></table></div>`}
 /* ===== One look everywhere: the result you open = the printout = the Excel sheet ===== */
-const EVDCSS=`.evd{background:#fff;color:#1a2233;font:13px/1.5 'Segoe UI',Calibri,Arial,sans-serif;padding:22px 26px;border:1px solid #d3d9e6;border-radius:12px}.evd-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid #b8923a;padding-bottom:10px;margin-bottom:12px}.evd-h b{display:block;font:700 19px Georgia,serif;color:#12305c}.evd-h small{letter-spacing:1.6px;color:#66738a;font-size:11px;font-weight:700}.evd-badge{padding:4px 14px;border-radius:999px;color:#fff;font-weight:700;font-size:12.5px;white-space:nowrap}.evd-g{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;margin:8px 0 12px}.evd-g div{border-bottom:1px solid #e3e7ef;padding:3px 0}.evd-g span{color:#66738a;font-weight:600;margin-right:6px}.evd table{width:100%;border-collapse:collapse;margin:8px 0}.evd th{background:#12305c;color:#fff;text-align:left;padding:6px 9px;font-size:12px}.evd td{border:1px solid #d3d9e6;padding:6px 9px}.evd td.n{text-align:center;width:90px;font-weight:700}.evd td.gh{background:#eaf0f9;color:#12305c;font-weight:700}.evd h4{margin:12px 0 3px;color:#12305c;font:700 13px Georgia,serif}.evd .bx{border:1px solid #d3d9e6;border-radius:8px;padding:8px 10px;min-height:44px;white-space:pre-wrap}.evd-sg{display:flex;gap:40px;margin-top:44px}.evd-sg div{flex:1;border-top:1px solid #1a2233;padding-top:4px;text-align:center;font-size:12px}.evd p.sc{margin:10px 0 0;font-size:11px;color:#66738a}@media(max-width:640px){.evd{padding:14px 12px}.evd-h{flex-direction:column;align-items:flex-start}.evd-g{grid-template-columns:minmax(0,1fr)}.evd-g div{word-break:break-word}.evd table{display:block;overflow-x:auto}.evd td.n{width:auto}.evd-sg{flex-direction:column;gap:28px}}`;
+const EVDCSS=`.evd{background:#fff;color:#1a2233;font:13px/1.5 'Segoe UI',Calibri,Arial,sans-serif;padding:22px 26px;border:1px solid #d3d9e6;border-radius:12px}.evd-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid #b8923a;padding-bottom:10px;margin-bottom:12px}.evd-h b{display:block;font:700 19px Georgia,serif;color:#12305c}.evd-h small{letter-spacing:1.6px;color:#66738a;font-size:11px;font-weight:700}.evd-badge{padding:4px 14px;border-radius:999px;color:#fff;font-weight:700;font-size:12.5px;white-space:nowrap}.evd-g{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;margin:8px 0 12px}.evd-g div{border-bottom:1px solid #e3e7ef;padding:3px 0}.evd-g span{color:#66738a;font-weight:600;margin-right:6px}.evd table{width:100%;border-collapse:collapse;margin:8px 0}.evd th{background:#12305c;color:#fff;text-align:left;padding:6px 9px;font-size:12px}.evd td{border:1px solid #d3d9e6;padding:6px 9px}.evd td.n{text-align:center;width:90px;font-weight:700}.evd td.gh{background:#eaf0f9;color:#12305c;font-weight:700}.evd h4{margin:12px 0 3px;color:#12305c;font:700 13px Georgia,serif}.evd .bx{border:1px solid #d3d9e6;border-radius:8px;padding:8px 10px;min-height:44px;white-space:pre-wrap}.evd-sg{display:flex;gap:40px;margin-top:44px}.evd-sg div{position:relative;flex:1;border-top:1px solid #1a2233;padding-top:4px;text-align:center;font-size:12px}.evd-sg b{position:absolute;left:0;right:0;bottom:100%;padding-bottom:3px;font-size:13px}.evd p.sc{margin:10px 0 0;font-size:11px;color:#66738a}@media(max-width:640px){.evd{padding:14px 12px}.evd-h{flex-direction:column;align-items:flex-start}.evd-g{grid-template-columns:minmax(0,1fr)}.evd-g div{word-break:break-word}.evd table{display:block;overflow-x:auto}.evd td.n{width:auto}.evd-sg{flex-direction:column;gap:28px}}`;
 function evDocHtml(x){const s=x.scores||{},a=+x.total||0,pd=[x.evaluator_position,x.evaluator_dept].filter(Boolean).join(', ');
  return`<div class="evd"><div class="evd-h"><div><b>Rayanton Farms &amp; Livestock Corp.</b><small>EMPLOYEE PERFORMANCE EVALUATION</small></div><span class="evd-badge" style="background:${evCol(a)}">${esc(x.rating||evRate(a))}</span></div>
  <div class="evd-g"><div><span>Employee:</span>${esc(x.emp_name)}</div><div><span>Department:</span>${esc(x.dept||'')}</div><div><span>Position:</span>${esc(x.position||'')}</div><div><span>Type:</span>${esc(x.eval_type||'')}</div><div><span>Date:</span>${esc(evFd(evDt(x)))}</div><div><span>Evaluator:</span>${esc(x.evaluator||'')}${pd?' ('+esc(pd)+')':''}</div></div>
  ${evPrintTbl(x,s,a)}<h4>Strengths</h4><div class="bx">${esc(x.strengths||'')}</div><h4>Areas to improve</h4><div class="bx">${esc(x.improve||'')}</div><h4>Recommendation</h4><div class="bx">${esc([x.recommendation,x.remarks?'Remarks: '+x.remarks:''].filter(Boolean).join('\n'))}</div>
- <div class="evd-sg"><div>Evaluated by</div><div>Employee (acknowledged)</div><div>Approved by</div></div></div>`}
+ <div class="evd-sg"><div>${x.evaluator?'<b>'+esc(x.evaluator)+'</b>':''}Evaluated by</div><div>Employee (acknowledged)</div><div>Approved by</div></div></div>`}
 function evPrintDocs(L){
  const ttl=L.length===1?'Evaluation - '+(L[0].emp_name||''):'Employee Evaluations';
  const html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(ttl)}</title><style>@page{size:8.5in 13in;margin:12mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#fff}${EVDCSS}.evd{border:0;border-radius:0;padding:0;break-after:page;page-break-after:always}.evd:last-child{break-after:auto;page-break-after:auto}</style></head><body>${L.map(evDocHtml).join('')}</body></html>`;
@@ -14499,10 +14513,22 @@ function evSheet(x,name){const S=xgSheet(name),NV='FF12305C',GD='FFB8923A',GR='F
  S.put(r,1,2,sc10?'Average score (out of 10)':'Average score (out of 5)',Object.assign({h:'right'},sm));S.put(r,3,3,+(sc10?a*2:a).toFixed(2),Object.assign({h:'center',nf:1,sz:13,col:NV},sm));S.hts[r++]=24;r++;
  const box=(l,t)=>{S.put(r,1,3,l,{b:1,col:NV,fn:'Georgia',sz:11,h:'left'});S.hts[r++]=20;S.put(r,1,3,t||'',{wrap:1,h:'left',v:'top',bl:LN,br:LN,bt:LN,bb:LN});S.hts[r++]=Math.max(40,hh(t||'')+8);};
  box('Strengths',x.strengths);box('Areas to improve',x.improve);box('Recommendation',[x.recommendation,x.remarks?'Remarks: '+x.remarks:''].filter(Boolean).join('\n'));r++;
- ['Evaluated by','Employee (acknowledged)','Approved by'].forEach(l=>{S.hts[r++]=30;S.put(r,1,2,l,{sz:9,col:GR,h:'center',bt:'thin:FF1A2233'});S.hts[r++]=16});
+ ['Evaluated by','Employee (acknowledged)','Approved by'].forEach((l,i)=>{if(!i&&x.evaluator)S.put(r,1,2,x.evaluator,{sz:11,b:1,h:'center',v:'bottom'});S.hts[r++]=30;S.put(r,1,2,l,{sz:9,col:GR,h:'center',bt:'thin:FF1A2233'});S.hts[r++]=16});
  return S}
 function evDl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)}
 function evXlsx(ids){try{ids?evXlsx0(ids):evXlsxGrp()}catch(e){alert('Could not export: '+(e.message||e))}}
+/* More than one evaluation: one .zip with a folder per evaluated employee (folder name = employee name), each holding that person's evaluation file(s), plus the summary workbook at the top. */
+const evFnm=t=>String(t||'').replace(/[\\/:*?"<>|\u0000-\u001F]+/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'No name';
+async function evXlsxZip(L,sum){const F=[],used=new Set(),today=new Date().toLocaleDateString('en-CA');
+ const u8=async b=>new Uint8Array(await b.arrayBuffer()),uniq=n=>{let k=n,i=2;while(used.has(k.toLowerCase()))k=n.replace(/(\.xlsx)$/i,' ('+(i++)+')$1');used.add(k.toLowerCase());return k};
+ if(sum)F.push({name:uniq('Summary - Employee Evaluations '+today+'.xlsx'),data:await u8(sum)});
+ const srt=L.slice().sort((a,b)=>String(a.emp_name||'').localeCompare(String(b.emp_name||''))||evDt(a).localeCompare(evDt(b)));
+ for(const x of srt){const dir=evFnm(x.emp_name),dt=String(evDt(x)||x.period_to||x.created_at||'').slice(0,10);
+  const fn=evFnm([x.emp_name||'No name','Evaluation',x.eval_type,dt].filter(Boolean).join(' - '))+'.xlsx';
+  const b=xgBuild([evSheet(x,String(x.emp_name||'Evaluation').slice(0,22)+' '+dt)]);
+  F.push({name:uniq(dir+'/'+fn),data:await u8(b)})}
+ const z=new Blob([pZip(F)],{type:'application/zip'}),np=new Set(srt.map(x=>evFnm(x.emp_name).toLowerCase())).size;
+ evDl(z,'Employee-Evaluations-'+today+'.zip');toast('Exported '+L.length+' evaluation'+(L.length===1?'':'s')+' in '+np+' folder'+(np===1?'':'s')+' (.zip) \u2714')}
 function evGrpSheet(L,name){const S=xgSheet(name),NV='FF12305C',GD='FFB8923A',GR='FF66738A',LN='thin:FFD3D9E6',BD={bl:LN,br:LN,bt:LN,bb:LN};
  S.cols=[5,28,24,20,13,22,10,16];S.paper=14;S.fit=1;
  const ln=(t,w)=>String(t||'').split('\n').reduce((n,l)=>n+Math.max(1,Math.ceil(l.length/w)),0),hh=(t,w)=>Math.max(20,ln(t,w)*15+6),
@@ -14534,14 +14560,16 @@ function evGrpSheet(L,name){const S=xgSheet(name),NV='FF12305C',GD='FFB8923A',GR
   S.put(r,1,7,sc10?'Average score (out of 10)':'Average score (out of 5)',Object.assign({h:'right'},sm));S.put(r,8,8,+(sc10?a*2:a).toFixed(2),Object.assign({h:'center',nf:1,sz:13,col:NV},sm));S.hts[r++]=25;S.hts[r++]=10;
   const box=(l,t)=>{S.put(r,1,8,l,{b:1,col:NV,fn:'Georgia',sz:11,h:'left'});S.hts[r++]=20;S.put(r,1,8,t||'',Object.assign({wrap:1,h:'left',v:'top'},BD));S.hts[r++]=Math.max(40,hh(t||'',130)+8)};
   box('Strengths',x.strengths);box('Areas to improve',x.improve);box('Recommendation',[x.recommendation,x.remarks?'Remarks: '+x.remarks:''].filter(Boolean).join('\n'));
-  S.hts[r++]=38;const sg={sz:9,col:GR,h:'center',bt:'thin:FF1A2233'};S.put(r,1,2,'Evaluated by',sg);S.put(r,4,5,'Employee (acknowledged)',sg);S.put(r,7,8,'Approved by',sg);S.hts[r++]=16});
+  if(x.evaluator)S.put(r,1,2,x.evaluator,{sz:11,b:1,h:'center',v:'bottom'});S.hts[r++]=38;const sg={sz:9,col:GR,h:'center',bt:'thin:FF1A2233'};S.put(r,1,2,'Evaluated by',sg);S.put(r,4,5,'Employee (acknowledged)',sg);S.put(r,7,8,'Approved by',sg);S.hts[r++]=16});
  return S}
 function evXlsxGrp(){const L=evPickIds().map(id=>(EVL||[]).find(q=>q.id===id)).filter(x=>x&&evCanP(x));if(!L.length)return toast(evNoP('export'));
  const g=[[],[],[]];L.forEach(x=>g[evCat(x)].push(x));
  const srt=(a,b)=>String(a.dept||'').localeCompare(String(b.dept||''))||String(a.emp_name||'').localeCompare(String(b.emp_name||''))||evDt(a).localeCompare(evDt(b));
  const sh=[];g.forEach((a,i)=>{if(a.length)sh.push(evGrpSheet(a.sort(srt),EVCN[i]))});
+ if(L.length>1){evXlsxZip(L,xgBuild(sh)).catch(e=>alert('Could not export: '+(e.message||e)));return}
  evDl(xgBuild(sh),'Employee-Evaluations-'+new Date().toLocaleDateString('en-CA')+'.xlsx');toast('Exported '+L.length+' evaluation'+(L.length===1?'':'s')+' in '+sh.length+' sheet'+(sh.length===1?'':'s')+' ✔')}
 function evXlsx0(ids){const L=(ids||evPickIds()).map(id=>(EVL||[]).find(q=>q.id===id)).filter(x=>x&&evCanP(x));if(!L.length)return toast(evNoP('export'));
+ if(L.length>1){evXlsxZip(L).catch(e=>alert('Could not export: '+(e.message||e)));return}
  try{const b=xgBuild(L.map(x=>evSheet(x,String(x.emp_name||'Evaluation').slice(0,22)+' '+String(x.period_to||x.created_at||'').slice(0,10))));
   evDl(b,L.length===1?'Evaluation-'+String(L[0].emp_name||'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.xlsx':'Employee-Evaluations-'+new Date().toLocaleDateString('en-CA')+'.xlsx');toast('Exported '+L.length+' evaluation'+(L.length===1?'':'s')+' ✔')}catch(e){alert('Could not export: '+(e.message||e))}}
 function evView(id){const x=(EVL||[]).find(q=>q.id===id);if(!x)return;const o=ovl('evvw');
@@ -15829,5 +15857,140 @@ html[data-theme=dark][data-season] .bdt{background:linear-gradient(90deg,color-m
 html[data-theme=dark][data-season] .bdt .bl{background:color-mix(in srgb,var(--s-au) 75%,#0b0e13)}
 html[data-season][data-theme=dark] #main .stat.al-r,html[data-season][data-theme=dark] #main .stat.al-b,html[data-season][data-theme=dark] #main .stat.al-p,html[data-season][data-theme=dark] #main .stat.al-g{--alt:color-mix(in srgb,var(--fc) 10%,var(--sf))}
 html[data-season][data-theme=dark] #main .stat.al-r .si,html[data-season][data-theme=dark] #main .stat.al-b .si,html[data-season][data-theme=dark] #main .stat.al-p .si,html[data-season][data-theme=dark] #main .stat.al-g .si{background:color-mix(in srgb,var(--fc) 28%,var(--sf))}
+</style>
+<style id="rcm-css">
+/* Row actions (Evaluation, Attendance, Payroll): the buttons open from a right-click on the row, or from the ⋯ button */
+td.hla>.hlb,td.rcm>*{display:none!important}
+td.hla,td.rcm{width:0;padding:0!important;border-left:0!important}
+td.hla::after,td.rcm::after{display:none!important;content:"\22EF";display:inline-grid;place-items:center;width:34px;height:30px;border-radius:8px;border:1px solid var(--ln2,#d3d9e6);background:var(--sf,#fff);color:var(--ink2,#2f3b52);font-size:18px;font-weight:700;line-height:1}
+td.hla:hover::after,td.rcm:hover::after{border-color:var(--g2,#1e4f94);color:var(--h,#12305c)}
+.rcmm{position:fixed;z-index:100000;box-sizing:border-box;min-width:232px;max-width:300px;background:var(--sf,#fff);color:var(--ink,#1a2233);border:1px solid var(--ln2,#d3d9e6);border-radius:14px;box-shadow:0 2px 6px #0b1a3314,0 24px 48px -16px #0b1a3359;padding:6px;font-size:13.5px;line-height:1.3;transform-origin:top left;animation:rcmin .13s ease-out}
+@keyframes rcmin{from{opacity:0;transform:scale(.96) translateY(-4px)}}
+.rcmm .hd{padding:8px 10px 10px;margin:0 0 5px;border-bottom:1px solid var(--ln,#e3e7ef)}
+.rcmm .hd b{display:block;font:600 14.5px/1.25 'Playfair Display',Georgia,serif;color:var(--h,#12305c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcmm .hd small{display:block;margin-top:3px;font-size:11.5px;color:var(--mu,#66738a)}
+.rcmm button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:7px 10px 7px 7px;color:inherit;font:inherit;font-weight:500;cursor:pointer;transition:background .12s}
+.rcmm button i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--soft,#eaf0f9);color:var(--h,#12305c);transition:background .12s,color .12s}
+.rcmm button i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rcmm button:hover:not(:disabled),.rcmm button:focus{background:var(--soft,#eaf0f9);outline:0}
+.rcmm button:hover:not(:disabled) i,.rcmm button:focus i{background:var(--g,#12305c);color:#fff}
+.rcmm button.dg{color:#b3392f}[data-theme=dark] .rcmm button.dg{color:#ff8a80}
+.rcmm button.dg i{background:#b3392f1a;color:inherit}
+.rcmm button.dg:hover:not(:disabled),.rcmm button.dg:focus{background:#b3392f14}
+.rcmm button.dg:hover:not(:disabled) i,.rcmm button.dg:focus i{background:#b3392f;color:#fff}
+.rcmm button:disabled{opacity:.45;cursor:default}
+.rcmm hr{border:0;border-top:1px solid var(--ln,#e3e7ef);margin:5px 4px}
+/* selected row (Evaluation): one green row, no separate yellow cell */
+body[data-pg=evl] #main .ev-t tbody tr.rowpick>td{background-image:linear-gradient(color-mix(in srgb,var(--g,#1e4f94) 13%,transparent),color-mix(in srgb,var(--g,#1e4f94) 13%,transparent))!important}
+body[data-pg=evl] #main .ev-t tbody tr.rowpick>td:first-child{box-shadow:inset 4px 0 0 var(--g,#1e4f94)!important}
+body[data-pg=evl] #main .ev-t td:focus{background-color:transparent!important;outline:0!important}
+@media print{td.hla::after,td.rcm::after,.rcmm{display:none!important}}
+</style>
+<script>
+(function(){let M=null;
+ function close(){if(M){M.remove();M=null}}
+ function cellOf(tr){return tr&&[...tr.children].find(c=>c.matches&&c.matches('td.hla,td.rcm'))}
+ const IC={view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',print:'<path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><path d="M6 14h12v7H6z"/>',xl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',other:'<path d="M9 6l6 6-6 6"/>'};
+ const icon=t=>'<i><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[/delete|remove/i.test(t)?'del':/view|open/i.test(t)?'view':/edit/i.test(t)?'edit':/print/i.test(t)?'print':/excel|export|download/i.test(t)?'xl':'other']+'</svg></i>';
+ function sel(tr){document.querySelectorAll('tr.rowpick').forEach(r=>{if(r!==tr)r.classList.remove('rowpick')});if(tr&&tr.closest('.ev-t'))tr.classList.add('rowpick')}
+ document.addEventListener('focusin',e=>{const tr=e.target.closest&&e.target.closest('.ev-t tbody tr');if(tr)sel(tr)});
+ function head(tr){const n=tr&&tr.querySelector('.evx-em b');if(!n)return;const h=document.createElement('div'),d=tr.querySelector('.evx-dt');h.className='hd';
+  const b=document.createElement('b'),s=document.createElement('small');b.textContent=n.textContent;s.textContent=d?[...d.children].map(c=>c.textContent).filter(Boolean).join(', '):'';h.append(b,s);M.appendChild(h)}
+ function open(cell,x,y){close();const B=[...cell.querySelectorAll('button,a[onclick]')];if(!B.length)return false;
+  M=document.createElement('div');M.className='rcmm';M.setAttribute('role','menu');head(cell.parentElement);
+  B.forEach((b,i)=>{const t=(b.textContent||'').replace(/\s+/g,' ').trim();if(!t)return;
+   const dg=/\b(dl)\b/.test(b.className)||/delete/i.test(t)||/b3392f/i.test(b.getAttribute('style')||'');
+   if(dg&&M.querySelector('button'))M.appendChild(document.createElement('hr'));
+   const it=document.createElement('button');it.type='button';it.setAttribute('role','menuitem');it.innerHTML=icon(t);const lb=document.createElement('span');lb.textContent=t.replace(/^[^A-Za-z0-9(]+/,'');it.appendChild(lb);if(b.title)it.title=b.title;if(dg)it.className='dg';if(b.disabled)it.disabled=true;
+   it.onclick=e=>{e.stopPropagation();close();b.click()};it.onmouseenter=()=>{if(!it.disabled)it.focus({preventScroll:true})};M.appendChild(it)});
+  if(!M.querySelector('button')){M=null;return false}
+  document.body.appendChild(M);const r=M.getBoundingClientRect();
+  M.style.left=Math.max(6,Math.min(x,innerWidth-r.width-6))+'px';M.style.top=Math.max(6,Math.min(y,innerHeight-r.height-6))+'px';
+  const f=M.querySelector('button:not(:disabled)');if(f)f.focus({preventScroll:true});return true}
+ document.addEventListener('contextmenu',e=>{if(e.target.closest('input,textarea,select,[contenteditable=true]'))return;
+  const tr=e.target.closest('tr'),c=cellOf(tr);if(!c)return;sel(tr);if(open(c,e.clientX,e.clientY))e.preventDefault()});
+ document.addEventListener('click',e=>{if(M&&M.contains(e.target))return;close();const t=e.target;if(!t.closest||!t.closest('#main'))return;const tr=t.closest('tr');if(cellOf(tr))sel(tr);else if(!t.closest('button,input,select,table'))sel(null)},true);
+ document.addEventListener('keydown',e=>{if(!M)return;if(e.key==='Escape'){close();return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const L=[...M.querySelectorAll('button:not(:disabled)')],i=L.indexOf(document.activeElement);const n=L[(i+(e.key==='ArrowDown'?1:L.length-1))%L.length];if(n)n.focus()}});
+ addEventListener('scroll',close,true);addEventListener('resize',close);addEventListener('blur',close);
+})();
+</script>
+<style id="evx-elegant">
+/* Employee Evaluation page: quieter, more refined layout */
+body[data-pg=evl] #main .evx-h{align-items:flex-end;gap:18px;padding:0 0 22px;margin:0 0 26px;border-bottom:1px solid var(--ln)}
+body[data-pg=evl] #main .evx-h h1{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:clamp(30px,3.2vw,40px);letter-spacing:-.5px;line-height:1.1}
+body[data-pg=evl] #main .evx-sub{font-size:14px;line-height:1.55;max-width:60ch;margin-top:8px}
+body[data-pg=evl] #main .evx-ac{gap:10px}
+body[data-pg=evl] #main .evx-ac .btn{height:40px;padding:0 16px;border-radius:10px;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+body[data-pg=evl] #main .evx-ac .btn.o{background:var(--sf);border:1px solid var(--ln2);color:var(--ink2)}
+body[data-pg=evl] #main .evx-ac .btn.o:hover{border-color:var(--g2);color:var(--h)}
+body[data-pg=evl] #main .evx-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 26px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px #0b1a330a,0 14px 30px -24px #0b1a3340}
+body[data-pg=evl] #main .evx-st>div{background:none;border:0;border-radius:0;padding:20px 24px 22px;display:flex;flex-direction:column;gap:6px;min-width:0}
+body[data-pg=evl] #main .evx-st>div+div{border-left:1px solid var(--ln)}
+body[data-pg=evl] #main .evx-st span{font-size:13px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--mu)}
+body[data-pg=evl] #main .evx-st b{font:600 34px/1.05 'Playfair Display',Georgia,serif;color:var(--h);font-variant-numeric:lining-nums tabular-nums}
+body[data-pg=evl] #main .evx-st b small{font:500 15px 'DM Sans','Segoe UI',sans-serif;color:var(--mu)}
+body[data-pg=evl] #main .evx-st>div>small{font-size:12px;color:var(--mu)}
+body[data-pg=evl] #main .evm{display:block;height:4px;border-radius:4px;background:var(--ln);overflow:hidden;margin-top:4px}
+body[data-pg=evl] #main .evm i{display:block;height:100%;border-radius:4px;background:var(--au)}
+body[data-pg=evl] #main .evx-tb{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+body[data-pg=evl] #main .evx-tb .fi{height:40px;margin:0;padding:0 14px;border-radius:10px;border:1px solid var(--ln2);background:var(--sf);color:var(--ink);font-size:14px}
+body[data-pg=evl] #main .evx-tb input.fi{width:300px;max-width:100%;padding-left:38px;background:var(--sf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238793a6' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 13px center/16px no-repeat}
+body[data-pg=evl] #main .evx-tb .fi:focus{outline:0;border-color:var(--g2);box-shadow:0 0 0 4px color-mix(in srgb,var(--g2) 15%,transparent)}
+body[data-pg=evl] #main #evct{margin-left:auto!important;font-size:13px;color:var(--mu)}
+body[data-pg=evl] #main .evx-tc{background:var(--sf);border:1px solid var(--ln);border-radius:16px;box-shadow:0 1px 2px #0b1a330a,0 14px 30px -24px #0b1a3340}
+body[data-pg=evl] #main .ev-t{font-size:14px;border-collapse:separate;border-spacing:0}
+body[data-pg=evl] #main .ev-t th,body[data-pg=evl] #main .ev-t td{border:0;border-bottom:1px solid var(--ln)}
+body[data-pg=evl] #main .ev-t th{background:var(--sf2);color:var(--mu);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;padding:12px 16px}
+body[data-pg=evl] #main .ev-t td{padding:16px;color:var(--ink2);vertical-align:middle}
+body[data-pg=evl] #main .ev-t tbody tr:last-child td{border-bottom:0}
+body[data-pg=evl] #main .ev-t tbody tr:hover{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+body[data-pg=evl] #main .ev-t input[type=checkbox]{width:16px;height:16px;accent-color:var(--g)}
+body[data-pg=evl] #main .ev-t td:nth-child(2){color:var(--mu);font-variant-numeric:tabular-nums}
+body[data-pg=evl] #main .evx-em{gap:12px}
+body[data-pg=evl] #main .evx-em>i{width:38px;height:38px;border:0;background:color-mix(in srgb,var(--g) 12%,var(--sf));color:var(--h);font:600 13.5px 'Playfair Display',Georgia,serif}
+body[data-pg=evl] #main .evx-em b{color:var(--ink);font-weight:600;font-size:14.5px}
+body[data-pg=evl] #main .ev-t td .sub{color:var(--mu)!important;margin-top:2px!important}
+body[data-pg=evl] #main .evx-dp{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--sf2);border:1px solid var(--ln2);font-size:12px;font-weight:600;color:var(--ink2);white-space:nowrap}
+body[data-pg=evl] #main .evx-sc{white-space:nowrap}
+body[data-pg=evl] #main .evx-sc b{font:600 18px 'Playfair Display',Georgia,serif;color:var(--h)}
+body[data-pg=evl] #main .evx-sc small{margin-left:3px;font-size:12px;color:var(--mu)}
+body[data-pg=evl] #main .ev-b{display:inline-flex;align-items:center;gap:7px;padding:4px 12px 4px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--c) 13%,var(--sf))!important;color:color-mix(in srgb,var(--c) 78%,#000);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+body[data-pg=evl] #main .ev-b::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+html[data-theme=dark] body[data-pg=evl] #main .ev-b{background:color-mix(in srgb,var(--c) 22%,var(--sf))!important;color:color-mix(in srgb,var(--c) 45%,#fff)}
+body[data-pg=evl] #main .ev-t td:nth-child(9) b{color:var(--ink);font-weight:600}
+body[data-pg=evl] #main .ev-t td.empty{color:var(--mu);padding:48px 16px!important;font-size:14.5px}
+body[data-pg=evl] #main .evx-ac .btn:not(.o){background:var(--g)!important;color:#fff!important;border:1px solid var(--g)!important}
+body[data-pg=evl] #main .evx-ac .btn:not(.o):hover{background:var(--g2)!important}
+body[data-pg=evl] #main .evx-em{min-width:200px}
+body[data-pg=evl] #main .evx-em b{white-space:nowrap}body[data-pg=evl] #main .ev-t td:nth-child(9){min-width:150px}body[data-pg=evl] #main .ev-t td{padding:16px 14px}
+body[data-pg=evl] #main .ev-t td:nth-child(8){min-width:150px}
+@media(max-width:900px){body[data-pg=evl] #main .evx-st{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-pg=evl] #main .evx-st>div:nth-child(3){border-left:0}body[data-pg=evl] #main .evx-st>div:nth-child(n+3){border-top:1px solid var(--ln)}body[data-pg=evl] #main .evx-ac{margin-left:0}}
+</style>
+<style id="evx-elegant-2">
+body[data-pg=evl] #main .evx-h{position:relative;padding:30px 32px 28px;margin:0 0 22px;border:1px solid var(--ln);border-radius:20px;background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--au) 12%,transparent),transparent 55%),linear-gradient(135deg,color-mix(in srgb,var(--g) 9%,var(--sf)),var(--sf) 62%);overflow:hidden}
+body[data-pg=evl] #main .evx-h::after{content:"";position:absolute;left:32px;bottom:0;width:56px;height:3px;border-radius:3px 3px 0 0;background:var(--au)}
+body[data-pg=evl] #main .evx-st>div{padding:22px 26px 24px}
+body[data-pg=evl] #main .evx-dist{grid-column:1/-1;border-left:0!important;border-top:1px solid var(--ln);padding:18px 26px 20px!important;gap:12px!important;background:var(--sf2)!important}
+body[data-pg=evl] #main .evx-bar{display:flex;gap:3px;height:10px;border-radius:10px;overflow:hidden}
+body[data-pg=evl] #main .evx-bar i{display:block;min-width:6px}
+body[data-pg=evl] #main .evx-lg{display:flex;flex-wrap:wrap;gap:8px 22px}
+body[data-pg=evl] #main .evx-lg span{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+body[data-pg=evl] #main .evx-lg span i{width:9px;height:9px;border-radius:3px}
+body[data-pg=evl] #main .evx-lg b{font:600 15px 'Playfair Display',Georgia,serif;color:var(--h);margin-left:2px}
+body[data-pg=evl] #main .evx-lg em{font-style:normal;font-size:12px;color:var(--mu)}
+body[data-pg=evl] #main .evx-dt b{display:block;font-weight:600;color:var(--ink);font-size:14px;white-space:nowrap}
+body[data-pg=evl] #main .evx-dt small{display:block;font-size:12px;color:var(--mu);margin-top:1px}
+body[data-pg=evl] #main .evx-em>i{background:color-mix(in srgb,var(--c) 14%,var(--sf))!important;color:color-mix(in srgb,var(--c) 85%,#000)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent)}
+html[data-theme=dark] body[data-pg=evl] #main .evx-em>i{background:color-mix(in srgb,var(--c) 26%,var(--sf))!important;color:color-mix(in srgb,var(--c) 40%,#fff)!important}
+body[data-pg=evl] #main .evx-sc{display:inline-grid;grid-template-columns:auto auto;align-items:baseline;column-gap:3px;min-width:78px;justify-content:start}
+body[data-pg=evl] #main .evx-mt{grid-column:1/-1;display:block;height:3px;margin-top:6px;border-radius:3px;background:var(--ln);overflow:hidden}
+body[data-pg=evl] #main .evx-mt i{display:block;height:100%;border-radius:3px}
+body[data-pg=evl] #main .ev-t tbody tr{position:relative}
+body[data-pg=evl] #main .ev-t tbody tr td:first-child{box-shadow:inset 3px 0 0 transparent;transition:box-shadow .15s}
+body[data-pg=evl] #main .ev-t tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--au)}
+body[data-pg=evl] #main .ev-t thead th{position:sticky;top:0;z-index:1}
+body[data-pg=evl] #main .evx-tc{overflow:hidden}
+@media(max-width:700px){body[data-pg=evl] #main .evx-h{padding:22px 20px}}
 </style>
 </body></html>
