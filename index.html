@@ -15974,6 +15974,11 @@ body[data-pg=evl] #main .ev-t td:focus{background-color:transparent!important;ou
 <style id="hist-elegant">
 @media (hover:hover) and (pointer:fine){.m13h td.rcm .rcm-only,.m13h td.rcm button.dlo,.phist td.hla .rcm-only,.phist td.hla button.dl{display:none!important}}
 .m13h td.rcm::after{display:none!important}
+/* these two history tables keep their row buttons (Payslip etc.); only View and Delete live in the right-click menu */
+#main .m13h td.rcm>.m13hb{display:flex!important;justify-content:flex-end;gap:6px}
+#main .m13w .m13h .m13hy-b .cx-t tbody td.rcm{width:auto;padding:10px 20px!important}
+#main .phist td.hla>.hlb{display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+#main .phist .hl td.hla{width:auto;padding:8px 10px!important}
 .m13w .m13h .m13hy-b .cx-t{width:100%;border-collapse:collapse}
 .m13w .m13h .m13hy-b .cx-t thead th{background:var(--sf);color:var(--mu);font-size:11px;font-weight:600;letter-spacing:1.2px;padding:14px 20px;border:0;border-bottom:1px solid var(--au)}
 .m13w .m13h .m13hy-b .cx-t tbody td{padding:15px 20px;border:0;border-bottom:1px solid var(--ln);background:var(--sf);font-size:14px;font-variant-numeric:tabular-nums;transition:background .15s}
