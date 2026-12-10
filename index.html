@@ -11262,24 +11262,35 @@ if(!window.__atPollL){window.__atPollL=setInterval(async()=>{
   if(ch){cache();drawList()}
  }catch(e){}},90000)}
 
-/* ---------- "Attendance is Done" alert for the Payroll Master and HR Head ----------
-   A small card in the bottom-right corner: it never covers the middle of the page, never takes focus, lets clicks go through to the app
-   (only the card itself is clickable), sits above the chat popups, goes away by itself and is shown once per Done. Click it to open that attendance. */
+/* ---------- Attendance alerts (small bottom-right card, never blocks the page) ----------
+   1) Payroll Master / HR Head: an attendance was marked Done.   2) Everybody with Attendance access: an attendance was locked or unlocked.
+   The card never covers the middle of the page, never takes focus, lets clicks pass through (only the card is clickable), sits above the chat
+   popups, goes away by itself, and is shown once per change. Click it to open that attendance. You are not alerted about your own action. */
 (function(){
- var st=document.createElement('style');st.textContent='#adpops{position:fixed;right:16px;bottom:16px;z-index:18;width:min(300px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;pointer-events:none}'
- +'#adpops .ad1{pointer-events:auto;position:relative;display:flex;align-items:center;gap:10px;padding:10px 34px 10px 13px;background:var(--sf);color:var(--ink);border:1px solid var(--ln2);border-radius:14px;box-shadow:0 14px 32px -12px #0a1f3f66,0 2px 6px #0a1f3f12;cursor:pointer;overflow:hidden;animation:ad1in .28s cubic-bezier(.2,.8,.2,1) both;transition:opacity .2s,transform .2s}'
- +'#adpops .ad1::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#2e7d4f}'
- +'#adpops .ad1.out{opacity:0;transform:translateY(8px)}'
- +'#adpops .ad1 .ada{flex:none;width:34px;height:34px;border-radius:50%;background:#e3f3e9;color:#1d6b49;display:grid;place-items:center;font-size:17px;font-weight:700}'
- +'#adpops .ad1 .adt{min-width:0;font-size:13px;line-height:1.35}#adpops .ad1 .adt b{display:block;font-size:13.5px;color:var(--h)}'
- +'#adpops .ad1 .adt span{display:block;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
- +'#adpops .ad1 .adx{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;border-radius:8px;background:none;color:var(--mu);font-size:15px;line-height:1;padding:0}#adpops .ad1 .adx:hover{background:var(--soft);color:var(--h)}'
- +'@keyframes ad1in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}'
+ var st=document.createElement('style');st.textContent='#adpops{position:fixed;right:16px;bottom:16px;z-index:18;width:min(316px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;pointer-events:none}'
+ +'#adpops .ad1{--adc:#2e7d4f;--adb:#e6f3ec;--adf:#1d6b49;pointer-events:auto;position:relative;display:flex;align-items:flex-start;gap:12px;padding:14px 36px 15px 14px;background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:16px;box-shadow:0 22px 44px -18px #0a1f3f70,0 4px 12px -4px #0a1f3f1f,0 0 0 1px #ffffff80 inset;cursor:pointer;overflow:hidden;animation:ad1in .38s cubic-bezier(.16,.84,.3,1) both;transition:opacity .22s,transform .22s,box-shadow .2s}'
+ +'#adpops .ad1:hover{transform:translateY(-2px);box-shadow:0 28px 52px -18px #0a1f3f8c,0 4px 14px -4px #0a1f3f26}'
+ +'#adpops .ad1.lk{--adc:#b8923a;--adb:#f8efd9;--adf:#7a5b12}#adpops .ad1.ul{--adc:#1e4f94;--adb:#e5eefa;--adf:#12305c}'
+ +'html[data-theme=dark] #adpops .ad1{--adb:#173a29;--adf:#a8e0c0;box-shadow:0 22px 44px -18px #000c,0 4px 12px -4px #0008}html[data-theme=dark] #adpops .ad1.lk{--adb:#47381a;--adf:#ecd49a}html[data-theme=dark] #adpops .ad1.ul{--adb:#1c3358;--adf:#bcd3f3}'
+ +'#adpops .ad1::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--adc)}'
+ +'#adpops .ad1.out{opacity:0;transform:translateX(14px)}'
+ +'#adpops .ad1 .ada{flex:none;width:40px;height:40px;border-radius:50%;background:var(--adb);color:var(--adf);display:grid;place-items:center;font-size:18px;line-height:1;box-shadow:0 0 0 1px color-mix(in srgb,var(--adc) 35%,transparent),0 0 0 5px color-mix(in srgb,var(--adc) 10%,transparent)}'
+ +'#adpops .ad1 .adt{min-width:0;flex:1;line-height:1.35}'
+ +'#adpops .ad1 .adt small{display:block;font:700 10.5px/1.2 "DM Sans","Segoe UI",sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:var(--au);margin:1px 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+ +'#adpops .ad1 .adt b{display:block;font:500 16px/1.25 "Playfair Display",Georgia,serif;letter-spacing:-.1px;color:var(--h)}'
+ +'#adpops .ad1 .adt span{display:block;font-size:12.5px;color:var(--mu);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+ +'#adpops .ad1 .adt span+span{margin-top:1px}'
+ +'#adpops .ad1 .ado{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;color:var(--lk);letter-spacing:.2px}#adpops .ad1:hover .ado{text-decoration:underline;text-decoration-color:var(--au);text-underline-offset:3px}'
+ +'#adpops .ad1 .adx{position:absolute;top:9px;right:9px;width:24px;height:24px;border:0;border-radius:8px;background:none;color:var(--mu);font-size:13px;line-height:1;padding:0;opacity:.7}#adpops .ad1 .adx:hover{background:var(--soft);color:var(--h);opacity:1}'
+ +'#adpops .ad1 .adb{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--adc);opacity:.55;transform-origin:left;animation:adbar 12s linear forwards}'
+ +'#adpops .ad1:hover .adb{animation-play-state:paused}'
+ +'@keyframes ad1in{from{opacity:0;transform:translateX(26px) scale(.98)}to{opacity:1;transform:none}}@keyframes adbar{to{transform:scaleX(0)}}'
  +'body.chat-open #adpops{display:none}'
- +'@media(prefers-reduced-motion:reduce){#adpops .ad1{animation:none}}';
+ +'@media(prefers-reduced-motion:reduce){#adpops .ad1{animation:none}#adpops .ad1 .adb{display:none}}';
  document.head.appendChild(st);
- var box=null,LIFE=12000,SEEN=[],first=true,busy=false;
+ var box=null,LIFE=12000,SEEN=[],LKS=null,busy=false;
  try{SEEN=JSON.parse(localStorage.getItem('hrd_atdn_seen')||'[]');if(!Array.isArray(SEEN))SEEN=[]}catch(e){SEEN=[]}
+ try{LKS=JSON.parse(localStorage.getItem('hrd_atlk_state')||'null');if(!LKS||typeof LKS!=='object')LKS=null}catch(e){LKS=null}
  function mark(k){if(SEEN.indexOf(k)<0){SEEN.push(k);if(SEEN.length>300)SEEN=SEEN.slice(-200);try{localStorage.setItem('hrd_atdn_seen',JSON.stringify(SEEN))}catch(e){}}}
  function root(){if(!box){box=document.createElement('div');box.id='adpops';box.className='no-print';box.setAttribute('aria-live','polite');box.setAttribute('role','status');document.body.appendChild(box)}return box}
  /* stay above the chat popups (they use the same corner) so the two never overlap */
@@ -11288,31 +11299,40 @@ if(!window.__atPollL){window.__atPollL=setInterval(async()=>{
  function arm(el){clearTimeout(el._t);el._t=setTimeout(function(){drop(el)},LIFE)}
  function MAX(){return Math.max(1,Math.min(3,Math.floor((innerHeight/2-82)/78)))}
  function openSheet(k){try{go('att');var n=0,iv=setInterval(function(){n++;if(PG==='att'&&ATD[k]&&typeof window.atOpen==='function'){clearInterval(iv);window.atOpen(k);return}if(n===6&&!ATD[k]){try{load()}catch(e){}}if(n>40)clearInterval(iv)},250)}catch(e){}}
- function card(o){var b=root(),el=document.createElement('div');el.className='ad1';el.setAttribute('data-k',String(o.k).replace(/[^\w|-]/g,''));
-  el.innerHTML='<span class="ada">✔</span><div class="adt"><b>'+esc(o.title)+'</b><span>'+esc(o.l1)+'</span><span>'+esc(o.l2)+'</span></div><button type="button" class="adx" aria-label="Dismiss">✕</button>';
+ function card(o){var b=root(),el=document.createElement('div');el.className='ad1'+(o.cls?' '+o.cls:'');el.setAttribute('data-k',String(o.k).replace(/[^\w|-]/g,''));
+  el.innerHTML='<span class="ada">'+(o.ic||'✔')+'</span><div class="adt"><small>'+esc(o.eb||'Attendance')+'</small><b>'+esc(o.title)+'</b><span>'+esc(o.l1)+'</span><span>'+esc(o.l2)+'</span><em class="ado" style="font-style:normal">Open attendance →</em></div><button type="button" class="adx" aria-label="Dismiss">✕</button><i class="adb"></i>';
   el.onclick=function(e){if(e.target.closest('.adx')){e.stopPropagation();drop(el);return}drop(el);o.go()};
-  el.onmouseenter=function(){clearTimeout(el._t)};el.onmouseleave=function(){arm(el)};
+  el.onmouseenter=function(){clearTimeout(el._t)};
+  el.onmouseleave=function(){var bar=el.querySelector('.adb');if(bar){bar.style.animation='none';void bar.offsetWidth;bar.style.animation=''}arm(el)};
   while(b.children.length>=MAX())b.firstChild.remove();
   b.appendChild(el);place();arm(el)}
+ /* ev: {k,kind:'done'|'lock'|'unlock',dept,lbl,by,at} */
  function show(L){
   var max=MAX(),shown=L.length>max?L.slice(0,max-1):L;
-  shown.forEach(function(r,i){setTimeout(function(){card({k:r.k,title:'Attendance is Done',l1:r.dept+' · '+r.lbl,l2:(r.by?'Marked Done by '+r.by+' · ':'')+'Click to open and OK',go:function(){openSheet(r.k)}})},i*220)});
-  if(L.length>shown.length){var rest=L.length-shown.length;setTimeout(function(){card({k:'more',title:rest+' more attendance'+(rest>1?'s':'')+' Done',l1:'Waiting for your OK',l2:'Click to open the Attendance list',go:function(){try{go('att')}catch(e){}}})},shown.length*220)}
+  shown.forEach(function(r,i){setTimeout(function(){var d=r.kind==='done',l=r.kind==='lock';
+   card({k:r.k+'|'+r.kind,cls:d?'':(l?'lk':'ul'),ic:d?'✔':(l?'🔒':'🔓'),eb:r.dept,title:d?'Attendance is Done':(l?'Attendance locked':'Attendance unlocked'),l1:r.lbl,
+    l2:d?(r.by?'Marked Done by '+r.by+' · ready to OK':'Ready to OK'):((l?'Locked':'Unlocked')+(r.by?' by '+r.by:'')+' · '+(l?'view only until unlocked':'you can edit again')),go:function(){openSheet(r.k)}})},i*220)});
+  if(L.length>shown.length){var rest=L.length-shown.length;setTimeout(function(){card({k:'more',eb:'Attendance',title:rest+' more update'+(rest>1?'s':''),l1:'Done, locked or unlocked',l2:'Waiting in the Attendance list',go:function(){try{go('att')}catch(e){}}})},shown.length*220)}
   try{ping()}catch(e){}
-  if(document.hidden&&window.Notification&&Notification.permission==='granted'){try{var n=new Notification('Attendance is Done',{body:L.length===1?L[0].dept+' · '+L[0].lbl:L.length+' attendances are waiting for your OK',tag:'hrd-attdone'});n.onclick=function(){window.focus();n.close()}}catch(e){}}}
+  if(document.hidden&&window.Notification&&Notification.permission==='granted'){try{var n=new Notification(L.length===1?(L[0].kind==='done'?'Attendance is Done':L[0].kind==='lock'?'Attendance locked':'Attendance unlocked'):'Attendance updates',{body:L.length===1?L[0].dept+' · '+L[0].lbl:L.length+' attendance updates',tag:'hrd-attalert'});n.onclick=function(){window.focus();n.close()}}catch(e){}}}
  async function poll(){
   if(busy)return;
   try{
-   if(!SES.tok||typeof MYA==='undefined'||!MYA||!MYA.active||!(MYA.role==='hr'||MYA.role==='payroll'))return;
+   var su=(typeof SUPER!=='undefined'&&SUPER);
+   if(!SES.tok||!(su||(typeof MYA!=='undefined'&&MYA&&MYA.active))||typeof can!=='function'||!can('att'))return;
    busy=true;
-   var rows=await api('/rest/v1/hrd_attendance?select=name,dept:data->>dept,f:data->>from,t:data->>to,st:data->>st,ok:data->ok,sd:data->sd',{_quiet:true});if(!Array.isArray(rows))return;
-   var me=String(who()||'').trim(),fresh=[];
-   rows.forEach(function(r){if(!r||String(r.name||'').indexOf(KP)!==0||r.st!=='done'||r.ok)return;
-    var by=(r.sd&&r.sd.by)||'',k=r.name+'|'+((r.sd&&r.sd.at)||'');if(SEEN.indexOf(k)>=0)return;mark(k);
-    if(me&&by&&String(by).trim()===me)return;                       /* you marked it yourself: no alert */
-    if(!okD(r.dept))return;
-    fresh.push({k:r.name,dept:r.dept||'Attendance',lbl:lab(r.f,r.t),by:by,at:(r.sd&&r.sd.at)||''})});
-   first=false;
+   var rows=await api('/rest/v1/hrd_attendance?select=name,dept:data->>dept,f:data->>from,t:data->>to,st:data->>st,ok:data->ok,sd:data->sd,lk:data->lk,ulk:data->ulk',{_quiet:true});if(!Array.isArray(rows))return;
+   var me=String(who()||'').trim(),isHr=!!(MYA&&MYA.active&&(MYA.role==='hr'||MYA.role==='payroll')),fresh=[],base=(LKS===null),nxt={};
+   rows.forEach(function(r){if(!r||String(r.name||'').indexOf(KP)!==0)return;
+    var by=(r.sd&&r.sd.by)||'',ev=function(kind,b,at){return{k:r.name,kind:kind,dept:r.dept||'Attendance',lbl:lab(r.f,r.t),by:b||'',at:at||''}};
+    /* 1) Done (Payroll Master / HR Head only) */
+    if(isHr&&r.st==='done'&&!r.ok){var dk=r.name+'|'+((r.sd&&r.sd.at)||'');if(SEEN.indexOf(dk)<0){mark(dk);if(!(me&&by&&String(by).trim()===me)&&okD(r.dept))fresh.push(ev('done',by,r.sd&&r.sd.at))}}
+    /* 2) lock / unlock (everybody with access to that department) */
+    var cur=r.lk?'L|'+(r.lk.by||'')+'|'+(r.lk.at||''):(r.ulk?'U|'+(r.ulk.by||'')+'|'+(r.ulk.at||''):'');nxt[r.name]=cur;
+    var prev=base?undefined:LKS[r.name];if(prev===undefined||prev===cur)return;
+    var actor=r.lk?r.lk.by:(r.ulk&&r.ulk.by)||'';if(me&&actor&&String(actor).trim()===me)return;if(!okD(r.dept))return;
+    if(r.lk)fresh.push(ev('lock',actor,r.lk.at));else if(String(prev).charAt(0)==='L')fresh.push(ev('unlock',actor,r.ulk&&r.ulk.at))});
+   LKS=nxt;try{localStorage.setItem('hrd_atlk_state',JSON.stringify(LKS))}catch(e){}
    if(fresh.length){fresh.sort(function(a,b){return String(b.at).localeCompare(String(a.at))});show(fresh)}
   }catch(e){}finally{busy=false}}
  setTimeout(poll,6000);setInterval(function(){if(!document.hidden)poll()},60000);
@@ -11603,7 +11623,7 @@ window.atLock=async(k,on)=>{if(!hrx())return toast('Only a Creator, HR head or P
   for(let n=0;n<4;n++){
    const rows=await api('/rest/v1/hrd_attendance?name=eq.'+enc+'&select=data,updated_at'),row=Array.isArray(rows)&&rows[0];
    if(!row||!row.data)throw new Error('This attendance is not saved on the server yet. Save it first.');
-   const d=clone(row.data);if(on)d.lk={by:who(),at:nowISO()};else delete d.lk;
+   const d=clone(row.data);if(on){d.lk={by:who(),at:nowISO()};delete d.ulk}else{delete d.lk;d.ulk={by:who(),at:nowISO()}}
    const res=await api('/rest/v1/hrd_attendance?name=eq.'+enc+'&updated_at=eq.'+encodeURIComponent(row.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:sj({data:d,updated_at:nowISO()})});
    if((res&&res.queued_locally)||(Array.isArray(res)&&res.length)){ATD[k]=d;SNAP[k]=sj(d);cache();if(A.key===k){W=clone(d);BASE=clone(d);UNS=false}
     try{logAct(on?'Locked attendance':'Unlocked attendance','Attendance',lbl)}catch(e){}toast(on?'🔒 Locked ✔':'🔓 Unlocked ✔');draw();return}}
