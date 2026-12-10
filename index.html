@@ -11197,7 +11197,7 @@ const lkWhen=t=>{try{return new Date(t).toLocaleString('en-PH',{month:'short',da
 const lkTxt=sh=>sh&&sh.lk?'Locked'+(sh.lk.by?' by '+sh.lk.by:'')+(sh.lk.at?' · '+lkWhen(sh.lk.at):''):'';
 const noEd=()=>{const sh=S();if(isLk(sh)){toast('🔒 This attendance is locked. Only the Payroll Master and HR Head can edit it, unless it is unlocked.');return true}return false};
 const folders=()=>{try{return pFolders().filter(okD)}catch(e){return[]}};
-window.attDeptChips=(pg,dis)=>{let F=[];try{F=pFolders()}catch(e){}return F.map(f=>`<label class="ux-chip"><input type="checkbox" class="uad" data-d="${esc(f)}"${(pg||[]).includes('attd:'+f)?' checked':''}${dis?' disabled':''}> ${esc(f)}</label>`).join('')+`<label class="ux-chip" title="HR head and Payroll Master always have it. Tick to give this user the Separated Employees list (Resigned / AWOL / End of Contract / Terminated, last day of work, sync to 201) for the departments above."><input type="checkbox" class="uasep"${(pg||[]).includes('attsep')?' checked':''}${dis?' disabled':''}> \uD83D\uDCC5 Separated list</label>`};
+window.attDeptChips=(pg,dis)=>{let F=[];try{F=pFolders()}catch(e){}return F.map(f=>`<label class="ux-chip"><input type="checkbox" class="uad" data-d="${esc(f)}"${(pg||[]).includes('attd:'+f)?' checked':''}${dis?' disabled':''}> ${esc(f)}</label>`).join('')+`<label class="ux-chip" title="HR head and Payroll Master always have it. Every Admin can already VIEW it (their departments only, no Sync). Tick to give this user the Separated Employees list (Resigned / AWOL / End of Contract / Terminated, last day of work, sync to 201) for the departments above."><input type="checkbox" class="uasep"${(pg||[]).includes('attsep')?' checked':''}${dis?' disabled':''}> \uD83D\uDCC5 Separated list</label>`};
 window.attDeptSel=id=>[...document.querySelectorAll('#'+id+' .uad:checked')].map(c=>'attd:'+c.dataset.d).concat(document.querySelector('#'+id+' .uasep:checked')?['attsep']:[]);
 const dayList=sh=>{const o=[],a=dt0(sh.from),b=dt0(sh.to);if(isNaN(a)||isNaN(b))return o;for(const x=new Date(a);x<=b&&o.length<62;x.setDate(x.getDate()+1))o.push(iso(x));return o};
 const getC=(sh,k,d,mk)=>{const r=sh.d[k]||(mk?(sh.d[k]={}):null);if(!r)return null;return r[d]||(mk?(r[d]={v:'',t:'',c:''}):null)};
@@ -11647,7 +11647,7 @@ function drawList(){A.v='list';const F=folders(),op=(v,l,c)=>`<option value="${e
 ${rvBan()}${(H&&!sepAcc())?'':'<div class="pz-bar no-print" style="justify-content:flex-start!important;flex-direction:row!important;direction:ltr">'+(H?'':'<button class="btn ok" style="margin:0 auto 0 0!important" onclick="atNew()">+ New Attendance</button>')+(sepAcc()?'<button type="button" id="atsepb" class="btn o" style="'+(H?'margin:0 0 0 auto!important':'')+'" onclick="atSepOpen()" title="Who is Resigned, AWOL, End of Contract or Terminated, their last day of work, and sync it to their 201 File">\uD83D\uDCC5 Separated Employees <span class="atsepn"></span></button>'+(setTimeout(atSepBadge,80),''):'')+'</div>'}
 ${tabs}${rvFeedH()}<div class="panel phist athist" style="max-width:none;margin:0"><div class="phf" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><h3 style="margin:0;flex:1">${H?'Attendance History':'Ongoing Attendance'} <span style="font-size:13px;color:#888;font-family:inherit">(${L.length})</span></h3>
 ${H?`<label style="font-size:13px">Sort <select class="fi" style="width:auto;margin:0 0 0 6px" onchange="atO(this.value)" title="Sort the attendance sheets by cutoff"><option value="new"${A.o==='old'||A.o==='dept'?'':' selected'}>Cutoff · Newest first</option><option value="old"${A.o==='old'?' selected':''}>Cutoff · Oldest first</option><option value="dept"${A.o==='dept'?' selected':''}>Department A–Z</option></select></label>`:''}
-<label style="font-size:13px">Department <select class="fi" style="width:auto;margin:0 0 0 6px" onchange="atF(this.value)">${op('all','All departments',A.f==='all')}${used.map(d=>op(d,d,A.f===d)).join('')}</select></label></div>
+<label style="font-size:13px">Department <select class="fi" style="width:auto;margin:0 0 0 6px" onchange="atF(this.value)">${op('all','All departments',A.f==='all')}${used.map(d=>op(d,d,A.f===d)).join('')}</select></label>${(AT_EXL=L.map(x=>x.k),'')}${H&&hrx()&&L.length?`<button type="button" class="btn o sm" onclick="atXlsxAll()" title="Download all ${L.length} attendance sheet${L.length>1?'s':''} shown here in ONE Excel file: one sheet per department and cutoff, same layout as the single export">⬇ Export all</button>`:''}</div>
 ${L.length?`<div style="overflow-x:auto"><table class="hl"><tr><th>Department</th>${H?`<th class="atsrt" onclick="atO(A.o==='old'?'new':'old')" title="Click to sort by cutoff" style="cursor:pointer;user-select:none">Cutoff ${A.o==='old'?'▲':A.o==='dept'?'':'▼'}</th>`:'<th>Cutoff</th>'}<th class="hlc">Employees</th><th>Status</th><th>Last edited</th><th></th></tr>${L.map(({k,s})=>`<tr class=\"hlo atr-${s.lk?'lk':s.st==='done'?'dn':'wp'}\" data-k=\"${esc(k)}\" title=\"Double-click to ${s.lk?'view':'open'}\" ondblclick=\"if(!event.target.closest('button,a,input,select'))atOpenRow(this)\"><td><span class="dp">${esc(s.dept)}</span>${rvB(k,s)}${s.lk?`<div class="atlkb" title="${esc(lkTxt(s))}">🔒 Locked${s.lk.by?' by '+esc(s.lk.by):' by admin'}${s.lk.at?'<small>'+esc(lkWhen(s.lk.at))+'</small>':''}</div>`:''}</td><td><b>${esc(lab(s.from,s.to))}</b></td><td class="hlc"><span class="hln">${s.emps.length}</span></td><td>${stCell(s)}</td><td>${s.upd?updCell(s):''}</td><td class="hla"><div class="hlb">${hrx()?`<button class="btn ${s.lk?'no':'o'} sm"${s.lk?' style="background:#fff7e8!important;color:#8a5a12!important;border:1px solid #e3c48a!important"':''} data-k="${esc(k)}" onclick="atLock(this.dataset.k,${s.lk?'false':'true'})" title="${s.lk?'Unlock so users can edit again':'Lock so nobody can change it'}">${s.lk?'🔓 Unlock':'🔒 Lock'}</button>`:''}${hrx()&&!H&&s.st==='done'?`<button class="btn ok sm" style="background:#2e7d4f!important;color:#fff!important;border:1px solid #2e7d4f!important;min-width:64px" data-k="${esc(k)}" onclick="atOkSet(this.dataset.k,true)" title="OK this attendance. It moves to Attendance History for everyone.">\u2714 OK</button>`:''}${hrx()&&H?`<button class="btn o sm" data-k="${esc(k)}" onclick="atOkSet(this.dataset.k,false)" title="Return this attendance to Attendance">\u21a9 Return</button>`:''}<button class="btn dl sm" data-k="${esc(k)}" onclick="atDelSheet(this.dataset.k)"${s.lk?' disabled title="Locked by Creator. Cannot be deleted."':''}>${s.lk?'🔒 Delete':'Delete'}</button></div></td></tr>`).join('')}</table></div>`:(H?'<p class="empty" style="padding:8px">No OK\'d attendance yet. Sheets that HR head or Payroll Master OKs will show up here.</p>':'<p class="empty" style="padding:8px">No ongoing attendance. Click + New Attendance to create one.</p>')}</div>`;try{xnShow(()=>folders())}catch(e){}selUi()}
 window.atF=v=>{A.f=v;drawList()};
 window.atO=v=>{A.o=v;drawList()};
@@ -11779,7 +11779,10 @@ async function sepApply(L){let ok=0,bad=0;
   try{logAct('Last day of work (from attendance)','201 Files',r.n+': '+r.last)}catch(x){}}catch(e){bad++}}
  return{ok,bad}}
 /* who sees the Separated list: Creator/Admin, HR head and Payroll Master. The Creator can tick "Separated list" for any other user in Users > Department access. Only the departments given to that user are listed. */
-const sepAcc=()=>!!(adm()||(MYA&&MYA.active&&(MYA.role==='hr'||MYA.role==='payroll'||(MYA.pages||[]).includes('attsep'))));
+const sepEdit=()=>!!(adm()||(MYA&&MYA.active&&(MYA.role==='hr'||MYA.role==='payroll'||(MYA.pages||[]).includes('attsep'))));
+/* every Admin (role staff) can VIEW the list, only for the Attendance departments ticked for them; no Sync */
+const sepView=()=>!sepEdit()&&!!(MYA&&MYA.active&&MYA.role==='staff');
+const sepAcc=()=>sepEdit()||sepView();
 let SEPCACHE=null;
 const sepFd=v=>{try{return new Date(v+'T00:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})}catch(e){return v}};
 const SEPCOL={Resigned:['#ead9f5','#6a2f94'],AWOL:['#fcd9d9','#a3302a'],'End of Contract':['#fde4cc','#9a4a05'],Terminated:['#3a1c1c','#ffffff']};
@@ -11802,23 +11805,24 @@ async function sepAuto(R,quiet){if(SEPBUSY||SEPNOW||!hrx())return;const L=(R||[]
 window.atSepAuto=async()=>{try{if(!hrx())return;const R=await sepGet(1);await sepAuto(R);atSepBadge()}catch(e){}};
 /* the 201 File asks: what is this person\u2019s last day of work in the OK\u2019d attendance? (also saves it quietly when this user may) */
 window.atLastDayFor=async e=>{try{const R=await sepGet(),r=R.find(x=>x.e&&x.e.id===e.id);if(!r||!r.last)return'';if(r.act==='set'&&!r.cur&&hrx()&&!SEPNOW)sepAuto([r],1);return r.last}catch(x){return''}};
-window.atSepBadge=async()=>{try{if(!sepAcc())return;const R=await sepGet(),n=R.filter(r=>r.act==='set').length,b=document.querySelector('#atsepb .atsepn');if(b){b.textContent=n;b.classList.toggle('on',n>0)}if(R.some(r=>r.act==='set'&&!r.cur)&&hrx()&&!SEPNOW){await sepAuto(R);const R2=await sepGet(),n2=R2.filter(r=>r.act==='set').length;if(b){b.textContent=n2;b.classList.toggle('on',n2>0)}}}catch(e){}};
-window.atSepOpen=async()=>{if(!sepAcc())return toast('Only HR head, Payroll Master or a user the Creator allowed can open this.');
+window.atSepBadge=async()=>{try{if(!sepEdit())return;const R=await sepGet(),n=R.filter(r=>r.act==='set').length,b=document.querySelector('#atsepb .atsepn');if(b){b.textContent=n;b.classList.toggle('on',n>0)}if(R.some(r=>r.act==='set'&&!r.cur)&&hrx()&&!SEPNOW){await sepAuto(R);const R2=await sepGet(),n2=R2.filter(r=>r.act==='set').length;if(b){b.textContent=n2;b.classList.toggle('on',n2>0)}}}catch(e){}};
+window.atSepOpen=async()=>{if(!sepAcc())return toast('Only HR head, Payroll Master, Admins or a user the Creator allowed can open this.');
  const d=ovl('atsep');d.innerHTML='<div class="sp"><div class="sph"><h3>Resigned, AWOL, End of Contract &amp; Terminated</h3><p>Reading the OK\u2019d attendance\u2026</p></div></div>';
  let R;try{R=await sepGet(1)}catch(e){d.remove();return toast('Could not read: '+(e.message||e))}
+ if(sepView()){const AL=allowed();R=AL?R.filter(r=>AL.includes(r.dept)):[];window._sepND=!AL}else window._sepND=false;
  window._sepR=R;window._sepQ='';window._sepK='';window._sepS='';atSepDraw()};
 function sepStat(r){if(r.act==='same')return'<span class="ch g">\u2714 Already synced</span><small>in 201 File</small>';if(r.act==='set')return r.cur?`<span class="ch w">Different date</span><small>201 has ${esc(sepFd(r.cur))}</small>`:'<span class="ch w">Not yet synced</span>';if(r.act==='nomatch')return'<span class="ch m">No 201 File found</span>';return'<span class="ch m">No day worked found</span>'}
 function sepVis(){const q=tmN(window._sepQ||''),k=window._sepK||'',f=window._sepS||'';return (window._sepR||[]).map((r,i)=>({r,i})).filter(({r})=>(!k||r.kind===k)&&(!f||(f==='todo'?r.act==='set':r.act==='same'))&&(!q||tmN(r.n+' '+r.dept).indexOf(q)>=0))}
-window.atSepDraw=()=>{const d=$('atsep');if(!d)return;const R=window._sepR||[],V=sepVis(),todo=V.filter(x=>x.r.act==='set'),all=R.filter(r=>r.act==='set').length,keep=(document.activeElement&&document.activeElement.id==='atsepq');
+window.atSepDraw=()=>{const d=$('atsep');if(!d)return;const VO=sepView();const R=window._sepR||[],V=sepVis(),todo=V.filter(x=>x.r.act==='set'),all=R.filter(r=>r.act==='set').length,keep=(document.activeElement&&document.activeElement.id==='atsepq');
  const opt=(v,l,c)=>`<option value="${esc(v)}"${c===v?' selected':''}>${esc(l)}</option>`;
- d.innerHTML=`<div class="sp" onclick="event.stopPropagation()"><div class="sph"><h3>Resigned, AWOL, End of Contract &amp; Terminated</h3><p>From the OK\u2019d attendance. The last day is the last day they actually reported (VL, SL, Absent and Off are not counted). It goes into the <b>Last Day of Work</b> of their 201 File <b>by itself</b> when the attendance is OK\u2019d; the Separation Date is never touched. Use Sync here only to replace a different date.</p></div>
- <div class="spt"><input id="atsepq" type="search" placeholder="Search name or department" value="${esc(window._sepQ||'')}" oninput="window._sepQ=this.value;atSepDraw()"><select onchange="window._sepK=this.value;atSepDraw()">${opt('','All types',window._sepK)}${Object.keys(SEPCOL).map(k=>opt(k,k,window._sepK)).join('')}</select><select onchange="window._sepS=this.value;atSepDraw()">${opt('','All',window._sepS)}${opt('todo','Not yet synced',window._sepS)}${opt('done','Already synced',window._sepS)}</select></div>
- <div class="spb">${V.length?`<table><tr><th>Employee</th><th>Status</th><th>Last day worked</th><th>201 File</th><th></th></tr>${V.map(({r,i})=>`<tr><td><b>${esc(r.n)}</b><small>${esc(r.dept)}</small></td><td><span class="ch" style="background:${SEPCOL[r.kind][0]};color:${SEPCOL[r.kind][1]}">${esc(r.kind)}</span></td><td>${r.last?`<b>${esc(sepFd(r.last))}</b><small>${esc(r.cut)}</small>`:'<span style="color:var(--mu)">\u2014</span>'}</td><td>${sepStat(r)}</td><td style="text-align:right">${r.act==='set'?`<button class="btn ok sm" onclick="atSepOne(${i},this)">${r.cur?'Update':'Sync'}</button>`:''}</td></tr>`).join('')}</table>`:`<p class="empty" style="padding:26px;text-align:center">${R.length?'No one matches this filter.':'Nobody is marked Resigned, AWOL, End of Contract or Terminated in an OK\u2019d attendance yet.'}</p>`}</div>
- <div class="spf"><span>${R.length} listed \u00b7 ${all} not yet synced</span><div style="display:flex;gap:8px"><button class="btn o sm" onclick="$('atsep').remove()">Close</button>${todo.length?`<button class="btn ok sm" onclick="atSepAll()">Sync all (${todo.length})</button>`:''}</div></div></div>`;
+ d.innerHTML=`<div class="sp" onclick="event.stopPropagation()"><div class="sph"><h3>Resigned, AWOL, End of Contract &amp; Terminated</h3><p>${VO?'View only \u00b7 your departments only. ':''}From the OK\u2019d attendance. The last day is the last day they actually reported (VL, SL, Absent and Off are not counted). It goes into the <b>Last Day of Work</b> of their 201 File <b>by itself</b> when the attendance is OK\u2019d; the Separation Date is never touched. Use Sync here only to replace a different date.</p></div>
+ <div class="spt"><input id="atsepq" type="search" placeholder="Search name or department" value="${esc(window._sepQ||'')}" oninput="window._sepQ=this.value;atSepDraw()"><select onchange="window._sepK=this.value;atSepDraw()">${opt('','All types',window._sepK)}${Object.keys(SEPCOL).map(k=>opt(k,k,window._sepK)).join('')}</select>${VO?'':`<select onchange="window._sepS=this.value;atSepDraw()">${opt('','All',window._sepS)}${opt('todo','Not yet synced',window._sepS)}${opt('done','Already synced',window._sepS)}</select>`}</div>
+ <div class="spb">${V.length?`<table><tr><th>Employee</th><th>Status</th><th>Last day worked</th>${VO?'':'<th>201 File</th><th></th>'}</tr>${V.map(({r,i})=>`<tr><td><b>${esc(r.n)}</b><small>${esc(r.dept)}</small></td><td><span class="ch" style="background:${SEPCOL[r.kind][0]};color:${SEPCOL[r.kind][1]}">${esc(r.kind)}</span></td><td>${r.last?`<b>${esc(sepFd(r.last))}</b><small>${esc(r.cut)}</small>`:'<span style="color:var(--mu)">\u2014</span>'}</td>${VO?'':`<td>${sepStat(r)}</td><td style="text-align:right">${r.act==='set'?`<button class="btn ok sm" onclick="atSepOne(${i},this)">${r.cur?'Update':'Sync'}</button>`:''}</td>`}</tr>`).join('')}</table>`:`<p class="empty" style="padding:26px;text-align:center">${VO&&window._sepND?'No Attendance department is assigned to your account yet. Ask the Creator to tick your departments in Users.':R.length?'No one matches this filter.':'Nobody is marked Resigned, AWOL, End of Contract or Terminated in an OK\u2019d attendance yet.'}</p>`}</div>
+ <div class="spf"><span>${R.length} listed${VO?'':' \u00b7 '+all+' not yet synced'}</span><div style="display:flex;gap:8px"><button class="btn o sm" onclick="$('atsep').remove()">Close</button>${!VO&&todo.length?`<button class="btn ok sm" onclick="atSepAll()">Sync all (${todo.length})</button>`:''}</div></div></div>`;
  if(keep){const q=$('atsepq');if(q){q.focus();const n=q.value.length;try{q.setSelectionRange(n,n)}catch(e){}}}};
-window.atSepOne=async(i,b)=>{if(!sepAcc())return;const r=(window._sepR||[])[i];if(!r||r.act!=='set')return;if(b){b.disabled=true;b.textContent='Saving\u2026'}
+window.atSepOne=async(i,b)=>{if(!sepEdit())return;const r=(window._sepR||[])[i];if(!r||r.act!=='set')return;if(b){b.disabled=true;b.textContent='Saving\u2026'}
  const x=await sepApply([r]);if(x.ok){r.cur=r.last;r.act='same';SEPCACHE=null;toast('\u2714 '+r.n+' \u2014 Last Day of Work saved in 201 File')}else toast('Not saved \u2014 you may not have permission to edit 201 Files.');atSepDraw();atSepBadge()};
-window.atSepAll=async()=>{if(!sepAcc())return;const V=sepVis().filter(x=>x.r.act==='set').map(x=>x.r),rp=V.filter(r=>r.cur).length;if(!V.length)return;
+window.atSepAll=async()=>{if(!sepEdit())return;const V=sepVis().filter(x=>x.r.act==='set').map(x=>x.r),rp=V.filter(r=>r.cur).length;if(!V.length)return;
  if(!confirm('Sync '+V.length+' employee'+(V.length>1?'s':'')+' to their 201 File?\n\nTheir Last Day of Work will be saved from the attendance.'+(rp?'\n'+rp+' already have a different date in 201 and will be replaced.':'')+'\nThe Separation Date is not changed.'))return;
  let ok=0,bad=0;for(const r of V){const x=await sepApply([r]);if(x.ok){r.cur=r.last;r.act='same';ok++}else bad++}
  SEPCACHE=null;toast('\u2714 Synced to 201 Files: '+ok+(bad?' \u00b7 '+bad+' not saved (no permission?)':''));atSepDraw();atSepBadge()};
@@ -12057,7 +12061,7 @@ const atBasis=e=>e.pd?'per day':'gross ÷ '+(e.fd>0?e.fd:7);
 const atClTxt=e=>{const sp=spList(e).map(z=>'+ '+z.c+' '+nf(pn(z.d))+'d').join(' ');return(clOf(e)+(sp?' '+sp:'')).trim()};
 const atFile=(sh,ext)=>'attendance_'+String(sh.dept).replace(/[^A-Za-z0-9]+/g,'_')+'_'+sh.from+'_to_'+sh.to+'.'+ext;
 const atDl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
-function atXlsxBuild(sh){const D=dayList(sh),br=isBr(sh),{G,gk}=atGroups(sh),H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+function atXlsxPart(sh){const D=dayList(sh),br=isBr(sh),{G,gk}=atGroups(sh),H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships',
  c0=br?5:4,nd=D.length,cTD=c0+nd,cDA=cTD+1,cAJ=cDA+1,cTA=cAJ+1,cRM=cTA+1,LAST=cRM,R=[],MG=[];let r=0;
  const X=(c,v,st,f)=>{const ref=pColL(c)+r;if(v===''||v==null||(typeof v==='number'&&!isFinite(v)))return f?`<c r="${ref}" s="${st}"><f>${esc(f)}</f></c>`:`<c r="${ref}" s="${st}"/>`;if(typeof v==='number')return f?`<c r="${ref}" s="${st}"><f>${esc(f)}</f><v>${v}</v></c>`:`<c r="${ref}" s="${st}"><v>${v}</v></c>`;return`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`};
  const ROW=(cs,ht)=>{R.push(`<row r="${r}"${ht?` ht="${ht}" customHeight="1"`:''}>${cs.join('')}</row>`)};
@@ -12097,15 +12101,34 @@ function atXlsxBuild(sh){const D=dayList(sh),br=isBr(sh),{G,gk}=atGroups(sh),H='
   fill=c=>`<fill><patternFill patternType="solid"><fgColor rgb="${c}"/><bgColor indexed="64"/></patternFill></fill>`,
   styles=H+`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="6">${[fnt('Arial',10,0,'FF000000'),fnt('Arial',10,1,'FF000000'),fnt('Arial',10,1,'FFFFFFFF'),fnt('Georgia',16,1,'FF12305C'),fnt('Arial',9,0,'FF666666'),fnt('Arial',10,1,'FF12305C')].join('')}</fonts><fills count="8"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${['FF12305C','FFEAF0F9','FFDCF5E3','FFDBE7FB','FFFDE3D3','FFE5E7EB'].map(fill).join('')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFB8C0CC"/></left><right style="thin"><color rgb="FFB8C0CC"/></right><top style="thin"><color rgb="FFB8C0CC"/></top><bottom style="thin"><color rgb="FFB8C0CC"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="23">${[xf(0,0,0,'general'),xf(3,0,0,'left'),xf(4,0,0,'left'),xf(2,2,1,'center',0,1),xf(0,0,1,'left'),xf(0,0,1,'center'),xf(0,0,1,'right',164),xf(0,0,1,'right'),xf(5,3,1,'left'),xf(1,3,1,'left'),xf(1,3,1,'right',164),xf(1,3,1,'right'),xf(0,4,1,'center'),xf(0,5,1,'center'),xf(0,6,1,'center'),xf(0,7,1,'center'),xf(2,2,1,'left'),xf(2,2,1,'right',164),xf(2,2,1,'right'),xf(0,0,0,'left'),xf(1,0,0,'left'),xf(5,0,0,'left'),xf(0,0,1,'left',0,1)].join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
   cols=`<cols><col min="1" max="1" width="32" customWidth="1"/><col min="2" max="2" width="14" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/>${br?'<col min="4" max="4" width="20" customWidth="1"/>':''}<col min="${c0}" max="${c0+nd-1}" width="9" customWidth="1"/><col min="${cTD}" max="${cTD}" width="11" customWidth="1"/><col min="${cDA}" max="${cDA}" width="11" customWidth="1"/><col min="${cAJ}" max="${cAJ}" width="14" customWidth="1"/><col min="${cTA}" max="${cTA}" width="15" customWidth="1"/><col min="${cRM}" max="${cRM}" width="48" customWidth="1"/></cols>`,
-  sheet=H+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane xSplit="1" ySplit="${HR}" topLeftCell="B${HR+1}" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16"/>${cols}<sheetData>${R.join('')}</sheetData>${MG.length?`<mergeCells count="${MG.length}">${MG.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`,
-  files=[{name:'[Content_Types].xml',data:H+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
-   {name:'_rels/.rels',data:H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RT}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
-   {name:'xl/workbook.xml',data:H+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${RT}"><sheets><sheet name="Attendance" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">Attendance!$${HR}:$${HR}</definedName></definedNames></workbook>`},
-   {name:'xl/_rels/workbook.xml.rels',data:H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RT}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${RT}/styles" Target="styles.xml"/></Relationships>`},
-   {name:'xl/styles.xml',data:styles},{name:'xl/worksheets/sheet1.xml',data:sheet}];
+  sheet=H+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane xSplit="1" ySplit="${HR}" topLeftCell="B${HR+1}" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16"/>${cols}<sheetData>${R.join('')}</sheetData>${MG.length?`<mergeCells count="${MG.length}">${MG.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;return{sheet,styles,HR}}
+/* v623: one workbook, one sheet per attendance (same look as the single export). atXlsxBuild(sh) = the single export; atXlsxBuildAll(list) = Export all. */
+function atXlsxBuild(sh){return atXlsxBuildAll([sh],['Attendance'])}
+function atXlsxBuildAll(L,names){const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P=L.map(atXlsxPart),N=P.length,
+ nm=names.map(x=>esc(String(x).replace(/'/g,'')));
+ const files=[{name:'[Content_Types].xml',data:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+P.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+  {name:'_rels/.rels',data:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+RT+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+  {name:'xl/workbook.xml',data:H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="'+RT+'"><sheets>'+P.map((_,i)=>'<sheet name="'+nm[i]+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets><definedNames>'+P.map((q,i)=>'<definedName name="_xlnm.Print_Titles" localSheetId="'+i+'">\''+nm[i]+'\'!$'+q.HR+':$'+q.HR+'</definedName>').join('')+'</definedNames></workbook>'},
+  {name:'xl/_rels/workbook.xml.rels',data:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+P.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+RT+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(N+1)+'" Type="'+RT+'/styles" Target="styles.xml"/></Relationships>'},
+  {name:'xl/styles.xml',data:P[0].styles}].concat(P.map((q,i)=>({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:q.sheet})));
  return pZip(files)}
+/* sheet tab name = department + cutoff (max 31 characters, unique) */
+function atShNames(L){const mo=d=>d.toLocaleDateString('en',{month:'short'}),yrs=new Set(L.map(s=>String(s.to).slice(0,4))),used=new Set(),out=[];
+ L.forEach(s=>{const a=dt0(s.from),b=dt0(s.to);let cut=isNaN(a)||isNaN(b)?String(s.from)+' to '+String(s.to):(a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear()?mo(a)+' '+a.getDate()+'-'+b.getDate():mo(a)+' '+a.getDate()+'-'+mo(b)+' '+b.getDate());
+  if(yrs.size>1&&!isNaN(b))cut+=' '+b.getFullYear();
+  const clean=x=>String(x).replace(/[\[\]:*?\/\\']/g,'-').replace(/\s+/g,' ').trim(),dp=clean(s.dept||'Attendance'),ct=clean(cut);
+  let n=(dp+' '+ct);if(n.length>31)n=dp.slice(0,Math.max(4,31-ct.length-1)).trim()+' '+ct;n=n.slice(0,31);
+  let k=n,q=2;while(used.has(k.toLowerCase())){const sf=' ('+q+')';k=n.slice(0,31-sf.length)+sf;q++}
+  used.add(k.toLowerCase());out.push(k)});return out}
 window.atXlsx=()=>{const sh=S();if(!sh)return;if(!sh.emps.length)return toast('Nothing to export yet.');let b;try{b=atXlsxBuild(sh)}catch(e){console.error('[Attendance Excel]',e);return toast('Excel export failed ('+(e.message||'error')+').')}
  atDl(b,atFile(sh,'xlsx'));try{logAct('Exported attendance (Excel)','Attendance',sh.dept+' — '+lab(sh.from,sh.to))}catch(e){}toast('Exported ✔')};
+let AT_EXL=[];
+window.atXlsxAll=()=>{if(!hrx())return;const all=(AT_EXL||[]).map(k=>ATD[k]).filter(s=>s&&Array.isArray(s.emps)&&s.emps.length);if(!all.length)return toast('Nothing to export yet.');
+ const ok=[];let bad=0;all.forEach(s=>{try{atXlsxPart(s);ok.push(s)}catch(e){bad++;console.error('[Attendance Excel all]',s.dept,s.from,e)}});if(!ok.length)return toast('Excel export failed.');
+ let b;try{b=atXlsxBuildAll(ok,atShNames(ok))}catch(e){console.error('[Attendance Excel all]',e);return toast('Excel export failed ('+(e.message||'error')+').')}
+ const fr=ok.map(s=>String(s.from)).sort()[0],to=ok.map(s=>String(s.to)).sort().pop(),dp=A.f==='all'?'all_departments':String(A.f).replace(/[^A-Za-z0-9]+/g,'_');
+ atDl(b,'attendance_'+dp+'_'+fr+'_to_'+to+'.xlsx');try{logAct('Exported ALL attendance (Excel)','Attendance',ok.length+' sheets')}catch(e){}
+ toast('Exported '+ok.length+' attendance sheet'+(ok.length>1?'s':'')+' ✔'+(bad?' ('+bad+' skipped)':''))};
 window.atCsv=()=>{const sh=S();if(!sh)return;if(!sh.emps.length)return toast('Nothing to export yet.');const D=dayList(sh),br=isBr(sh),{G,gk}=atGroups(sh),q=v=>{v=v==null?'':String(v);return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},L=[];
  const dh=dt=>{const d=dt0(dt);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.toLocaleDateString('en',{weekday:'short'})};
  L.push(['Attendance · '+sh.dept+' · '+lab(sh.from,sh.to)]);L.push([]);
@@ -14025,7 +14048,7 @@ document.addEventListener('keydown',function(e){
 <script>
 /* Right-click (long-press on touch) a row / item to reveal its Delete button. Applies to every row-level Delete / Remove / x button in the app. */
 (function(){
-var RX=/^\s*(?:event\.preventDefault\(\);)?(?:actDel|pdDel|delReq|hDel|delD|delH|ddsDel|xbDel|xbCmDel|delP|smxDel|csDel|smDel|pDel|pDetDel|cxDel|m13DelDept|m13DelYear|m13Rem|m13Del|gnDelForm|gnRowDel|gnXcDel|gnRem|gnDcRem|gnXRem|uDel|m13cmDel|tmInDelete|tmAprDelete|tmDelSaved|tmAprDelHist|mgDel|mgHDel|atSpDel|atDelSheet|atRemove|atRcDel)\(|^\s*atCmSave\([^)]*,1\)|^\s*atOkSet\(this\.dataset\.k,|^\s*atLock\(this\.dataset\.k,/;
+var RX=/^\s*(?:event\.preventDefault\(\);)?(?:actDel|pdDel|delReq|hDel|delD|delH|ddsDel|xbDel|xbCmDel|delP|smxDel|csDel|smDel|pDel|pDetDel|cxDel|m13DelDept|m13DelYear|m13Rem|m13Del|gnDelForm|gnRowDel|gnXcDel|gnRem|gnDcRem|gnXRem|uDel|m13cmDel|tmInDelete|tmAprDelete|tmDelSaved|tmAprDelHist|mgDel|mgHDel|atSpDel|atDelSheet|atRemove|atRcDel)\(|^\s*atCmSave\([^)]*,1\)/;
 var MAX=3,T,sched=false;
 function isDel(b){var o=b.getAttribute('onclick');return !!o&&RX.test(o)}
 function nbl(a){var n=0;a.querySelectorAll('button[onclick]').forEach(function(b){if(isDel(b))n++});return n}
@@ -15709,6 +15732,76 @@ body.chat-open #cfab{display:none!important}
  var n=document.getElementById('b9');if(n){new MutationObserver(sync).observe(n,{childList:true,characterData:true,subtree:true});sync()}
  /* when the chat opens, popups are no longer needed */
  new MutationObserver(function(){if(document.body.classList.contains('chat-open')&&box)box.querySelectorAll('.cp1').forEach(drop)}).observe(document.body,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<style id="rctx-css">
+#rctx{position:fixed;z-index:9999;width:244px;padding:6px;background:color-mix(in srgb,var(--sf) 94%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--ln2);border-radius:16px;box-shadow:0 22px 48px -14px #0a1f3f73,0 3px 10px #0a1f3f1a;transform-origin:var(--ox,0) var(--oy,0);animation:cctxin .16s cubic-bezier(.2,.8,.2,1) both}
+#rctx .ch{display:flex;align-items:center;gap:11px;padding:9px 10px 11px;margin:0 0 5px;border-bottom:1px solid var(--ln)}
+#rctx .ca{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:15px;background:linear-gradient(135deg,var(--g2),var(--g));box-shadow:0 0 0 2px var(--sf),0 0 0 3px color-mix(in srgb,var(--au) 70%,transparent);background-size:cover;background-position:center}
+#rctx .ca.tm{background:linear-gradient(135deg,var(--au),#8a6a22)}
+#rctx .ca svg{width:18px;height:18px}
+#rctx .cn{min-width:0;display:flex;flex-direction:column;gap:1px}
+#rctx .cn b{font-size:14.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rctx .cn small{font-size:11.5px;color:var(--mu);letter-spacing:.2px}
+#rctx .ci{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .12s}
+#rctx .ci>svg{flex:none;width:30px;height:30px;padding:7px;border-radius:9px;background:var(--soft);color:var(--g2);transition:background .12s,color .12s}
+#rctx .ci span{display:flex;flex-direction:column;gap:1px;min-width:0}
+#rctx .ci span b{font-size:13.5px;font-weight:600}
+#rctx .ci span small{font-size:11.5px;color:var(--mu);font-weight:400;line-height:1.3}
+#rctx .ci:hover,#rctx .ci:focus-visible{background:var(--sf2);outline:0}
+#rctx .ci:focus-visible{box-shadow:inset 0 0 0 2px var(--au)}
+#rctx .ci.dl{color:#b3392f}
+#rctx .ci.dl>svg{background:#d6453b1a;color:#b3392f}
+#rctx .ci.dl:hover,#rctx .ci.dl:focus-visible{background:#d6453b14}
+#rctx .ci.dl:hover>svg{background:#d6453b;color:#fff}
+@media(prefers-reduced-motion:reduce){#rctx{animation:none}}
+#rctx{font-family:inherit;outline:0}#rctx .ci.dl{position:relative;margin-top:6px}#rctx .ci.dl::before{content:"";position:absolute;left:12px;right:12px;top:-4px;height:1px;background:var(--ln)}
+#rctx .ci{outline:0}#rctx .ci:focus:not(:focus-visible){background:transparent}
+#rctx .ci.ok{color:#1f6b43}#rctx .ci.ok>svg{background:#2e7d4f1a;color:#1f6b43}#rctx .ci.ok:hover>svg{background:#2e7d4f;color:#fff}
+#rctx .ci:disabled{opacity:.5;cursor:not-allowed}#rctx .ci:disabled:hover{background:transparent}
+#main .phist .hl .hlb button[onclick*="pOkSet("],#main .phist .hl .hlb button[onclick*="delP("],#main .phist .hl .hlb button[onclick*="atLock("],#main .phist .hl .hlb button[onclick*="atOkSet("],#main .phist .hl .hlb button[onclick*="atDelSheet("]{display:none!important}
+tr.rctx-on td{background:color-mix(in srgb,var(--au) 15%,var(--sf))!important}tr.rctx-on td:first-child{box-shadow:inset 3px 0 0 var(--au)}
+</style>
+<script>
+(function(){
+ var M=null,ROW=null,T;
+ function ic(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'}
+ var IC={lock:ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  unlock:ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>'),
+  ok:ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),back:ic('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+  del:ic('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>'),
+  open:ic('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+  doc:ic('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>')};
+ function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function clean(t){return String(t||'').replace(/^[^A-Za-z0-9]+/,'').replace(/\s+/g,' ').trim()}
+ function kind(b){var o=b.getAttribute('onclick')||'',t=b.textContent||'';
+  if(/atLock\(.*true\)/.test(o))return 'lock';if(/atLock\(.*false\)/.test(o))return 'unlock';
+  if(/unlock/i.test(t))return 'unlock';if(/(atOkSet|pOkSet)\(.*true\)/.test(o))return 'ok';if(/(atOkSet|pOkSet)\(.*false\)/.test(o))return 'back';
+  if(b.classList.contains('dl')||/delete/i.test(t))return 'del';return 'doc'}
+ function close(){if(M){M.remove();M=null}if(ROW){ROW.classList.remove('rctx-on');ROW=null}}
+ function btns(tr){return tr&&tr.querySelectorAll?[].slice.call(tr.querySelectorAll('.hlb button')).filter(function(b){return /(pOkSet|delP|atLock|atOkSet|atDelSheet)\(/.test(b.getAttribute('onclick')||'')}):[]}
+ function rowOf(t){var r=t&&t.closest?t.closest('table.hl tr'):null;return r&&btns(r).length?r:null}
+ function open(tr,x,y){
+  close();var B=btns(tr);if(!B.length)return;ROW=tr;tr.classList.add('rctx-on');
+  var c=tr.cells||[],dp=tr.querySelector('.dp'),nm=clean(dp?dp.textContent:(c[0]&&c[0].textContent))||'File',sub=clean(c[1]&&c[1].textContent)||'Options';
+  var h='<div class="ch"><span class="ca">'+IC.doc+'</span><div class="cn"><b>'+esc(nm)+'</b><small>'+esc(sub)+'</small></div></div>';
+  var I=[];if(typeof tr.ondblclick==='function'){var vw=/view/i.test(tr.getAttribute('title')||'');I.push({k:'open',lb:vw?'View':'Open',tt:vw?'View only (locked)':'Open this file',dis:false,run:function(){tr.ondblclick.call(tr,{target:tr})}})}
+  B.forEach(function(b){var k=kind(b);I.push({k:k,lb:clean(b.textContent)||'Open',tt:b.getAttribute('title')||(k==='del'?'Remove this file':''),dis:b.disabled,run:function(){b.click()}})});
+  I.forEach(function(x,i){h+='<button type="button" class="ci'+(x.k==='del'?' dl':x.k==='ok'?' ok':'')+'" role="menuitem" data-i="'+i+'"'+(x.dis?' disabled':'')+'>'+IC[x.k]+'<span><b>'+esc(x.lb)+'</b>'+(x.tt?'<small>'+esc(x.tt)+'</small>':'')+'</span></button>'});
+  M=document.createElement('div');M.id='rctx';M.setAttribute('role','menu');M.innerHTML=h;document.body.appendChild(M);
+  var w=M.offsetWidth,hh=M.offsetHeight,L=Math.max(8,Math.min(x,innerWidth-w-8)),Tp=Math.max(8,Math.min(y,innerHeight-hh-8));
+  M.style.left=L+'px';M.style.top=Tp+'px';M.style.setProperty('--ox',(x-L)+'px');M.style.setProperty('--oy',(y-Tp)+'px');
+  M.querySelectorAll('.ci').forEach(function(it){it.onclick=function(e){e.stopPropagation();var x=I[+it.getAttribute('data-i')];close();if(x&&!x.dis)setTimeout(x.run,0)}});
+  M.tabIndex=-1;try{M.focus({preventScroll:true})}catch(x){}}
+ window.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('#rctx')){e.preventDefault();return}
+  var r=rowOf(e.target);if(!r){close();return}e.preventDefault();e.stopPropagation();open(r,e.clientX,e.clientY)},true);
+ document.addEventListener('touchstart',function(e){clearTimeout(T);var r=rowOf(e.target);if(!r||e.target.closest('#rctx'))return;var t=e.touches[0];T=setTimeout(function(){open(r,t.clientX,t.clientY)},600)},{passive:true,capture:true});
+ ['touchend','touchmove','touchcancel'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(T)},{passive:true,capture:true})});
+ document.addEventListener('click',function(e){if(!e.target.closest('#rctx'))close()},true);
+ document.addEventListener('keydown',function(e){if(!M)return;if(e.key==='Escape'){close();return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var b=[].slice.call(M.querySelectorAll('.ci:not(:disabled)')),i=b.indexOf(document.activeElement);b[i<0?(e.key==='ArrowDown'?0:b.length-1):(i+(e.key==='ArrowDown'?1:b.length-1))%b.length].focus()}});
+ window.addEventListener('resize',close);window.addEventListener('blur',close);window.addEventListener('scroll',close,true);
 })();
 </script>
 </body></html>
