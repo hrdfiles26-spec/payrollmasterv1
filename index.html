@@ -1118,6 +1118,25 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):
 @media(max-width:860px){.lc h1{font-size:31px}}
 @media(max-width:640px){#main .dh h1{font-size:28px}#main .stat b{font-size:34px}}
 
+/* ===== 13th Month: Cash voucher (no company name) + payslip type button ===== */
+.p13{position:relative}
+.p13 .tyb{position:absolute;top:1mm;right:1mm;z-index:3;padding:0 6px;font:600 8px Arial,sans-serif;border:1px solid #cfd9e8;border-radius:5px;background:#fff;color:#12305c;cursor:pointer;opacity:.85}
+.p13.cv13{background:#fffdf8;border:1.2px solid #12305c;border-radius:1.6mm;box-shadow:inset 0 0 0 1mm #fffdf8,inset 0 0 0 1.25mm #b8923a;font-family:Georgia,'Times New Roman',serif;color:#1a2233;padding:3.2mm 0 2.6mm}
+.m13g .p13.cv13>*{padding-left:5mm;padding-right:5mm}
+.cv13 .vt{text-align:center;font:600 1.08em Georgia,serif;letter-spacing:.34em;text-indent:.34em;color:#12305c}
+.cv13 .vt::after{content:'';display:block;width:24mm;height:1px;margin:1.2mm auto 0;background:linear-gradient(90deg,transparent,#b8923a,transparent)}
+.cv13 .vy{text-align:center;font:700 .62em Arial,sans-serif;letter-spacing:.2em;color:#b8923a;margin-top:1mm}
+.cv13 .vl{font:600 .56em Arial,sans-serif;letter-spacing:.2em;color:#8a94a8;margin-top:2.2mm}
+.cv13 .vnm{font:700 1.18em Georgia,serif;color:#12305c;border-bottom:1px dotted #b8923a;padding-bottom:.6mm;white-space:nowrap;overflow:hidden}
+.cv13 .vg{font:.6em Arial,sans-serif;color:#66738a;letter-spacing:.1em;text-transform:uppercase;margin-top:.6mm}
+.cv13 .vh,.cv13 .vr,.cv13 .vtot,.cv13 .vsg{display:flex;justify-content:space-between;gap:2mm}
+.m13g .cv13 .vh,.m13g .cv13 .vtot{margin-left:5mm;margin-right:5mm;padding-left:2mm;padding-right:2mm}
+.cv13 .vh{margin-top:2.4mm;padding-top:.7mm;padding-bottom:.7mm;background:#12305c;color:#fff;font:600 .58em Arial,sans-serif;letter-spacing:.18em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cv13 .vr{padding-top:.9mm;padding-bottom:.9mm;border-bottom:1px solid #ece4cf;font-size:.92em}.cv13 .vr b{font-weight:700}
+.cv13 .vr.d{color:#a3302a;font-size:.8em}
+.cv13 .vrm{font:italic .68em Georgia,serif;color:#66738a;margin-top:.8mm}
+.cv13 .vtot{align-items:baseline;margin-top:auto;padding-top:1mm;padding-bottom:1mm;border-top:1.5px solid #b8923a;border-bottom:1.5px solid #b8923a;font:700 .8em Georgia,serif;letter-spacing:.08em;color:#12305c}.cv13 .vtot b{font-size:1.45em;letter-spacing:0}
+.cv13 .vsg{gap:7mm;margin-top:4mm;font:.58em Arial,sans-serif;color:#66738a;letter-spacing:.08em}.cv13 .vsg div{flex:1;text-align:center}.cv13 .vsg i{display:block;border-top:1px solid #8a94a8;margin-bottom:.4mm}
 /* ===== Additional Compensation / 13th Month Pay pages ===== */
 .cx-wrap{max-width:1240px;font-family:var(--pjs)}
 .cx-wrap h1{margin:0 0 6px;color:var(--h)}
@@ -6749,7 +6768,8 @@ const m13Uns=()=>!!(M13S&&M13S.dirty);
 function m13Leave(){if(!m13Uns())return true;if(confirm('13th Month Pay '+M13S.year+' is NOT saved yet. If you leave now, everything you entered will be lost.\n\nPress OK to leave without saving, or Cancel to go back and save it.')){m13DraftClear();M13S.dirty=false;return true}return false}
 const m13DK=y=>'hrd_m13draft_'+y;
 function m13DraftClear(){try{localStorage.removeItem(m13DK(M13S?M13S.year:MY))}catch(e){}}
-function m13Mark(){if(!M13S)return;try{m13UPush()}catch(e){}M13S.dirty=true;try{localStorage.setItem(m13DK(M13S.year),JSON.stringify({at:Date.now(),st:{days:M13S.days,added:M13S.added,removed:M13S.removed,def:M13S.def,gen:M13S.gen||{}}}))}catch(e){}m13Badge()}
+let M13AT=null,M13AB=0;function m13Auto(){clearTimeout(M13AT);M13AT=setTimeout(async function g(){const S=M13S;if(!S||!S.dirty||M13OK===false||PG!=='m13')return;if(M13AB){M13AT=setTimeout(g,2500);return}M13AB=1;try{await m13Save(true)}catch(e){}M13AB=0},2500)}
+function m13Mark(){if(!M13S)return;try{m13UPush()}catch(e){}M13S.dirty=true;m13Auto();try{localStorage.setItem(m13DK(M13S.year),JSON.stringify({at:Date.now(),st:{days:M13S.days,added:M13S.added,removed:M13S.removed,def:M13S.def,gen:M13S.gen||{}}}))}catch(e){}m13Badge()}
 /* ===== 13th Month Pay: Undo / Redo (Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z), like Excel or Word. Every edit that marks the form as changed can be undone, up to 80 steps. ===== */
 const M13U={u:[],r:[],cur:null,key:'',busy:0};
 const m13UKey=()=>{const S=M13S;return S?((typeof GD!=='undefined'&&GD&&S.gen&&S.gen[GD])?'g:'+GD+'|'+S.year:'m|'+S.year):''};
@@ -6774,16 +6794,16 @@ function m13Undo(redo){const S=M13S;if(!S||PG!=='m13')return;m13UBase();const fr
   e.preventDefault();m13Undo(k==='y'||e.shiftKey)},true)})();
 function m13Badge(){const e=$('m13st');if(!e||!M13S)return;const S=M13S;
  e.className='m13b '+(S.dirty?'w':S.saved?'ok':'n');
- e.textContent=S.dirty?'● Not saved yet':S.saved?'✔ Saved '+new Date(S.at).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})+' '+new Date(S.at).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'})+(S.by?' · '+S.by:''):'New · not saved yet'}
+ e.textContent=S.dirty?(S.auto?'● Shared with admins (auto-saved) — press Save to confirm':'● Not saved yet — will be shared with admins in a moment'):S.saved?'✔ Saved '+new Date(S.at).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})+' '+new Date(S.at).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'})+(S.by?' · '+S.by:''):'New · not saved yet'}
 async function m13Load(){try{M13H=await api('/rest/v1/hrd_m13?select=year,data,updated_by,updated_at&order=year.desc');M13OK=true}catch(e){M13H=[];if(m13Missing(e))M13OK=false;else{M13OK=true;toast('Could not load saved 13th month history.')}}}
 function m13Open(y){y=String(y);try{M13U.cur=null;M13U.u=[];M13U.r=[]}catch(e){}const rec=(M13H||[]).find(r=>String(r.year)===y),d=rec&&rec.data?rec.data:{},cp=o=>JSON.parse(JSON.stringify(o));
  let st={year:y,gen:cp(d.gen||{}),days:cp(d.days||{}),added:cp(d.added||[]),removed:(d.removed||[]).map(String),def:d.def==null?'':d.def,hid:cp(d.hid||[]),saved:!!rec,at:rec?rec.updated_at:'',by:rec?(rec.updated_by||''):'',dirty:false};
  if(!rec){const old=cxRead('hrd_m13d_'+y,null);if(old&&Object.keys(old).length){st.days=old;st.dirty=true}}
  const dr=cxRead(m13DK(y),null);
  if(dr&&dr.st){if(confirm('There are unsaved changes for 13th Month Pay '+y+' from '+new Date(dr.at).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'})+'.\n\nPress OK to restore them, or Cancel to discard them.')){st={...st,gen:dr.st.gen||{},days:dr.st.days||{},added:dr.st.added||[],removed:(dr.st.removed||[]).map(String),def:dr.st.def==null?'':dr.st.def,dirty:true}}else{try{localStorage.removeItem(m13DK(y))}catch(e){}}}
- if(rec)Object.values(st.gen||{}).forEach(f=>{f.sv=1});gnSync(st);M13S=st}
-async function m13(){GD='';if(M13S&&M13S.dirty&&String(M13S.year)===String(MY)&&PG==='m13'&&typeof mDraw==='function'&&STF&&PH)return mDraw();
- if(Array.isArray(M13H)&&Array.isArray(STF)&&PH&&Array.isArray(E)&&typeof mDraw==='function'){if(!M13S||String(M13S.year)!==String(MY))m13Open(MY);loadE().then(()=>{if(PG==='m13')mDraw()}).catch(()=>{});return mDraw()}
+ if(rec)Object.values(st.gen||{}).forEach(f=>{f.sv=1});gnSync(st);M13S=st;if(st.dirty)m13Auto()}
+async function m13(){GD='';if(M13S&&M13S.dirty)m13Auto();if(M13S&&M13S.dirty&&String(M13S.year)===String(MY)&&PG==='m13'&&typeof mDraw==='function'&&STF&&PH)return mDraw();
+ if(Array.isArray(M13H)&&Array.isArray(STF)&&PH&&Array.isArray(E)&&typeof mDraw==='function'){if(!M13S||String(M13S.year)!==String(MY))m13Open(MY);loadE().then(()=>{if(PG==='m13')mDraw()}).catch(()=>{});if(!M13S.dirty)m13Load().then(()=>{if(PG==='m13'&&M13S&&!M13S.dirty&&!GD){m13Open(MY);mDraw()}}).catch(()=>{});return mDraw()}
  await loadS();if(PG!=='m13')return;await loadH(1);if(PG!=='m13')return;try{await loadE()}catch(e){}if(PG!=='m13')return;await m13Load();if(PG!=='m13')return;m13Open(MY);mDraw()}
 function m13View(y){GD='';y=String(y);if(y!==String(MY)){if(!m13Leave())return;MY=y;m13Open(MY)}MD='all';MQ='';mDraw();scrollTo(0,0)}
 function m13Back(){GD='';MD='';MQ='';mDraw();scrollTo(0,0)}
@@ -7010,19 +7030,21 @@ function m13Add(){const nm=$('a13n').value.trim().replace(/\s+/g,' '),dp=$('a13d
  const gone=(STF||[]).find(s=>(S.removed||[]).includes(String(s.id))&&s.dept===dp&&s.name.toLowerCase()===low);
  if(gone&&confirm(nm+' was removed from this list. Restore the original entry instead?\n\nPress OK to restore, or Cancel to add a new one.')){return m13Restore(gone.id)}
  (S.added=S.added||[]).push({id:'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nm,dept:dp,rate:rt});m13Mark();mDraw();toast('Added '+nm+' ✔')}
-async function m13Save(){const S=M13S;if(!S)return;
+async function m13Save(auto){const S=M13S;if(!S)return;const AU=auto===true,AL=AU?()=>0:alert;
  const sv=[MD,MQ];MD='all';MQ='';let M,R;try{M=m13Model();R=[];M.D.forEach(x=>x.secs.forEach(sc=>sc.rows.forEach(r=>R.push(r))))}finally{MD=sv[0];MQ=sv[1]}
  let MF=M;if(m13Allowed()){M13NF++;try{MD='all';MQ='';MF=m13Model()}finally{M13NF--;MD=sv[0];MQ=sv[1]}}/* the saved totals always cover every department, even when this user can only see some */
  const neg=R.filter(r=>r.has&&r.net<0);
- if(neg.length)return alert('Cannot save: Net Pay cannot be negative.\n\n'+neg.slice(0,15).map(r=>'• '+r.s.name+' — Net Pay '+fm(r.net)+' (13th Month '+fm(r.pay)+', A/R '+fm(r.ar)+', Vale '+fm(r.vl)+')').join('\n')+(neg.length>15?'\n…and '+(neg.length-15)+' more':'')+'\n\nPlease fix the A/R or Vale of the employee(s) listed above.');
- {const gneg=[];Object.values(S.gen||{}).filter(f=>m13OkD(f.dept)).forEach(f=>f.rows.forEach(r=>{const c=gnCalc(r,f);if(c.has&&c.net<0)gneg.push('• '+r.name+' ('+f.dept+') — Net Pay '+fm(c.net))}));if(gneg.length)return alert('Cannot save: Net Pay cannot be negative.\n\n'+gneg.slice(0,15).join('\n')+(gneg.length>15?'\n…and '+(gneg.length-15)+' more':'')+'\n\nPlease fix the deductions of the employee(s) listed above.')}
- {const bad=[];Object.values(S.gen||{}).filter(f=>m13OkD(f.dept)).forEach(f=>f.rows.forEach(r=>{if(gnStat(r)==='no')return;if(!ACCT13.test(String(r.acct||'')))bad.push('• '+r.name+' ('+f.dept+') — '+(r.acct?'"'+r.acct+'" is not 13 digits':'no account number'))}));if(bad.length)return alert('Cannot save: every employee in the 13th Month Pay needs an account number of exactly 13 digits.\n\n'+bad.slice(0,15).join('\n')+(bad.length>15?'\n…and '+(bad.length-15)+' more':'')+'\n\nType it in the Account No. column or in ATM accounts. Employees marked No 13th MP are not checked.')}
- if(!M.withDays&&!gnHasDays()&&!confirm('No. of Days is still empty for everyone. Save anyway?'))return;
- if(!confirm((S.saved?'Save your changes to':'Save')+' 13th Month Pay '+S.year+'?\n\nThere is one saved record per year. '+(S.saved?'The saved copy will be replaced.':'It will be added to History.')+(()=>{const na=m13NoAcct();return na.length?'\n\n\u26A0 '+na.length+' employee'+(na.length>1?'s have':' has')+' no ATM account yet:\n'+na.slice(0,15).map(x=>'\u2022 '+x.name+' ('+x.dept+')').join('\n')+(na.length>15?'\n\u2026and '+(na.length-15)+' more':'')+'\n\nPress OK to save anyway, or Cancel to add their accounts first (ATM accounts button).':''})()))return;
+ if(neg.length&&!AU)return AL('Cannot save: Net Pay cannot be negative.\n\n'+neg.slice(0,15).map(r=>'• '+r.s.name+' — Net Pay '+fm(r.net)+' (13th Month '+fm(r.pay)+', A/R '+fm(r.ar)+', Vale '+fm(r.vl)+')').join('\n')+(neg.length>15?'\n…and '+(neg.length-15)+' more':'')+'\n\nPlease fix the A/R or Vale of the employee(s) listed above.');
+ {const gneg=[];Object.values(S.gen||{}).filter(f=>m13OkD(f.dept)).forEach(f=>f.rows.forEach(r=>{const c=gnCalc(r,f);if(c.has&&c.net<0)gneg.push('• '+r.name+' ('+f.dept+') — Net Pay '+fm(c.net))}));if(gneg.length&&!AU)return AL('Cannot save: Net Pay cannot be negative.\n\n'+gneg.slice(0,15).join('\n')+(gneg.length>15?'\n…and '+(gneg.length-15)+' more':'')+'\n\nPlease fix the deductions of the employee(s) listed above.')}
+ {const bad=[];Object.values(S.gen||{}).filter(f=>m13OkD(f.dept)).forEach(f=>f.rows.forEach(r=>{if(gnStat(r)==='no')return;if(!ACCT13.test(String(r.acct||'')))bad.push('• '+r.name+' ('+f.dept+') — '+(r.acct?'"'+r.acct+'" is not 13 digits':'no account number'))}));if(bad.length&&!AU)return AL('Cannot save: every employee in the 13th Month Pay needs an account number of exactly 13 digits.\n\n'+bad.slice(0,15).join('\n')+(bad.length>15?'\n…and '+(bad.length-15)+' more':'')+'\n\nType it in the Account No. column or in ATM accounts. Employees marked No 13th MP are not checked.')}
+ if(!AU&&!M.withDays&&!gnHasDays()&&!confirm('No. of Days is still empty for everyone. Save anyway?'))return;
+ if(!AU&&!confirm((S.saved?'Save your changes to':'Save')+' 13th Month Pay '+S.year+'?\n\nThere is one saved record per year. '+(S.saved?'The saved copy will be replaced.':'It will be added to History.')+(()=>{const na=m13NoAcct();return na.length?'\n\n\u26A0 '+na.length+' employee'+(na.length>1?'s have':' has')+' no ATM account yet:\n'+na.slice(0,15).map(x=>'\u2022 '+x.name+' ('+x.dept+')').join('\n')+(na.length>15?'\n\u2026and '+(na.length-15)+' more':'')+'\n\nPress OK to save anyway, or Cancel to add their accounts first (ATM accounts button).':''})()))return;
+ /* v-fix: before saving, take the latest saved record and keep the departments this save would otherwise erase (departments this user cannot see, or saved by someone else after this page was opened) */
+ try{await m13Load();const rc=(M13H||[]).find(r=>String(r.year)===String(S.year)),dg=rc&&rc.data&&rc.data.gen;if(dg){const nw=!S.saved||(S.at&&rc.updated_at&&new Date(rc.updated_at)>new Date(S.at));S.gen=S.gen||{};Object.keys(dg).forEach(d=>{if((!S.gen[d]&&nw)||(S.gen[d]&&!m13OkD(d))||(!S.gen[d]&&!m13OkD(d))){S.gen[d]=JSON.parse(JSON.stringify(dg[d]));S.gen[d].sv=1}})}}catch(e){}
  Object.values(S.gen||{}).forEach(f=>{f.sv=1});const at=new Date().toISOString(),by=m13Who(),body={year:+S.year,data:{days:S.days,added:S.added||[],removed:S.removed||[],def:S.def,gen:S.gen||{},hid:(S.hid||[]).filter(d=>!(S.gen&&S.gen[d])),sum:{cnt:MF.cnt,withDays:MF.withDays,p:MF.G.p,n:MF.G.n}},updated_by:by,updated_at:at};
  try{await api('/rest/v1/hrd_m13?on_conflict=year',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)});
-  await m13Load();S.saved=true;S.dirty=false;S.at=at;S.by=by;m13DraftClear();logAct('Saved 13th month pay','13th Month Pay',S.year+' · '+M.withDays+'/'+M.cnt+' with days · '+fm(M.G.n));toast('Saved ✔ 13th Month Pay '+S.year+' is in History');mDraw()}
- catch(e){if(m13Missing(e)){M13OK=false;mDraw();alert('The table for saving 13th Month Pay is not set up yet.\n\nRun the SQL shown at the top of this page in Supabase (SQL Editor), then press Save again. Your work is still here.');return}alert('Could not save: '+(e.message||e))}}
+  await m13Load();S.saved=true;S.at=at;S.by=by;if(AU){S.auto=at;m13Badge();return}S.auto=null;S.dirty=false;m13DraftClear();logAct('Saved 13th month pay','13th Month Pay',S.year+' · '+M.withDays+'/'+M.cnt+' with days · '+fm(M.G.n));toast('Saved ✔ 13th Month Pay '+S.year+' is in History');mDraw()}
+ catch(e){if(AU)return;if(m13Missing(e)){M13OK=false;mDraw();alert('The table for saving 13th Month Pay is not set up yet.\n\nRun the SQL shown at the top of this page in Supabase (SQL Editor), then press Save again. Your work is still here.');return}alert('Could not save: '+(e.message||e))}}
 async function m13Del(y){if(!confirm('Delete the saved 13th Month Pay '+y+' from History? This cannot be undone.'))return;
  try{await api('/rest/v1/hrd_m13?year=eq.'+encodeURIComponent(y),{method:'DELETE'});logAct('Deleted saved 13th month pay','13th Month Pay',String(y));await m13Load();
   if(String(MY)===String(y)){try{localStorage.removeItem(m13DK(y))}catch(e){}M13S.saved=false;M13S.dirty=true;M13S.at='';M13S.by=''}mDraw();toast('Deleted')}catch(e){alert('Could not delete: '+(e.message||e))}}
@@ -7318,16 +7340,22 @@ function m13AtmM(f){const secs=gnGroups(f,1).map(g=>({g:g.title||f.dept,rows:g.r
  all.forEach(x=>{if(x.a)own[x.a]=(own[x.a]?own[x.a]+' / ':'')+x.name;(G[x.a||'?']=G[x.a||'?']||[]).push(x)});
  return{dept:f.dept,secs:secs,groups:Object.entries(G).map(([a,L])=>({a:a==='?'?'':a,holder:(L.find(x=>x.o)||{}).o||own[a]||'',rows:L,sum:r2(L.reduce((t,x)=>t+x.n,0))})),tot:r2(all.reduce((t,x)=>t+x.n,0)),de:0,co:0,tmrAcct:'',coAcct:'',n:all.length,miss:all.filter(x=>!x.a).length}}
 /* ===== 13th Month Pay: AUTO PAYSLIPS (same look as the Payroll payslip, 3 x 4 per page), made from the open department form ===== */
+let M13SQ='';
+const m13TyDef=(f,r)=>gnBrDept(f.dept)&&gnStat(r)==='ext'?'cv':'reg';
+const m13Ty=(f,r)=>{const o=(f.ty||{})[r.id];return o==='cv'||o==='reg'?o:m13TyDef(f,r)};
 function m13SlipList(f){const o=[],br=gnBrDept(f.dept),sid=gnCsSid();gnGroups(f,1).forEach(g=>g.rows.forEach(r=>{if(gnStat(r)==='no')return;const c=gnCalc(r,f);if(!c.has)return;const e=sid.get(String(r.id));o.push({r,c,cl:String((br?gnFarmOf(r,e):gnCsBs(gnGrpOf(r,e)))||'').trim().toUpperCase()})}));
  const ord=(br?GN_FARMS:(PGO[f.dept]||[])).map(x=>gnCsBs(x).toUpperCase()),ix=k=>{const i=ord.indexOf(k);return i<0?999:i};
- return o.sort((a,b)=>ix(a.cl)-ix(b.cl)||a.cl.localeCompare(b.cl,undefined,{numeric:true})||String(a.r.name).localeCompare(String(b.r.name)))}
+ return o.filter(x=>{const w=String(M13SQ||'').toLowerCase().split(/\s+/).filter(Boolean),n=String(x.r.name||'').toLowerCase();return w.every(k=>n.includes(k))}).sort((a,b)=>ix(a.cl)-ix(b.cl)||a.cl.localeCompare(b.cl,undefined,{numeric:true})||String(a.r.name).localeCompare(String(b.r.name)))}
 /* each class starts on its own sheet (same as Payroll payslips) */
 function m13SlipPages(L,per){const P=[];L.forEach(x=>{const l=P[P.length-1];if(!l||l.length>=per||l[0].cl!==x.cl)P.push([x]);else l.push(x)});return P}
 function m13SlipM(f,x){const {r,c}=x,v={pay:c.pay,net:c.net,k0:pn(r.ar),k1:pn(r.v)},L={k0:'A/R',k1:'Vale'},lss=['k0','k1'];
  f.dc.forEach(k=>{const a=pn((r.d||{})[k.id]);if(a){v['d'+k.id]=a;L['d'+k.id]=k.l;lss.push('d'+k.id)}});
- return{s:{name:r.name},cl:x.cl,g:/broiler|breeder/i.test(f.dept)&&x.cl?(/broiler/i.test(f.dept)?'Broiler-':'Breeder-')+x.cl.replace(/^(BROILER|BREEDER)[\s:\-]*/,''):x.cl||f.dept,v,r:{rem:r.rem||''},lab:k=>L[k]||k,adds:[],lss,gross:c.pay,td:r2(c.pay-c.net),bal:()=>0,rd:null,cm:''}}
-function m13SlipHm(m){const P=v=>pf(r2(v))||'-';
- return`<div class="p13"><div class="hd"><div class="co">Rayanton Farms &amp; Livestock Corp.</div><div class="yr">13th Month Pay ${esc(MY)}</div></div>
+ return{id:String(r.id),cv:m13Ty(f,r)==='cv',s:{name:r.name},cl:x.cl,g:/broiler|breeder/i.test(f.dept)&&x.cl?(/broiler/i.test(f.dept)?'Broiler-':'Breeder-')+x.cl.replace(/^(BROILER|BREEDER)[\s:\-]*/,''):x.cl||f.dept,v,r:{rem:r.rem||''},lab:k=>L[k]||k,adds:[],lss,gross:c.pay,td:r2(c.pay-c.net),bal:()=>0,rd:null,cm:''}}
+const m13TyBtn=m=>`<button type="button" class="tyb no-print" title="Switch between Regular payslip and Cash voucher" onclick="m13TyOne('${esc(m.id)}')">\u21C4 ${m.cv?'Regular':'Voucher'}</button>`;
+function m13CvHm(m){const P=v=>pf(r2(v))||'-',ds=m.lss.filter(k=>pn(m.v[k])>0);
+ return`<div class="p13 cv13">${m13TyBtn(m)}<div class="vt">CASH VOUCHER</div><div class="vy">13TH MONTH PAY ${esc(MY)}</div><div class="vl">PAID TO</div><div class="vnm">${esc(m.s.name)}</div><div class="vg">${esc(m.g)}</div><div class="vh"><span>PARTICULARS</span><span>AMOUNT</span></div><div class="vr"><span>13th Month Pay</span><b>${P(m.v.pay)}</b></div>${ds.map(k=>`<div class="vr d"><span>Less: ${esc(m.lab(k))}</span><b>${P(m.v[k])}</b></div>`).join('')}${m.r.rem?`<div class="vrm">${esc(m.r.rem)}</div>`:''}<div class="vtot"><span>NET AMOUNT</span><b>${P(m.v.net)}</b></div><div class="vsg"><div><i></i>Approved by</div><div><i></i>Received by</div></div></div>`}
+function m13SlipHm(m){if(m.cv)return m13CvHm(m);const P=v=>pf(r2(v))||'-';
+ return`<div class="p13">${m13TyBtn(m)}<div class="hd"><div class="co">Rayanton Farms &amp; Livestock Corp.</div><div class="yr">13th Month Pay ${esc(MY)}</div></div>
 <div class="nm"><span>${esc(m.s.name)}</span></div><div class="dp">${esc(m.g)}</div>
 <div class="r pay"><span>13th Month Pay</span><b>${P(m.v.pay)}</b></div>${m.cm?`<div class="cm"><span>${esc(m.cm)}</span></div>`:''}
 <div class="sc">DEDUCTIONS</div>${m.lss.map(k=>`<div class="r dd"><span>${esc(m.lab(k))}</span><b>${P(m.v[k])}</b></div>`).join('')}
@@ -7342,11 +7370,15 @@ function m13Fit(){const L=[...document.querySelectorAll('.p13')];if(!L.length)re
  L.forEach(e=>{e.style.fontSize='';const n=e.querySelector('.nm');if(n)n.style.fontSize='';let px=parseFloat(getComputedStyle(e).fontSize);while(bad(e)&&px>8){px-=.25;e.style.fontSize=px+'px'}
   if(n){n.style.whiteSpace='';let p=parseFloat(getComputedStyle(n).fontSize);const p0=p;while(nd(n)>cw(n)-2&&p>14){p-=.3;n.style.fontSize=p+'px'}
    if(nd(n)>cw(n)-2){n.style.whiteSpace='normal';n.style.fontSize=Math.min(p0,15)+'px';while(e.scrollHeight>e.clientHeight+1&&px>8){px-=.25;e.style.fontSize=px+'px'}}}})}
-function m13Slips(){const f=m13AF();if(!f)return;if(!m13OkD(f.dept))return toast('No access to this department.');try{pSlipPage()}catch(e){}const L=m13SlipList(f),per=3*pSlRows(),pages=m13SlipPages(L,per);
+function m13SqIn(v){M13SQ=v;clearTimeout(window._m13sqt);window._m13sqt=setTimeout(()=>{m13Slips(1);const e=$('m13sq');if(e){e.focus();try{e.setSelectionRange(v.length,v.length)}catch(_){}}},250)}
+function m13TyOne(id){const f=m13AF();if(!f)return;const r=(f.rows||[]).find(x=>String(x.id)===String(id));if(!r)return;f.ty=f.ty||{};const v=m13Ty(f,r)==='cv'?'reg':'cv';if(v===m13TyDef(f,r))delete f.ty[r.id];else f.ty[r.id]=v;m13Mark();m13Slips(1)}
+function m13TyAll(v){const f=m13AF();if(!f)return;f.ty={};if(v)(f.rows||[]).forEach(r=>{if(v!==m13TyDef(f,r))f.ty[r.id]=v});m13Mark();m13Slips(1)}
+function m13Slips(keep){if(keep!==1)M13SQ='';const f=m13AF();if(!f)return;if(!m13OkD(f.dept))return toast('No access to this department.');try{pSlipPage()}catch(e){}const L=m13SlipList(f),per=3*pSlRows(),pages=m13SlipPages(L,per);
  $('main').innerHTML=`<div class="pz-bar no-print" id="m13slx"><button class="btn o" onclick="gnDraw()">\u2190 Back to 13th Month</button><span class="pz-sep"></span><b style="font-size:15px;color:var(--h)">Payslips \u00B7 ${esc(f.dept)} \u00B7 13th Month Pay ${esc(MY)}</b><span class="sp1"></span>
-<select class="fi" style="width:auto;margin:0" title="Paper size" onchange="PSZ=this.value;try{localStorage.setItem('hrd_pslip_sz',PSZ)}catch(e){};m13Slips()">${[['8.5in|11in','Letter 8.5 \u00D7 11'],['210mm|297mm','A4'],['8.5in|13in','Long bond 8.5 \u00D7 13'],['8.5in|14in','Legal 8.5 \u00D7 14']].map(([v,l])=>`<option value="${v}"${PSZ===v?' selected':''}>${l}</option>`).join('')}</select><button class="btn" onclick="m13SlipPrint()"${L.length?'':' disabled'}>Print</button><button class="btn ok" onclick="m13SlipXlsx()"${L.length?'':' disabled'}>Export to Excel</button></div>
-<p class="pz-note no-print"><span>${L.length} payslip${L.length===1?'':'s'} \u00B7 ${pages.length} page${pages.length===1?'':'s'} (up to ${per} per page, 3 \u00D7 ${per/3}, each class on its own page, all the same size), made automatically from this 13th Month form. Print and Export to Excel have the same layout. Employees marked No 13th MP, or without No. of days yet, are left out. In the print window set the Paper size to match the one above, Scale to 100% and Margins to None, and turn off Headers and footers.</span></p>
-${L.length?`<div class="slwrap" style="--pw:${PSZ.split('|')[0]};--ph:${PSZ.split('|')[1]};--slh:${pSlH()}mm">${pages.map((pg,pi)=>`<div class="pgtag">Page ${pi+1} of ${pages.length}${pg[0].cl?' \u00B7 '+esc(pg[0].cl):''}</div><div class="slpage m13p"><div class="m13g">${pg.map(x=>m13SlipHm(m13SlipM(f,x))).join('')}</div></div>`).join('')}</div>`:'<p class="empty no-print" style="padding:14px">No employees with 13th Month Pay yet. Type the No. of days first.</p>'}`;
+<input id="m13sq" class="fi" type="search" autocomplete="off" placeholder="🔍 Search name…" value="${esc(M13SQ)}" oninput="m13SqIn(this.value)" style="width:190px;margin:0"><button class="btn o" onclick="m13TyAll('reg')" title="Make every payslip in this department a Regular payslip">All Regular</button><button class="btn o" onclick="m13TyAll('cv')" title="Make every payslip in this department a Cash voucher">All Voucher</button><button class="btn o" onclick="m13TyAll('')" title="Back to the automatic type (Extra Regular in Breeder = voucher)">Auto</button>
+<select class="fi" style="width:auto;margin:0" title="Paper size" onchange="PSZ=this.value;try{localStorage.setItem('hrd_pslip_sz',PSZ)}catch(e){};m13Slips(1)">${[['8.5in|11in','Letter 8.5 \u00D7 11'],['210mm|297mm','A4'],['8.5in|13in','Long bond 8.5 \u00D7 13'],['8.5in|14in','Legal 8.5 \u00D7 14']].map(([v,l])=>`<option value="${v}"${PSZ===v?' selected':''}>${l}</option>`).join('')}</select><button class="btn" onclick="m13SlipPrint()"${L.length?'':' disabled'}>Print</button><button class="btn ok" onclick="m13SlipXlsx()"${L.length?'':' disabled'}>Export to Excel</button></div>
+<p class="pz-note no-print"><span><b>${M13S&&M13S.saved?'Shared copy: '+esc(new Date(M13S.at).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'}))+(M13S.by?' \u00B7 '+esc(M13S.by):''):'NOT shared yet'}</b> \u00B7 ${L.length} payslip${L.length===1?'':'s'} \u00B7 ${pages.length} page${pages.length===1?'':'s'} (up to ${per} per page, 3 \u00D7 ${per/3}, each class on its own page, all the same size), made automatically from this 13th Month form. Print and Export to Excel have the same layout. Employees marked No 13th MP, or without No. of days yet, are left out. In the print window set the Paper size to match the one above, Scale to 100% and Margins to None, and turn off Headers and footers.</span></p>
+${L.length?`<div class="slwrap" style="--pw:${PSZ.split('|')[0]};--ph:${PSZ.split('|')[1]};--slh:${pSlH()}mm">${pages.map((pg,pi)=>`<div class="pgtag">Page ${pi+1} of ${pages.length}${pg[0].cl?' \u00B7 '+esc(pg[0].cl):''}</div><div class="slpage m13p"><div class="m13g">${pg.map(x=>m13SlipHm(m13SlipM(f,x))).join('')}</div></div>`).join('')}</div>`:`<p class="empty no-print" style="padding:14px">${M13SQ?'No payslip matches your search.':'No employees with 13th Month Pay yet. Type the No. of days first.'}</p>`}`;
  scrollTo(0,0);m13Fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(m13Fit)}
 function m13SlipXlsxBuild(M){if(!M.length)return null;const NV='FF12305C',GD='FFB8923A',GR='FF66738A',SF='FFEEF3FB',TN='FFFBF6E8',
  plan=[['hd',19],['yr',12],['nm',19],['dp',13],['pay',16],...(M.some(m=>m.cm)?[['cm',11]]:[]),['sc',14],...Array.from({length:Math.max(2,...M.map(m=>m.lss.length))},()=>['dd',14.5]),['td',15],['net',26],...(M.some(m=>m.r.rem)?[['rm',13]]:[]),['sg',30]],
@@ -7355,7 +7387,7 @@ function m13SlipXlsxBuild(M){if(!M.length)return null;const NV='FF12305C',GD='FF
  put=(r,c1,c2,v,st)=>{const o=cell(r,c1);if(v!==undefined&&v!==null&&v!=='')o.v=v;for(let c=c1;c<=c2;c++)Object.assign(cell(r,c).st,st||{});if(c2>c1)merges.push(pColL(c1)+r+':'+pColL(c2)+r)},T='thin';
  M.forEach((m,ix)=>{const pg=Math.floor(POS[ix]/per),k=POS[ix]%per,r0=pg*pageRows+Math.floor(k/3)*(R+1)+1,c0=1+(k%3)*6,c4=c0+4;let r=r0,di=0;
   plan.forEach(([kd,h])=>{hts[r]=h;
-   if(kd==='hd')put(r,c0,c4,'Rayanton Farms & Livestock Corp.',{fn:'Georgia',sz:10,b:1,col:NV,h:'center',fill:SF});
+   if(kd==='hd')put(r,c0,c4,(m.cv?'CASH VOUCHER':'Rayanton Farms & Livestock Corp.'),{fn:'Georgia',sz:10,b:1,col:NV,h:'center',fill:SF});
    else if(kd==='yr')put(r,c0,c4,'13TH MONTH PAY '+MY,{sz:10,b:1,col:GD,h:'center',fill:SF,bb:T});
    else if(kd==='nm')put(r,c0,c4,m.s.name,{fn:'Georgia',sz:String(m.s.name).length>24?10:12,b:1,h:'center'});
    else if(kd==='dp')put(r,c0,c4,String(m.g).toUpperCase(),{sz:10,col:GR,h:'center'});
