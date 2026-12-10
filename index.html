@@ -3851,12 +3851,17 @@ function dateTypable(root){
  const fmt=raw=>{raw=String(raw||'');if(/[\/\-. ]/.test(raw)){const p=raw.split(/[\/\-. ]+/).slice(0,3);return p.map((x,i)=>{x=x.replace(/\D/g,'').slice(0,i<2?2:4);if(i<p.length-1&&x.length===1&&i<2)x='0'+x;return x}).join('/')}
   const d=raw.replace(/\D/g,'').slice(0,8);let o=d.slice(0,2);if(d.length>2)o+='/'+d.slice(2,4);if(d.length>4)o+='/'+d.slice(4);return o};
  const iso=t=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t);if(!m)return null;const mo=+m[1],dy=+m[2],y=+m[3];if(y<1900||y>2100||mo<1||mo>12||dy<1||dy>new Date(y,mo,0).getDate())return null;return m[3]+'-'+m[1]+'-'+m[2]};
- root.querySelectorAll('input[type=date][id^="f_"]').forEach(d=>{
-  if(d.dataset.typ)return;d.dataset.typ='1';const lb=d.closest('label')||d.parentNode;lb.style.position='relative';
+ root.querySelectorAll('input[type=date]:not([data-typ])').forEach(d=>{
+  if(d.dataset.typ)return;d.dataset.typ='1';const OCS=d.style.cssText,OW=d.style.width,OMW=d.style.maxWidth,OM=[d.style.marginTop,d.style.marginRight,d.style.marginBottom,d.style.marginLeft],lb=d.closest('label')||d.parentNode;if(getComputedStyle(lb).position==='static')lb.style.position='relative';
   const w=document.createElement('div');w.style.cssText='display:flex;gap:6px;align-items:center';
-  const t=document.createElement('input');t.type='text';t.className=d.className;t.placeholder='MM/DD/YYYY';t.inputMode='numeric';t.maxLength=10;t.autocomplete='off';t.style.flex='1';t.style.minWidth='0';if(d.id==='f_x_lastwork')t.classList.add('lwhl');
+  const t=document.createElement('input');t.type='text';t.className=d.className;t.placeholder='MM/DD/YYYY';t.inputMode='numeric';t.maxLength=10;t.autocomplete='off';if(OCS){t.style.cssText=OCS;t.style.display='';t.style.width='';t.style.maxWidth='';t.style.margin=OM.some(x=>x)?'0':''}t.style.flex='1';t.style.minWidth='0';if(d.id==='f_x_lastwork')t.classList.add('lwhl');
   const b=document.createElement('button');b.type='button';b.className='btn o sm';b.textContent='\uD83D\uDCC5';b.title='Open calendar';b.style.cssText='flex:none;height:100%;min-height:38px;padding:0 10px';
   w.appendChild(t);w.appendChild(b);d.parentNode.insertBefore(w,d);
+  if(OW||OMW){w.style.display='inline-flex';if(OW)w.style.width=OW;if(OMW)w.style.maxWidth=OMW}
+  if(OM.some(x=>x))w.style.margin=OM.map(x=>x||'0').join(' ');
+  if(d.title)t.title=d.title;
+  const syncRO=()=>{t.readOnly=d.readOnly;t.disabled=d.disabled;b.disabled=d.disabled||d.readOnly};syncRO();
+  new MutationObserver(syncRO).observe(d,{attributes:true,attributeFilter:['readonly','disabled']});
   d.style.cssText='position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none';d.tabIndex=-1;
   t.value=us(VP.get.call(d));
   Object.defineProperty(d,'value',{get(){return VP.get.call(d)},set(v){VP.set.call(d,v);t.value=us(v);t.style.borderColor=''},configurable:true});
@@ -3868,6 +3873,11 @@ function dateTypable(root){
   d.addEventListener('change',()=>{t.value=us(VP.get.call(d));t.style.borderColor=''});
   b.onclick=()=>{try{d.showPicker()}catch(x){d.style.pointerEvents='auto';d.focus();d.click()}};
  })}
+/* v622: EVERY date field in the app shows Month/Day/Year (MM/DD/YYYY) and can be typed or picked from the calendar button, whatever the browser/Windows region is set to. Fields added later (dialogs, re-drawn lists) are converted automatically. */
+(function(){let q=0;const run=()=>{q=0;try{if(document.querySelector('input[type=date]:not([data-typ])'))dateTypable(document)}catch(e){}};
+ const kick=()=>{if(!q)q=setTimeout(run,30)};
+ new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kick);else kick()})();
 /* v533: Print / Export (Word) the Memo & Seminar history summary of one employee */
 function empHistHtml(e){const X=v=>esc(String(v==null?'':v).toLocaleUpperCase()),F=d=>d?atm201D(d):'',dt=d=>d.dd||d.date||'',
   asc=(a,b)=>String(dt(a)).localeCompare(String(dt(b))),
@@ -4027,7 +4037,7 @@ ${i!=null&&dupOf(i).length?`<div class="panel" style="border-left:5px solid #e04
 <label>Employment Status<select id="f_emp_status" class="fi" onchange="rsToggle();rtPick()"><option value="">Active (auto: Training → Probationary → Regular)</option>${SEP.map(x=>`<option${e.emp_status===x?' selected':''}>${x}</option>`).join('')}<option value="Returnee"${e.emp_status==='Returnee'?' selected':''}>Returnee (came back — old record goes to History)</option></select></label>
 <div id="rsbox">${rsHtml(P.x,e.emp_status)}</div>
 <div id="hsbox">${histHtml(P.x)}${xferHtml(P.x)}</div>
-${i!=null&&svcLen(e)?`<p class="sub" style="margin:0 0 14px"><b>Length of Service:</b> ${esc(svcLen(e))}</p>`:''}<div class="pr">${EF.map(([k,l,t])=>{const v=PVm&&k in PVm?PVm[k]:k.startsWith('x_')?(P.x[k.slice(2)]||(k==='x_rate'&&e.salary?String(e.salary):'')):e[k];if(k==='x_civil'){const CS=['Single','Married','Widowed','Separated','Annulled'];if(v&&!CS.includes(v))CS.push(v);return `<label>${l}<select id="f_${k}" class="fi"><option value="">— Select —</option>${CS.map(c=>`<option${v===c?' selected':''}>${esc(c)}</option>`).join('')}</select></label>`}return `<label${k==='x_email'?` id="lb_email"`:(k==='x_startsal'&&i!=null&&!v?' style="display:none"':'')}>${l}<input id="f_${k}" class="fi" type="${t||'text'}" value="${esc(v||'')}"${k==='dept'?' list="dl"':''}${k==='x_lastwork'?' style="background:#e4f3ee;border-color:#2f8f78;font-weight:600"':''}${k==='x_email'?' placeholder="name@company.com" autocomplete="off"':''}></label>`}).join('')}</div>
+${i!=null&&svcLen(e)?`<p class="sub" style="margin:0 0 14px"><b>Length of Service:</b> ${esc(svcLen(e))}</p>`:''}<div class="pr">${EF.map(([k,l,t])=>{const v=PVm&&k in PVm?PVm[k]:k.startsWith('x_')?(P.x[k.slice(2)]||(k==='x_rate'&&e.salary?String(e.salary):'')):e[k];if(k==='x_civil'){const CS=['Single','Married','Widowed','Separated','Annulled'];if(v&&!CS.includes(v))CS.push(v);return `<label>${l}<select id="f_${k}" class="fi"><option value="">— Select —</option>${CS.map(c=>`<option${v===c?' selected':''}>${esc(c)}</option>`).join('')}</select></label>`}return `<label${k==='x_email'?` id="lb_email"`:(k==='x_startsal'&&i!=null&&!v?' style="display:none"':'')}>${l}<input id="f_${k}" class="fi" type="${t||'text'}" value="${esc(v||'')}"${k==='dept'?' list="dl"':''}${k==='x_email'?' placeholder="name@company.com" autocomplete="off"':''}></label>`}).join('')}</div>
 <datalist id="dl">${[...new Set([...DEPTS,...E.map(x=>nd(x.dept)).filter(Boolean)])].map(d=>`<option value="${esc(d)}">`).join('')}</datalist>
 <div class="pr">${EF2.map(([k,l,t])=>`<label>${l}<input id="f_${k}" class="fi" type="${t}" value="${esc(e[k]||'')}"></label>`).join('')}</div>
 ${i!=null?'<div id="atm201"><div class="sub" style="margin:14px 0">Loading ATM account…</div></div>':''}<label>Other Notes<textarea id="f_notes" class="fi" rows="2">${esc(P.rest)}</textarea></label>${e.updated_by?`<p class="sub" style="margin:10px 0 0;font-size:13px">Last edited by <b>${esc(e.updated_by)}</b> on ${esc(new Date(e.updated_at).toLocaleString())}</p>`:''}</div>${i!=null?docsP(e):''}`;
@@ -14015,7 +14025,7 @@ document.addEventListener('keydown',function(e){
 <script>
 /* Right-click (long-press on touch) a row / item to reveal its Delete button. Applies to every row-level Delete / Remove / x button in the app. */
 (function(){
-var RX=/^\s*(?:event\.preventDefault\(\);)?(?:actDel|pdDel|delReq|hDel|delD|delH|ddsDel|xbDel|xbCmDel|delP|smxDel|csDel|smDel|pDel|pDetDel|cxDel|m13DelDept|m13DelYear|m13Rem|m13Del|gnDelForm|gnRowDel|gnXcDel|gnRem|gnDcRem|gnXRem|uDel|m13cmDel|tmInDelete|tmAprDelete|tmDelSaved|tmAprDelHist|mgDel|mgHDel|atSpDel|atDelSheet|atRemove|atRcDel)\(|^\s*atCmSave\([^)]*,1\)/;
+var RX=/^\s*(?:event\.preventDefault\(\);)?(?:actDel|pdDel|delReq|hDel|delD|delH|ddsDel|xbDel|xbCmDel|delP|smxDel|csDel|smDel|pDel|pDetDel|cxDel|m13DelDept|m13DelYear|m13Rem|m13Del|gnDelForm|gnRowDel|gnXcDel|gnRem|gnDcRem|gnXRem|uDel|m13cmDel|tmInDelete|tmAprDelete|tmDelSaved|tmAprDelHist|mgDel|mgHDel|atSpDel|atDelSheet|atRemove|atRcDel)\(|^\s*atCmSave\([^)]*,1\)|^\s*atOkSet\(this\.dataset\.k,|^\s*atLock\(this\.dataset\.k,/;
 var MAX=3,T,sched=false;
 function isDel(b){var o=b.getAttribute('onclick');return !!o&&RX.test(o)}
 function nbl(a){var n=0;a.querySelectorAll('button[onclick]').forEach(function(b){if(isDel(b))n++});return n}
