@@ -11262,6 +11262,63 @@ if(!window.__atPollL){window.__atPollL=setInterval(async()=>{
   if(ch){cache();drawList()}
  }catch(e){}},90000)}
 
+/* ---------- "Attendance is Done" alert for the Payroll Master and HR Head ----------
+   A small card in the bottom-right corner: it never covers the middle of the page, never takes focus, lets clicks go through to the app
+   (only the card itself is clickable), sits above the chat popups, goes away by itself and is shown once per Done. Click it to open that attendance. */
+(function(){
+ var st=document.createElement('style');st.textContent='#adpops{position:fixed;right:16px;bottom:16px;z-index:18;width:min(300px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;pointer-events:none}'
+ +'#adpops .ad1{pointer-events:auto;position:relative;display:flex;align-items:center;gap:10px;padding:10px 34px 10px 13px;background:var(--sf);color:var(--ink);border:1px solid var(--ln2);border-radius:14px;box-shadow:0 14px 32px -12px #0a1f3f66,0 2px 6px #0a1f3f12;cursor:pointer;overflow:hidden;animation:ad1in .28s cubic-bezier(.2,.8,.2,1) both;transition:opacity .2s,transform .2s}'
+ +'#adpops .ad1::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#2e7d4f}'
+ +'#adpops .ad1.out{opacity:0;transform:translateY(8px)}'
+ +'#adpops .ad1 .ada{flex:none;width:34px;height:34px;border-radius:50%;background:#e3f3e9;color:#1d6b49;display:grid;place-items:center;font-size:17px;font-weight:700}'
+ +'#adpops .ad1 .adt{min-width:0;font-size:13px;line-height:1.35}#adpops .ad1 .adt b{display:block;font-size:13.5px;color:var(--h)}'
+ +'#adpops .ad1 .adt span{display:block;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+ +'#adpops .ad1 .adx{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;border-radius:8px;background:none;color:var(--mu);font-size:15px;line-height:1;padding:0}#adpops .ad1 .adx:hover{background:var(--soft);color:var(--h)}'
+ +'@keyframes ad1in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}'
+ +'body.chat-open #adpops{display:none}'
+ +'@media(prefers-reduced-motion:reduce){#adpops .ad1{animation:none}}';
+ document.head.appendChild(st);
+ var box=null,LIFE=12000,SEEN=[],first=true,busy=false;
+ try{SEEN=JSON.parse(localStorage.getItem('hrd_atdn_seen')||'[]');if(!Array.isArray(SEEN))SEEN=[]}catch(e){SEEN=[]}
+ function mark(k){if(SEEN.indexOf(k)<0){SEEN.push(k);if(SEEN.length>300)SEEN=SEEN.slice(-200);try{localStorage.setItem('hrd_atdn_seen',JSON.stringify(SEEN))}catch(e){}}}
+ function root(){if(!box){box=document.createElement('div');box.id='adpops';box.className='no-print';box.setAttribute('aria-live','polite');box.setAttribute('role','status');document.body.appendChild(box)}return box}
+ /* stay above the chat popups (they use the same corner) so the two never overlap */
+ function place(){if(!box)return;var c=document.getElementById('cpops');box.style.bottom=(16+(c&&c.children.length?c.offsetHeight+8:0))+'px'}
+ function drop(el){if(!el||!el.parentNode)return;clearTimeout(el._t);el.classList.add('out');setTimeout(function(){el.remove();place()},200)}
+ function arm(el){clearTimeout(el._t);el._t=setTimeout(function(){drop(el)},LIFE)}
+ function MAX(){return Math.max(1,Math.min(3,Math.floor((innerHeight/2-82)/78)))}
+ function openSheet(k){try{go('att');var n=0,iv=setInterval(function(){n++;if(PG==='att'&&ATD[k]&&typeof window.atOpen==='function'){clearInterval(iv);window.atOpen(k);return}if(n===6&&!ATD[k]){try{load()}catch(e){}}if(n>40)clearInterval(iv)},250)}catch(e){}}
+ function card(o){var b=root(),el=document.createElement('div');el.className='ad1';el.setAttribute('data-k',String(o.k).replace(/[^\w|-]/g,''));
+  el.innerHTML='<span class="ada">✔</span><div class="adt"><b>'+esc(o.title)+'</b><span>'+esc(o.l1)+'</span><span>'+esc(o.l2)+'</span></div><button type="button" class="adx" aria-label="Dismiss">✕</button>';
+  el.onclick=function(e){if(e.target.closest('.adx')){e.stopPropagation();drop(el);return}drop(el);o.go()};
+  el.onmouseenter=function(){clearTimeout(el._t)};el.onmouseleave=function(){arm(el)};
+  while(b.children.length>=MAX())b.firstChild.remove();
+  b.appendChild(el);place();arm(el)}
+ function show(L){
+  var max=MAX(),shown=L.length>max?L.slice(0,max-1):L;
+  shown.forEach(function(r,i){setTimeout(function(){card({k:r.k,title:'Attendance is Done',l1:r.dept+' · '+r.lbl,l2:(r.by?'Marked Done by '+r.by+' · ':'')+'Click to open and OK',go:function(){openSheet(r.k)}})},i*220)});
+  if(L.length>shown.length){var rest=L.length-shown.length;setTimeout(function(){card({k:'more',title:rest+' more attendance'+(rest>1?'s':'')+' Done',l1:'Waiting for your OK',l2:'Click to open the Attendance list',go:function(){try{go('att')}catch(e){}}})},shown.length*220)}
+  try{ping()}catch(e){}
+  if(document.hidden&&window.Notification&&Notification.permission==='granted'){try{var n=new Notification('Attendance is Done',{body:L.length===1?L[0].dept+' · '+L[0].lbl:L.length+' attendances are waiting for your OK',tag:'hrd-attdone'});n.onclick=function(){window.focus();n.close()}}catch(e){}}}
+ async function poll(){
+  if(busy)return;
+  try{
+   if(!SES.tok||typeof MYA==='undefined'||!MYA||!MYA.active||!(MYA.role==='hr'||MYA.role==='payroll'))return;
+   busy=true;
+   var rows=await api('/rest/v1/hrd_attendance?select=name,dept:data->>dept,f:data->>from,t:data->>to,st:data->>st,ok:data->ok,sd:data->sd',{_quiet:true});if(!Array.isArray(rows))return;
+   var me=String(who()||'').trim(),fresh=[];
+   rows.forEach(function(r){if(!r||String(r.name||'').indexOf(KP)!==0||r.st!=='done'||r.ok)return;
+    var by=(r.sd&&r.sd.by)||'',k=r.name+'|'+((r.sd&&r.sd.at)||'');if(SEEN.indexOf(k)>=0)return;mark(k);
+    if(me&&by&&String(by).trim()===me)return;                       /* you marked it yourself: no alert */
+    if(!okD(r.dept))return;
+    fresh.push({k:r.name,dept:r.dept||'Attendance',lbl:lab(r.f,r.t),by:by,at:(r.sd&&r.sd.at)||''})});
+   first=false;
+   if(fresh.length){fresh.sort(function(a,b){return String(b.at).localeCompare(String(a.at))});show(fresh)}
+  }catch(e){}finally{busy=false}}
+ setTimeout(poll,6000);setInterval(function(){if(!document.hidden)poll()},60000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(poll,800)});
+})();
+
 addEventListener('beforeunload',e=>{if(UNS&&W){e.preventDefault();e.returnValue=''}});
 
 /* ---------- names + rates from the latest saved payroll of the department ---------- */
