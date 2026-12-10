@@ -24,7 +24,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('cont
 .ps tr.hold>td,.ps tr.hold>td .pi,.ps tr.hold>td .pt{background:var(--hb)!important;color:var(--hc)!important;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ps tr.hk-awol{--hb:#fcd9d9;--hc:#a3302a;--ht:#d93a3a}.ps tr.hk-resign{--hb:#ead9f5;--hc:#6a2f94;--ht:#8e4fc0}.ps tr.hk-eoc{--hb:#fde4cc;--hc:#9a4a05;--ht:#ee7f12}.ps tr.hk-hold{--hb:#fff1b8;--hc:#7a5b00;--ht:#c99700}
 .ps tr.hold>td .pi{background:transparent!important}
-#f_x_lastwork{background:#e4f3ee!important;border-color:#2f8f78!important;color:#0e4a3c!important;font-weight:600}#f_x_lastwork:focus{box-shadow:0 0 0 4px #2f8f7833!important}[data-theme=dark] #f_x_lastwork,html[data-theme=dark] #f_x_lastwork{background:#143a31!important;border-color:#3fb496!important;color:#d6f6ec!important}
+input.fi.lwhl{background:#e4f3ee!important;border-color:#2f8f78;color:#0e4a3c!important;font-weight:600}input.fi.lwhl:focus{box-shadow:0 0 0 4px #2f8f7833!important;border-color:#2f8f78}html[data-theme=dark] input.fi.lwhl,[data-theme=dark] input.fi.lwhl{background:#143a31!important;border-color:#3fb496;color:#d6f6ec!important}
 .lwd{display:inline-block;padding:1px 9px;border-radius:999px;background:#fff3a8;border:1px solid #e0b400;color:#5a4300;font-weight:700}[data-theme=dark] .lwd{background:#5a4a00;border-color:#b89400;color:#ffefa0}
 .holdtag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--ht,#c0392b);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.3px;vertical-align:middle;white-space:nowrap}
 #dysm input[type=number],#ddsm input[type=number],#cpsm input[type=number],#vlsm input[type=number],#sspm input[type=number],#main table.ps input[type=number]{-moz-appearance:textfield;appearance:textfield}
@@ -3854,7 +3854,7 @@ function dateTypable(root){
  root.querySelectorAll('input[type=date][id^="f_"]').forEach(d=>{
   if(d.dataset.typ)return;d.dataset.typ='1';const lb=d.closest('label')||d.parentNode;lb.style.position='relative';
   const w=document.createElement('div');w.style.cssText='display:flex;gap:6px;align-items:center';
-  const t=document.createElement('input');t.type='text';t.className=d.className;t.placeholder='MM/DD/YYYY';t.inputMode='numeric';t.maxLength=10;t.autocomplete='off';t.style.flex='1';t.style.minWidth='0';
+  const t=document.createElement('input');t.type='text';t.className=d.className;t.placeholder='MM/DD/YYYY';t.inputMode='numeric';t.maxLength=10;t.autocomplete='off';t.style.flex='1';t.style.minWidth='0';if(d.id==='f_x_lastwork')t.classList.add('lwhl');
   const b=document.createElement('button');b.type='button';b.className='btn o sm';b.textContent='\uD83D\uDCC5';b.title='Open calendar';b.style.cssText='flex:none;height:100%;min-height:38px;padding:0 10px';
   w.appendChild(t);w.appendChild(b);d.parentNode.insertBefore(w,d);
   d.style.cssText='position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none';d.tabIndex=-1;
