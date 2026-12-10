@@ -6793,6 +6793,8 @@ let M13NF=0;
 const m13Allowed=()=>{if(SUPER||(MYA&&(MYA.role==='admin'||((MYA.role==='hr'||MYA.role==='payroll')&&MYA.active))))return null;const a=((MYA&&MYA.pages)||[]).filter(x=>String(x).indexOf('m13d:')===0).map(x=>String(x).slice(5));return a.length?a:null};
 const m13OkD=d=>{const a=m13Allowed();return!a||a.includes(d)};
 window.m13DeptChips=(pg,dis)=>{let F=[];try{F=pFolders()}catch(e){}return F.map(f=>`<label class="ux-chip"><input type="checkbox" class="uad13" data-d="${esc(f)}"${(pg||[]).includes('m13d:'+f)?' checked':''}${dis?' disabled':''}> ${esc(f)}</label>`).join('')};
+/* ticking a 13th Month department also gives the page permission */
+const m13Fix=a=>a.some(k=>String(k).indexOf('m13d:')===0)&&!a.includes('m13')?a.concat('m13'):a;
 window.m13DeptSel=id=>[...document.querySelectorAll('#'+id+' .uad13:checked')].map(c=>'m13d:'+c.dataset.d);
 function m13Staff(){const L=m13Staff0();return M13NF||!m13Allowed()?L:L.filter(s=>m13OkD(s.dept))}
 function m13Staff0(){const S=M13S,rm=new Set((S&&S.removed)||[]);return[...(STF||[]).filter(s=>!rm.has(String(s.id))),...((S&&S.added)||[]).map(a=>({id:a.id,name:a.name,dept:a.dept,rate:a.rate,_add:1}))]}
@@ -7323,7 +7325,7 @@ function m13SlipList(f){const o=[],br=gnBrDept(f.dept),sid=gnCsSid();gnGroups(f,
 function m13SlipPages(L,per){const P=[];L.forEach(x=>{const l=P[P.length-1];if(!l||l.length>=per||l[0].cl!==x.cl)P.push([x]);else l.push(x)});return P}
 function m13SlipM(f,x){const {r,c}=x,v={pay:c.pay,net:c.net,k0:pn(r.ar),k1:pn(r.v)},L={k0:'A/R',k1:'Vale'},lss=['k0','k1'];
  f.dc.forEach(k=>{const a=pn((r.d||{})[k.id]);if(a){v['d'+k.id]=a;L['d'+k.id]=k.l;lss.push('d'+k.id)}});
- return{s:{name:r.name},cl:x.cl,g:/broiler/i.test(f.dept)&&x.cl?'Broiler-'+x.cl.replace(/^BROILER[\s:\-]*/,''):x.cl||f.dept,v,r:{rem:r.rem||''},lab:k=>L[k]||k,adds:[],lss,gross:c.pay,td:r2(c.pay-c.net),bal:()=>0,rd:null,cm:''}}
+ return{s:{name:r.name},cl:x.cl,g:/broiler|breeder/i.test(f.dept)&&x.cl?(/broiler/i.test(f.dept)?'Broiler-':'Breeder-')+x.cl.replace(/^(BROILER|BREEDER)[\s:\-]*/,''):x.cl||f.dept,v,r:{rem:r.rem||''},lab:k=>L[k]||k,adds:[],lss,gross:c.pay,td:r2(c.pay-c.net),bal:()=>0,rd:null,cm:''}}
 function m13SlipHm(m){const P=v=>pf(r2(v))||'-';
  return`<div class="p13"><div class="hd"><div class="co">Rayanton Farms &amp; Livestock Corp.</div><div class="yr">13th Month Pay ${esc(MY)}</div></div>
 <div class="nm"><span>${esc(m.s.name)}</span></div><div class="dp">${esc(m.g)}</div>
@@ -8704,7 +8706,7 @@ function uNew(){if(!isAdm())return toast('Only a Creator can create users.');uNe
 function uNewRole(){const r=$('un_r').value;$('ulv_new').innerHTML=lvChips([],false,r);PGS.forEach(([k])=>{const c=$('un_p_'+k);c.checked=ROLES[r][2].includes(k);c.disabled=r==='admin'});document.querySelectorAll('#uapx_new .uapx').forEach(c=>{c.checked=false;c.disabled=r==='admin'})}
 async function uNewSave(){
  const er=m=>{$('un_err').textContent=m},n=$('un_n').value.replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim(),e=$('un_e').value.trim().toLowerCase(),pw=$('un_p').value,role=$('un_r').value,
-  pages=role==='admin'?ROLES.admin[2]:roleFix(role,pxFix(PGS.map(([k])=>k).filter(k=>$('un_p_'+k).checked).concat(attDeptSel('uad_new'),m13DeptSel('uad13_new'),pxSel('uapx_new'),lvPick('ulv_new'))));
+  pages=role==='admin'?ROLES.admin[2]:m13Fix(roleFix(role,pxFix(PGS.map(([k])=>k).filter(k=>$('un_p_'+k).checked).concat(attDeptSel('uad_new'),m13DeptSel('uad13_new'),pxSel('uapx_new'),lvPick('ulv_new')))));
  er('');if(!isAdm())return er('Only a Creator can create users.');
  if(n.length<2)return er('Enter the full name.');if(!okE(e))return er('Invalid email address.');if(pw.length<8)return er('Password must be at least 8 characters.');
  if((UL||[]).some(u=>String(u.email).toLowerCase()===e))return er('This email already has an account.');
@@ -8726,7 +8728,7 @@ async function uNewSave(){
  catch(x){b.disabled=false;b.textContent='Create user';er(nice(x))}}
 function uFind(q){UF.q=q.toLowerCase();uApply()}
 function uRole(i){const r=$('ur_'+i).value,pg=ROLES[r][2];$('ulv_'+i).innerHTML=lvChips([],r==='admin',r);PGS.forEach(([k])=>{const c=$(`up_${i}_${k}`);c.checked=pg.includes(k);c.disabled=r==='admin'});document.querySelectorAll('#uapx_'+i+' .uapx').forEach(c=>{c.checked=false;c.disabled=r==='admin'})}
-async function uSave(i){const u=UL[i],role=$('ur_'+i).value,active=$('ua_'+i).checked,pages=role==='admin'?ROLES.admin[2]:roleFix(role,pxFix(PGS.map(([k])=>k).filter(k=>$(`up_${i}_${k}`).checked).concat(attDeptSel('uad_'+i),m13DeptSel('uad13_'+i),pxSel('uapx_'+i),lvPick('ulv_'+i))));
+async function uSave(i){const u=UL[i],role=$('ur_'+i).value,active=$('ua_'+i).checked,pages=role==='admin'?ROLES.admin[2]:m13Fix(roleFix(role,pxFix(PGS.map(([k])=>k).filter(k=>$(`up_${i}_${k}`).checked).concat(attDeptSel('uad_'+i),m13DeptSel('uad13_'+i),pxSel('uapx_'+i),lvPick('ulv_'+i)))));
  if(!confirm('Save access changes for '+u.email+'?\nRole: '+ROLES[role][0]+'\nPages: '+(pages.filter(k=>PGS.find(x=>x[0]===k)).map(k=>PGS.find(x=>x[0]===k)[1]).join(', ')||'none')+(pages.some(k=>String(k).indexOf('attd:')===0)?'\nAttendance departments: '+pages.filter(k=>String(k).indexOf('attd:')===0).map(k=>k.slice(5)).join(', '):'')+(pages.some(k=>String(k).indexOf('m13d:')===0)?'\n13th Month departments: '+pages.filter(k=>String(k).indexOf('m13d:')===0).map(k=>k.slice(5)).join(', '):'')+'\nVacation & Sick Leave: '+lvText(pages,role)+'\nActive: '+(active?'Yes':'No')))return;
  try{await api('/rest/v1/hrd_access?user_id=eq.'+u.user_id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({role,pages,active,updated_at:new Date().toISOString()})});
   Object.assign(u,{role,pages,active});logAct('Changed user access','Users',u.email+' → '+ROLES[role][0]+(active?'':' (disabled)'));toast('Saved ✔');drawU()}
