@@ -11161,7 +11161,7 @@ body.m13fv #xmasfx,body.m13fv #xmaslt{display:none!important}
 #main .pw .ps td.nm.k_name .rmy{opacity:1}
 #main .pw .ps td.nm.k_name input.pi.hp{padding-right:98px;text-overflow:ellipsis}
 /* attendance: the Remove button of each employee is always shown (never hidden or faded) */
-table.at .atq.atrm{display:inline-block;opacity:1;font-weight:600}
+
 #main .pw .ps td.nm.k_name input.hp{padding-right:30px}
 @media screen{#main .pw .ps tr.gh .ghs{position:sticky;left:8px;z-index:4;width:340px;max-width:calc(100vw - 120px)}}
 }
@@ -14153,7 +14153,7 @@ document.addEventListener('keydown',function(e){
 <script>
 /* Right-click (long-press on touch) a row / item to reveal its Delete button. Applies to every row-level Delete / Remove / x button in the app. */
 (function(){
-var RX=/^\s*(?:event\.preventDefault\(\);)?(?:actDel|pdDel|delReq|hDel|delD|delH|ddsDel|xbDel|xbCmDel|delP|smxDel|csDel|smDel|pDel|pDetDel|cxDel|m13DelDept|m13DelYear|m13Rem|m13Del|gnDelForm|gnRowDel|gnXcDel|gnRem|gnDcRem|gnXRem|uDel|m13cmDel|tmInDelete|tmAprDelete|tmDelSaved|tmAprDelHist|mgDel|mgHDel|atSpDel|atDelSheet|atRemove|atRcDel)\(|^\s*atCmSave\([^)]*,1\)/;
+var RX=/^\s*(?:event\.preventDefault\(\);)?(?:actDel|pdDel|delReq|hDel|delD|delH|ddsDel|xbDel|xbCmDel|delP|smxDel|csDel|smDel|pDel|pDetDel|cxDel|m13DelDept|m13DelYear|m13Rem|m13Del|gnDelForm|gnRowDel|gnXcDel|gnRem|gnDcRem|gnXRem|uDel|m13cmDel|tmInDelete|tmAprDelete|tmDelSaved|tmAprDelHist|mgDel|mgHDel|atSpDel|atDelSheet|atRcDel)\(|^\s*atCmSave\([^)]*,1\)/;
 var MAX=3,T,sched=false;
 function isDel(b){var o=b.getAttribute('onclick');return !!o&&RX.test(o)}
 function nbl(a){var n=0;a.querySelectorAll('button[onclick]').forEach(function(b){if(isDel(b))n++});return n}
@@ -16227,5 +16227,192 @@ body[data-pg=evl] #main .ev-t tbody tr:hover td:first-child{box-shadow:inset 3px
 body[data-pg=evl] #main .ev-t thead th{position:sticky;top:0;z-index:1}
 body[data-pg=evl] #main .evx-tc{overflow:hidden}
 @media(max-width:700px){body[data-pg=evl] #main .evx-h{padding:22px 20px}}
+</style>
+<style id="m13h-readable">
+/* 13th Month Pay History: easier-to-read type.
+   Playfair's default old-style numerals ("13th" looks like "I3th", digits jump up and down) are the main problem.
+   Fix: lining numerals everywhere, and a clean sans (DM Sans) for the data cells. Serif stays only for titles. */
+.m13h,.m13h *{font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
+.m13h .m13h-t h3,.m13h .m13hy-y{font-family:'Playfair Display',Georgia,serif;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+.m13h .m13h-t h3{font-weight:700;letter-spacing:0}
+.m13h .m13hy-y{font-weight:700;letter-spacing:.5px}
+.m13h .m13hy-s{font-family:'DM Sans','Segoe UI',sans-serif;font-size:12.5px;font-weight:500}
+.m13h .m13hchip{font-family:'DM Sans','Segoe UI',sans-serif;font-size:12.5px;font-weight:500}
+.m13h .m13hchip b{font-weight:700}
+.m13h .m13hy-b .cx-t thead th{font-family:'DM Sans','Segoe UI',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:1px;color:var(--ink2)}
+.m13w .m13h .m13hy-b .cx-t tbody td,.m13h .m13hy-b table.cx-t tbody td{font-family:'DM Sans','Segoe UI',sans-serif;font-size:14.5px;font-weight:500;color:var(--ink)}
+.m13w .m13h .m13hy-b .cx-t tbody td:first-child b,.m13h .m13hy-b table.cx-t tbody td:first-child b{font:700 14px/1.2 'DM Sans','Segoe UI',sans-serif;letter-spacing:.9px;text-transform:uppercase;color:var(--h)}
+.m13w .m13h .m13hy-b .cx-t tbody td:nth-last-child(2),.m13h .m13hy-b table.cx-t tbody td.n:nth-last-child(2){font:700 15.5px/1.2 'DM Sans','Segoe UI',sans-serif;color:var(--h)}
+.m13w .m13h .m13hy-b .cx-t tfoot td,.m13h .m13hy-b table.cx-t tfoot td{font-family:'DM Sans','Segoe UI',sans-serif;font-size:15px;font-weight:700;color:var(--h)}
+.m13w .m13h .m13hy-b .cx-t tfoot td:first-child,.m13h .m13hy-b table.cx-t tfoot td:first-child{font-size:12px;letter-spacing:1.2px}
+.m13h .m13hy-b .cx-t td.n,.m13h .m13hy-b .cx-t th.n{text-align:right}
+.m13h .m13hb .btn.m13hps{font-family:'DM Sans','Segoe UI',sans-serif;font-weight:600;font-size:12.5px}
+.m13h .m13hy-b .cx-t tbody td small.m13s{font-size:12px;font-weight:400}
+/* Total row: same clean sans as the rows above (beats the .m13land Playfair rule) */
+.m13land .m13h .m13hy-b table.cx-t tfoot td{font-family:'DM Sans','Segoe UI',sans-serif!important;font-size:15.5px!important;font-weight:700!important;letter-spacing:0;font-variant-numeric:lining-nums tabular-nums;color:var(--h)}
+.m13land .m13h .m13hy-b table.cx-t tfoot td:first-child{font-size:12px!important;letter-spacing:1.4px;text-transform:uppercase}
+.m13land .m13h .m13hy-b table.cx-t tfoot td.n:nth-last-child(2){font-size:16.5px!important}
+
+/* ===== Elegant summary stats in the year banner (departments / employees / net pay) ===== */
+.m13land .m13h .m13hy-h .m13hy-a{gap:0;align-items:stretch;flex-wrap:wrap;row-gap:10px}
+.m13land .m13h .m13hy-h .m13hchip{display:inline-flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:2px 26px!important;border:0!important;border-left:1px solid rgba(255,255,255,.2)!important;border-radius:0!important;background:transparent!important;backdrop-filter:none!important;font:600 10.5px/1 'DM Sans','Segoe UI',sans-serif!important;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.72)!important;white-space:nowrap}
+.m13land .m13h .m13hy-h .m13hchip:first-child{border-left:0!important}
+.m13land .m13h .m13hy-h .m13hchip b{order:-1;font:700 21px/1.1 'DM Sans','Segoe UI',sans-serif!important;letter-spacing:0;text-transform:none;color:#fff!important;font-variant-numeric:lining-nums tabular-nums}
+.m13land .m13h .m13hy-h .m13hchip:nth-of-type(3){margin:0 6px 0 14px;padding:9px 22px!important;border:1px solid color-mix(in srgb,var(--s-au,var(--au)) 70%,transparent)!important;border-radius:14px!important;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 18px -10px rgba(0,0,0,.45);color:color-mix(in srgb,var(--s-au,var(--au)) 55%,#fff)!important}
+.m13land .m13h .m13hy-h .m13hchip:nth-of-type(3) b{font-size:23px!important;color:color-mix(in srgb,var(--s-au,var(--au)) 38%,#fff)!important}
+.m13land .m13h .m13hy-h .btn.dlo{margin-left:12px;align-self:center;border-radius:999px;padding:7px 15px}
+@media(max-width:760px){.m13land .m13h .m13hy-h .m13hchip{padding:2px 16px!important}.m13land .m13h .m13hy-h .m13hchip:nth-of-type(3){margin:0;padding:8px 16px!important}}
+/* page title + top counters: same clean numerals */
+.m13land h1,.m13land .cx-sum,.m13land .cx-sum b,.m13land .m13gen h3,.m13land .m13h-t h3{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+
+/* ===== Year banner v2: quieter, more refined ===== */
+.m13land .m13h .m13hy-h{padding:24px 34px 24px 30px!important;border-bottom:0!important;align-items:center;background:radial-gradient(90% 160% at 100% 0%,rgba(255,255,255,.13),transparent 60%),linear-gradient(135deg,var(--s-g,var(--g)) 0%,var(--s-g2,var(--g2)) 100%)!important;box-shadow:inset 0 -3px 0 #d9bd7a,inset 0 1px 0 rgba(255,255,255,.14)}
+.m13land .m13h .m13hy-h::after{opacity:.55}
+.m13land .m13h .m13hy-h>div:first-child{display:block}
+.m13land .m13h .m13hy-y{display:block;margin:0!important;font:600 38px/1 'Playfair Display',Georgia,serif!important;letter-spacing:1.5px;color:#fff;font-variant-numeric:lining-nums}
+.m13land .m13h .m13hy-y::after{content:"";display:block;width:34px;height:2px;margin:11px 0 9px;border-radius:2px;background:#d9bd7a}
+.m13land .m13h .m13hy-s{display:block;font:500 12px/1.3 'DM Sans','Segoe UI',sans-serif!important;letter-spacing:.4px;color:rgba(255,255,255,.74)!important}
+.m13land .m13h .m13hy-h .m13hchip{padding:2px 32px!important;gap:7px;border-left:1px solid rgba(255,255,255,.18)!important;font:600 10px/1 'DM Sans','Segoe UI',sans-serif!important;letter-spacing:2px;color:rgba(255,255,255,.66)!important}
+.m13land .m13h .m13hy-h .m13hchip b{font:600 26px/1 'DM Sans','Segoe UI',sans-serif!important;letter-spacing:-.3px;color:#fff!important}
+.m13land .m13h .m13hy-h .m13hchip:nth-of-type(3){margin:0 0 0 4px!important;padding:2px 8px 2px 34px!important;border:0!important;border-left:1px solid rgba(233,211,160,.6)!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#e9d3a0!important}
+.m13land .m13h .m13hy-h .m13hchip:nth-of-type(3) b{font:700 30px/1 'DM Sans','Segoe UI',sans-serif!important;color:#f4e3b8!important;letter-spacing:-.4px}
+.m13land .m13h .m13hy-h .btn.dlo{margin-left:20px}
+@media(max-width:760px){.m13land .m13h .m13hy-h{padding:20px!important}.m13land .m13h .m13hy-y{font-size:30px!important}.m13land .m13h .m13hy-h .m13hchip{padding:2px 18px!important}.m13land .m13h .m13hy-h .m13hchip:nth-of-type(3){padding:2px 6px 2px 18px!important}.m13land .m13h .m13hy-h .m13hchip:nth-of-type(3) b{font-size:24px!important}}
+</style>
+<style id="att-elegant">
+/* ===== Attendance page: refined list ===== */
+#main>h1{font-variant-numeric:lining-nums;letter-spacing:-.5px}
+#main .pz-bar{padding:14px 18px;border-radius:18px;box-shadow:0 1px 2px #12305c0a,0 18px 34px -26px #12305c4d}
+#main .pz-bar .btn.ok{border-radius:999px;padding:11px 24px;font-weight:700;letter-spacing:.3px;background:linear-gradient(180deg,color-mix(in srgb,var(--g) 86%,#fff),var(--g));border:1px solid var(--g);box-shadow:0 10px 20px -10px color-mix(in srgb,var(--g) 80%,transparent);transition:transform .15s,box-shadow .15s}
+#main .pz-bar .btn.ok:hover{transform:translateY(-1px);box-shadow:0 14px 24px -12px color-mix(in srgb,var(--g) 85%,transparent)}
+#main .pz-bar .btn.o{border-radius:999px;padding:10px 20px;font-weight:600}
+.attabs{padding:5px;box-shadow:0 1px 2px #12305c0d,0 12px 24px -18px #12305c55}
+.attabs button{padding:10px 24px;letter-spacing:.2px}
+.attabs button.on{box-shadow:0 6px 14px -6px color-mix(in srgb,var(--h) 70%,transparent)}
+.attabs button span{font-variant-numeric:lining-nums tabular-nums}
+
+#main .panel.phist.athist{padding:34px 36px 26px;border-radius:26px}
+.athist .phf h3{font-weight:600!important;font-variant-numeric:lining-nums}
+.athist .phf h3 span{font-family:'DM Sans',sans-serif!important;font-weight:700!important}
+
+#main .phist.athist .hl{border-spacing:0 14px}
+#main .phist.athist .hl th{padding:4px 22px 0;font:700 10.5px/1 'DM Sans','Segoe UI',sans-serif;letter-spacing:1.8px;color:var(--mu)}
+#main .phist.athist .hl td{vertical-align:middle!important;padding:22px 22px;border-color:color-mix(in srgb,var(--ln) 80%,transparent)}
+#main .phist.athist .hl td:first-child{border-radius:20px 0 0 20px;box-shadow:inset 5px 0 0 var(--ac,var(--ln2))}
+#main .phist.athist .hl td:last-child{border-radius:0 20px 20px 0}
+#main .phist.athist .hl tr{filter:drop-shadow(0 1px 1px #12305c0a) drop-shadow(0 12px 16px #12305c0d);transition:filter .2s,transform .2s}
+#main .phist.athist .hl tr.hlo:hover{filter:drop-shadow(0 14px 18px #12305c24);transform:translateY(-1px)}
+#main .phist.athist .hl tr.hlo:hover>td{background:color-mix(in srgb,var(--au) 9%,var(--sf))!important;border-color:color-mix(in srgb,var(--au) 35%,var(--ln))!important}
+#main .phist.athist .hl tr.atr-wp{--ac:#d9a638}
+/* Department pill */
+#main .phist.athist .hl .dp{padding:8px 16px 8px 13px;font:700 11.5px/1 'DM Sans','Segoe UI',sans-serif;letter-spacing:1.5px;background:color-mix(in srgb,var(--g) 7%,var(--sf));border:1px solid color-mix(in srgb,var(--g) 16%,transparent)}
+/* Cutoff */
+#main .phist.athist .hl td:has(+ td.hlc)>b{display:inline-flex;align-items:center;gap:11px;font:600 16.5px/1.2 'DM Sans','Segoe UI',sans-serif!important;letter-spacing:.1px;color:var(--h);font-variant-numeric:lining-nums tabular-nums}
+#main .phist.athist .hl td:has(+ td.hlc)>b::before{content:"";flex:none;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--au) 14%,var(--sf)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8923a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M3.5 10h17'/%3E%3C/svg%3E") center/18px no-repeat;border:1px solid color-mix(in srgb,var(--au) 30%,transparent)}
+/* Employees */
+#main .phist.athist .hl .hln{min-width:46px;height:46px;font:700 16px/1 'DM Sans','Segoe UI',sans-serif;font-variant-numeric:lining-nums tabular-nums;color:var(--h);background:radial-gradient(circle at 30% 25%,var(--sf),var(--soft));border:1px solid color-mix(in srgb,var(--au) 45%,var(--ln2));box-shadow:0 0 0 4px color-mix(in srgb,var(--au) 10%,transparent),0 3px 8px -4px #12305c40}
+/* Status */
+#main .phist.athist .hl .atst{gap:7px;padding:7px 15px;font:700 12px/1 'DM Sans','Segoe UI',sans-serif;letter-spacing:.5px}
+#main .phist.athist .hl .atst.wp{background:linear-gradient(180deg,#fff8e3,#fff1c9);border-color:#e6cb85;color:#7a5200}
+#main .phist.athist .hl .atst.dn{background:linear-gradient(180deg,#eef9f2,#e0f3e8)}
+/* Last edited */
+#main .phist.athist .hl .hld{font:700 14.5px/1.25 'DM Sans','Segoe UI',sans-serif;font-variant-numeric:lining-nums;color:var(--h)}
+#main .phist.athist .hl .hlt{margin-top:4px;font-size:12px;letter-spacing:.35px;color:var(--mu);font-variant-numeric:lining-nums}
+#main .phist.athist .hl td:nth-last-child(2){border-left:0}
+html[data-theme=dark] #main .phist.athist .hl .atst.wp{background:#3a2f12;color:#f3d98a;border-color:#6b5520}
+html[data-theme=dark] #main .phist.athist .hl tr.hlo:hover>td{background:color-mix(in srgb,var(--au) 14%,var(--sf))!important}
+@media(max-width:900px){#main .panel.phist.athist{padding:22px 16px}#main .phist.athist .hl td{padding:16px 14px}}
+</style>
+<style id="att-theme-colors">
+/* Attendance sheet: class headers / total rows follow the selected theme (no more fixed navy) */
+table.at tr.atg td{background:linear-gradient(90deg,var(--g2),var(--g))!important;border-top:3px solid var(--s-au,#b8923a)!important;border-bottom:1px solid color-mix(in srgb,var(--g) 55%,#000)!important}
+table.at tr.atg td:first-child{border-left:8px solid var(--s-au,#b8923a)!important}
+table.at tr.atsub:not(.atgt) td{background:color-mix(in srgb,var(--g) 14%,#fff)!important;color:var(--g)!important;border-top:2px solid var(--g2)!important}
+table.at tr.atgt td,table.at tr.atgt .sn{background:var(--g)!important;color:#fff!important}
+.atrvb{border-color:var(--s-au,#b8923a)}
+html[data-theme=dark] table.at tr.atsub:not(.atgt) td{background:color-mix(in srgb,var(--g) 45%,#0a111f)!important;color:#f1e4bd!important;border-top-color:var(--s-au,#d2aa52)!important}
+</style>
+<style id="att-ctx-css">
+/* Attendance: Move / Rename / Remove live in the right-click menu (buttons stay in the DOM, hidden, so lock rules still apply) */
+table.at td.sn button.atq.atmv,table.at td.sn button.atq.atrn,table.at td.sn button.atq.atrm{display:none!important}
+.atctx{position:fixed;z-index:99999;min-width:190px;padding:6px;background:var(--sf);border:1px solid var(--ln2);border-radius:14px;box-shadow:0 18px 40px -12px #12305c59,0 2px 6px #12305c1a;font-family:'DM Sans','Segoe UI',sans-serif;animation:atctxin .12s ease-out}
+@keyframes atctxin{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.atctx .atctx-h{padding:7px 12px 6px;font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--mu);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atctx button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 12px;border:0;background:transparent;border-radius:9px;font:600 13.5px 'DM Sans','Segoe UI',sans-serif;color:var(--ink);text-align:left;cursor:pointer}
+.atctx button i{font-style:normal;width:20px;text-align:center;font-size:14px}
+.atctx button:hover:not(:disabled){background:var(--soft);color:var(--h)}
+.atctx button.dn{color:#b3392f}.atctx button.dn:hover:not(:disabled){background:#b3392f14;color:#b3392f}
+.atctx button:disabled{opacity:.4;cursor:not-allowed}
+.atctx hr{border:0;border-top:1px solid var(--ln);margin:5px 6px}
+@media print{.atctx{display:none!important}}
+</style>
+<script>
+/* Attendance sheet: right-click (or long-press) an employee row to Move / Rename / Remove */
+(function(){
+ var M=null,T=null;
+ function close(){if(M){M.remove();M=null}}
+ function open(tr,x,y){
+  close();
+  var sn=tr.querySelector('td.sn'),nm=sn&&sn.querySelector('b'),
+   src={mv:sn.querySelector('.atmv'),rn:sn.querySelector('.atrn'),rm:sn.querySelector('.atrm')};
+  if(!src.mv&&!src.rn&&!src.rm)return false;
+  M=document.createElement('div');M.className='atctx';M.setAttribute('role','menu');
+  var full=nm?nm.textContent.trim():'Employee',ini=(full.replace(/[^A-Za-z ]/g,'').trim().split(/\s+/).slice(0,2).map(function(w){return w[0]}).join('')||'?').toUpperCase();
+  var h=document.createElement('div');h.className='atctx-h';h.innerHTML='<i class="atctx-av"></i><span><b></b><small>Employee actions</small></span>';
+  h.querySelector('.atctx-av').textContent=ini;h.querySelector('b').textContent=full;M.appendChild(h);
+  function add(ic,lb,b,cls){if(!b)return;var o=document.createElement('button');o.type='button';o.setAttribute('role','menuitem');
+   o.className=cls||'';o.disabled=!!b.disabled;o.innerHTML='<i>'+ic+'</i><span>'+lb+'</span>';
+   o.addEventListener('click',function(ev){ev.stopPropagation();close();if(!b.disabled)b.click()});M.appendChild(o)}
+  add('\u21C4','Move',src.mv);add('\u270E','Rename',src.rn);
+  if(src.rm){var hr=document.createElement('hr');M.appendChild(hr);add('\uD83D\uDDD1','Remove',src.rm,'dn')}
+  document.body.appendChild(M);
+  var w=M.offsetWidth,hh=M.offsetHeight;
+  M.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';
+  M.style.top=Math.max(8,Math.min(y,innerHeight-hh-8))+'px';
+  return true}
+ document.addEventListener('contextmenu',function(e){
+  var t=e.target;
+  if(!t.closest){return}
+  if(t.closest('.atctx')){e.preventDefault();return}
+  var tr=t.closest('table.at tr.atrw');
+  if(!tr||t.closest('input,textarea,select')){close();return}
+  if(open(tr,e.clientX,e.clientY))e.preventDefault()},true);
+ document.addEventListener('touchstart',function(e){
+  clearTimeout(T);var t=e.target;if(!t.closest||t.closest('.atctx'))return;
+  var tr=t.closest('table.at tr.atrw');if(!tr||t.closest('input,textarea,select,button'))return;
+  var p=e.touches[0],x=p.clientX,y=p.clientY;T=setTimeout(function(){open(tr,x,y)},600)},{passive:true,capture:true});
+ ['touchend','touchmove','touchcancel'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(T)},{passive:true,capture:true})});
+ document.addEventListener('mousedown',function(e){if(M&&!e.target.closest('.atctx'))close()},true);
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+ window.addEventListener('scroll',close,true);window.addEventListener('resize',close);
+})();
+</script>
+<style id="att-ctx-elegant">
+/* ---- right-click menu: refined ---- */
+.atctx{min-width:232px;padding:8px;border:1px solid color-mix(in srgb,var(--au) 30%,var(--ln2));border-radius:18px;background:color-mix(in srgb,var(--sf) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 28px 56px -18px #0b1a3366,0 2px 6px #0b1a3314,inset 0 1px 0 #ffffffb3}
+.atctx .atctx-h{display:flex;align-items:center;gap:11px;padding:8px 10px 12px;margin:0 0 6px;max-width:290px;border-bottom:1px solid var(--ln);text-transform:none;letter-spacing:0;white-space:normal;overflow:visible}
+.atctx .atctx-av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 12.5px/1 'DM Sans',sans-serif;font-style:normal;letter-spacing:.5px;color:#fff;background:linear-gradient(145deg,var(--g2),var(--g));box-shadow:0 0 0 3px color-mix(in srgb,var(--au) 22%,transparent)}
+.atctx .atctx-h span{display:block;min-width:0}
+.atctx .atctx-h b{display:block;font:700 13px/1.25 'DM Sans',sans-serif;letter-spacing:.2px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atctx .atctx-h small{display:block;margin-top:2px;font:600 10px/1 'DM Sans',sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--mu)}
+.atctx button{gap:12px;padding:8px 10px;border-radius:12px;font:600 13.5px 'DM Sans',sans-serif;transition:background .14s,transform .14s}
+.atctx button i{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;font-size:14px;background:var(--soft);color:var(--h);transition:background .14s,color .14s}
+.atctx button:hover:not(:disabled){background:color-mix(in srgb,var(--au) 10%,var(--sf));transform:translateX(2px)}
+.atctx button:hover:not(:disabled) i{background:var(--h);color:#fff}
+.atctx button.dn i{background:#b3392f14;color:#b3392f}
+.atctx button.dn:hover:not(:disabled){background:#b3392f12}
+.atctx button.dn:hover:not(:disabled) i{background:#b3392f;color:#fff}
+.atctx hr{margin:6px 8px;border-top:1px dashed var(--ln2)}
+html[data-theme=dark] .atctx{background:color-mix(in srgb,var(--sf) 92%,transparent);box-shadow:0 28px 56px -18px #000b,inset 0 1px 0 #ffffff12}
+
+/* ---- the small buttons left in the row ---- */
+table.at td.sn b{font:700 13.5px/1.3 'DM Sans','Segoe UI',sans-serif;letter-spacing:.3px;color:var(--ink)}
+table.at td.sn button.atq,table.at td.sr button.atq{display:inline-flex;align-items:center;gap:5px;margin:7px 5px 0 0;padding:4px 12px;border:1px solid var(--ln2);border-radius:999px;background:var(--sf);color:var(--h);font:600 11.5px/1.2 'DM Sans','Segoe UI',sans-serif;letter-spacing:.2px;box-shadow:0 1px 2px #12305c0d;transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+table.at td.sn button.atq:hover,table.at td.sr button.atq:hover{background:color-mix(in srgb,var(--au) 11%,var(--sf));border-color:color-mix(in srgb,var(--au) 55%,var(--ln2));box-shadow:0 6px 12px -8px #12305c66;transform:translateY(-1px)}
+table.at td.sn button.atq.athl{border-style:dashed;color:color-mix(in srgb,var(--au) 70%,#000)}
+table.at td.sr button.atq.atrcb{margin-top:8px;color:#8a5a12;border-color:#e6cb85;background:linear-gradient(180deg,#fffaf0,#fff3d6)}
+table.at td.sr button.atq.atrcb:hover{background:linear-gradient(180deg,#fff6e0,#ffeabb)}
+html[data-theme=dark] table.at td.sn button.atq,html[data-theme=dark] table.at td.sr button.atq{background:var(--sf2);color:#dbe6f7}
+html[data-theme=dark] table.at td.sr button.atq.atrcb{background:#3a2f12;color:#f3d98a;border-color:#6b5520}
 </style>
 </body></html>
