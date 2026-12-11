@@ -16415,4 +16415,35 @@ table.at td.sr button.atq.atrcb:hover{background:linear-gradient(180deg,#fff6e0,
 html[data-theme=dark] table.at td.sn button.atq,html[data-theme=dark] table.at td.sr button.atq{background:var(--sf2);color:#dbe6f7}
 html[data-theme=dark] table.at td.sr button.atq.atrcb{background:#3a2f12;color:#f3d98a;border-color:#6b5520}
 </style>
+<style id="payroll-elegant">
+/* ===== Payroll page: elegant header, toolbar, list and buttons ===== */
+@media screen{
+#main:has(>#runs)>h1{font-family:'Playfair Display',Georgia,serif;font-size:36px;font-weight:600;letter-spacing:-.3px;margin:0 0 6px}
+#main:has(>#runs)>.sub{font-size:14.5px;line-height:1.6;max-width:820px;margin:0 0 22px}
+#main:has(>#runs)>.pz-bar{padding:16px 20px;border-radius:18px;box-shadow:0 1px 2px #0000000a,0 18px 34px -24px #00000055}
+#main:has(>#runs) .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;border-radius:999px;font-weight:600;letter-spacing:.2px;transition:transform .15s,box-shadow .15s,background-color .15s,border-color .15s}
+#main:has(>#runs) .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 16px -8px #00000066}
+#main:has(>#runs) .btn:focus-visible,#main:has(>#runs) .attabs button:focus-visible{outline:2px solid var(--au);outline-offset:3px}
+#main:has(>#runs)>.pz-bar .btn{padding:10px 22px}
+#main:has(>#runs)>.pz-bar .btn.ok,#main:has(>#runs) #runs .hlb .btn.ok{background:linear-gradient(180deg,color-mix(in srgb,var(--h) 88%,#fff),var(--h));color:#fff;border:1px solid var(--au);box-shadow:inset 0 1px 0 #ffffff30,0 8px 18px -10px var(--h)}
+html[data-theme=dark] #main:has(>#runs)>.pz-bar .btn.ok,html[data-theme=dark] #main:has(>#runs) #runs .hlb .btn.ok{background:#2e7d4f}
+#main:has(>#runs)>.pz-bar .btn.o,#main:has(>#runs) #runs .btn.o{background:var(--sf);color:var(--h);border:1px solid color-mix(in srgb,var(--au) 55%,var(--ln))}
+#main:has(>#runs)>.pz-bar .btn.o:hover,#main:has(>#runs) #runs .btn.o:hover{background:color-mix(in srgb,var(--au) 12%,var(--sf));border-color:var(--au)}
+#main:has(>#runs) #runs .btn.dl{background:transparent;color:#b3392f;border:1px solid #b3392f55}
+#main:has(>#runs) #runs .btn.dl:hover{background:#b3392f;color:#fff}
+html[data-theme=dark] #main:has(>#runs) #runs .btn.dl:not(:hover){color:#ff9d94}
+#main:has(>#runs) #runs .attabs{padding:5px;margin-bottom:16px}
+#main:has(>#runs) #runs .panel.phist{padding:28px 30px 20px;border-radius:20px;border-top:3px solid var(--au)}
+#main:has(>#runs) #runs .phf{padding-bottom:18px;border-bottom:1px solid var(--ln)}
+#main:has(>#runs) #runs .phf .fi{border-radius:999px;padding:8px 14px;min-height:38px;border:1px solid var(--ln2)}
+#main:has(>#runs) #runs .phf .fi:focus{border-color:var(--au);box-shadow:0 0 0 3px color-mix(in srgb,var(--au) 25%,transparent);outline:0}
+#main:has(>#runs) #runs .panel .hl th{background:transparent;color:var(--mu);font-size:12.5px;letter-spacing:.2px;text-transform:none;border-bottom:1px solid var(--ln2)}
+#main:has(>#runs) #runs .panel .hl tr>td{background:color-mix(in srgb,var(--au) 5%,var(--sf))!important;transition:background-color .15s}
+#main:has(>#runs) #runs .panel .hl tr>td:first-child{box-shadow:inset 3px 0 0 var(--au)}
+#main:has(>#runs) #runs .panel .hl tr:hover>td{background:color-mix(in srgb,var(--au) 12%,var(--sf))!important}
+#main:has(>#runs) #runs .hl .dp{display:inline-block;padding:5px 12px;border-radius:999px;border:1px solid var(--ln2);background:var(--sf);color:var(--h);font-size:11.5px;font-weight:700;letter-spacing:.5px}
+#main:has(>#runs) #runs .hlb{gap:8px;justify-content:flex-end}
+}
+@media screen and (max-width:760px){#main:has(>#runs)>h1{font-size:28px}#main:has(>#runs) #runs .panel.phist{padding:18px 14px 10px}}
+</style>
 </body></html>
