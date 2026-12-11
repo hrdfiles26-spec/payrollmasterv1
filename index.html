@@ -6982,9 +6982,9 @@ function mDraw0(){gnSync(M13S);
  EH='<thead><tr><th>Department</th><th>Account</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead>',
  entX=M.D.filter(x=>x.d!=='FMVM').map(x=>`<div class="cx-card m13-ent" style="margin-top:14px"><h3 style="margin:0 0 8px">Entries \u00B7 ${esc(x.d)}</h3><table class="cx-t" style="min-width:0">${EH}<tbody>${ER(esc(x.d),'m13X_'+x.di+'_d',x.t.p)}${EK('m13X_'+x.di+'_c',x.t.p)}</tbody><tfoot><tr><td colspan="3">Total Bank</td><td class="n" id="m13X_${x.di}_t">${fwd(x.t.p)}</td></tr></tfoot></table></div>`).join(''),
  en=M.ent,entH=en?`<div class="cx-card m13-ent" style="margin-top:14px"><h3 style="margin:0 0 8px">Entries \u00B7 FMVM</h3><table class="cx-t" style="min-width:0">${EH}<tbody>${ER('VetMed','m13E_vet',en.vet)}${EK('m13E_b1',en.bank1)}${ER('Feedmill','m13E_fm',en.bank2)}${EK('m13E_b2',en.bank2)}</tbody><tfoot><tr><td colspan="3">Total Bank</td><td class="n" id="m13E_bank">${fwd(en.bank)}</td></tr></tfoot></table></div>`:'';
- if(MD===''){$('main').innerHTML=`<section class="cx-wrap m13w">${M13OK===false?m13SqlH():''}<div class="cx-head"><div><h1>13th Month Pay ${esc(MY)}</h1><p class="sub">Press Generate to make a department form.</p></div></div>
- ${S.dirty?'<p class="cx-note no-print" style="margin:0 0 12px"><b>You have unsaved changes for '+esc(MY)+'</b> \u2014 open the form, then press Save.</p>':''}<div class="cx-card no-print"><div class="cx-bar"><button class="btn" onclick="gnOpen()">\u26A1 Generate</button><span class="m13s" style="max-width:520px">Generate the 13th Month Pay form of a department. Saved records appear below once you press Save.</span></div></div>${m13HistH()}${gnList()}${m13Extra(1,1)}</section>`;m13Badge();return}
- $('main').innerHTML=`<section class="cx-wrap m13w">${M13OK===false?m13SqlH():''}<div class="m13-ph"><img src="${LOGO}" alt=""><div><b>RAYANTON FARMS &amp; LIVESTOCK CORP.</b><span>14 Virgo St., Sierra Vista Sub., Cupang, Antipolo City</span><i>13TH MONTH PAY ${esc(MY)} \u00B7 ${MD==='all'?'ALL DEPARTMENTS':esc(String(MD).toUpperCase())}</i></div></div><div class="cx-head"><div><button class="btn o sm no-print" style="margin:0 0 10px" onclick="m13Back()">← Back</button><h1>13th Month Pay ${esc(MY)}</h1><p class="sub">13th Month Pay = Rate × No. of Days. Net Pay = 13th Month Pay − A/R − Vale.</p></div><div class="cx-sum"><span><b id="m13Sp">${fwd(M.G.p)}</b>13th Month Pay</span><span><b id="m13Sn">${fwd(M.G.n)}</b>Net Pay</span><span><b id="m13Sc">${M.withDays}/${M.cnt}</b>With days</span></div></div>
+ if(MD===''){const HR=(()=>{try{const r=m13HistRows();return{y:new Set(r.map(x=>String(x.y))).size,d:new Set(r.map(x=>x.d)).size}}catch(e){return null}})();$('main').innerHTML=`<section class="cx-wrap m13w m13land">${M13OK===false?m13SqlH():''}<div class="cx-head"><div><span class="m13-eb">Rayanton Farms &amp; Livestock Corp.</span><h1>13th Month Pay ${esc(MY)}</h1><p class="sub">Press Generate to make a department form.</p></div>${HR&&HR.d?`<div class="cx-sum no-print"><span><b>${HR.y}</b>saved year${HR.y===1?'':'s'}</span><span><b>${HR.d}</b>department${HR.d===1?'':'s'}</span></div>`:''}</div>
+ ${S.dirty?'<p class="cx-note no-print" style="margin:0 0 12px"><b>You have unsaved changes for '+esc(MY)+'</b> \u2014 open the form, then press Save.</p>':''}<div class="cx-card no-print m13gen"><div class="m13gen-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></div><div class="m13gen-t"><h3>Generate a department form</h3><p>Generate the 13th Month Pay form of a department. Saved records appear below once you press Save.</p></div><button class="btn m13gen-b" onclick="gnOpen()">\u26A1 Generate</button></div>${m13HistH()}${gnList()}${m13Extra(1,1)}</section>`;m13Badge();return}
+ $('main').innerHTML=`<section class="cx-wrap m13w">${M13OK===false?m13SqlH():''}<div class="m13-ph"><img src="${LOGO}" alt=""><div><b>RAYANTON FARMS &amp; LIVESTOCK CORP.</b><span>14 Virgo St., Sierra Vista Sub., Cupang, Antipolo City</span><i>13TH MONTH PAY ${esc(MY)} \u00B7 ${MD==='all'?'ALL DEPARTMENTS':esc(String(MD).toUpperCase())}</i></div></div><div class="cx-head"><div><button class="btn o sm no-print" style="margin:0 0 10px" onclick="m13Back()">← Back</button><span class="m13-eb">Rayanton Farms &amp; Livestock Corp.</span><h1>13th Month Pay ${esc(MY)}</h1><p class="sub">13th Month Pay = Rate × No. of Days. Net Pay = 13th Month Pay − A/R − Vale.</p></div><div class="cx-sum"><span><b id="m13Sp">${fwd(M.G.p)}</b>13th Month Pay</span><span><b id="m13Sn">${fwd(M.G.n)}</b>Net Pay</span><span><b id="m13Sc">${M.withDays}/${M.cnt}</b>With days</span></div></div>
  <div class="cx-card"><div class="cx-bar">
   <div><label for="my">Year</label><select id="my" onchange="m13Pick(this.value)">${yrs.map(y=>op(y,y+((M13H||[]).some(r=>String(r.year)===y)?' · saved':''),y===MY)).join('')}</select></div>
   <div><label for="md">Department</label><select id="md" onchange="MD=this.value;mDraw()">${op('all','All departments',MD==='all')}${depts.map(d=>op(d,d,MD===d)).join('')}</select></div>
@@ -7621,7 +7621,7 @@ function gnDraw0(){const S=M13S;gnSync(S);const f=(S.gen||{})[GD];if(!f){GD='';r
  ${f.dc.map(k=>`<td class="n">${num(r.id,'d',(r.d||{})[k.id],92,k.id)}</td>`).join('')}
  <td class="n" id="gnn_${i}" style="${c.has&&c.net<0?'color:#c00':''}">${c.has?'<b>'+fm(c.net)+'</b>':'-'}</td>
  <td>${txt(r.id,'rem',r.rem,190)}</td><td style="white-space:nowrap">${gnDS(r)?esc(m13Long(gnDS(r))):''}</td><td>${txt(r.id,'cm',gnCm(r),170)}</td>${(f.xc||[]).map(k=>`<td>${gnXtxt(r.id,k.id,(r.xv||{})[k.id],130)}</td>`).join('')}<td class="no-print n"><div class="m13-ra"><button class="btn o sm m13-rb" title="Move to another department" data-id="${i}" onclick="gnMoveOpen(this.dataset.id)">Move</button><button class="btn o sm m13-rb x" title="Remove from this form" data-id="${i}" onclick="gnRem(this.dataset.id)">Remove</button></div></td></tr>`};
- $('main').innerHTML=`<section class="cx-wrap m13w${M13HR?' hrh':''}">${M13OK===false?m13SqlH():''}<div class="m13-ph"><img src="${LOGO}" alt=""><div><b>RAYANTON FARMS &amp; LIVESTOCK CORP.</b><span>14 Virgo St., Sierra Vista Sub., Cupang, Antipolo City</span><i>13TH MONTH PAY ${esc(MY)} \u00B7 ${esc(String(f.dept).toUpperCase())}</i></div></div><div class="cx-head"><div><button class="btn o sm no-print" style="margin:0 0 10px" onclick="gnBack()">← Back</button><h1>13th Month Pay ${esc(MY)}</h1><p class="sub"><b>${esc(f.dept)}</b> · active employees of the latest payroll. 13th Month Pay = Rate × No. of Days. Net Pay = 13th Month Pay − A/R − Vale − other deductions.</p></div>
+ $('main').innerHTML=`<section class="cx-wrap m13w${M13HR?' hrh':''}">${M13OK===false?m13SqlH():''}<div class="m13-ph"><img src="${LOGO}" alt=""><div><b>RAYANTON FARMS &amp; LIVESTOCK CORP.</b><span>14 Virgo St., Sierra Vista Sub., Cupang, Antipolo City</span><i>13TH MONTH PAY ${esc(MY)} \u00B7 ${esc(String(f.dept).toUpperCase())}</i></div></div><div class="cx-head"><div><button class="btn o sm no-print" style="margin:0 0 10px" onclick="gnBack()">← Back</button><span class="m13-eb">Rayanton Farms &amp; Livestock Corp.</span><h1>13th Month Pay ${esc(MY)}</h1><p class="sub"><b>${esc(f.dept)}</b> · active employees of the latest payroll. 13th Month Pay = Rate × No. of Days. Net Pay = 13th Month Pay − A/R − Vale − other deductions.</p></div>
  <div class="cx-sum"><span><b id="gnSp">${fwd(T.pay)}</b>13th Month Pay</span><span><b id="gnSn">${fwd(T.net)}</b>Net Pay</span><span><b>${T.n}</b>Employees</span></div></div>
  <div class="cx-card"><div class="cx-bar no-print m13-tb"><div class="grow"><label for="gn_q">Search employee</label><input id="gn_q" type="search" autocomplete="off" placeholder="Type a name to find an employee in this form" value="${esc(GQ)}" oninput="gnQ(this.value)"></div><span id="gn_qc" class="m13s" style="max-width:none"></span><span id="m13st" class="m13b n"></span></div>
  <div class="cx-bar no-print m13-ar">${m13Acts('gnExport()','')}<button class="btn ok" onclick="m13Slips()" title="Payslips of this department: preview, print, export">Payslips</button><button class="btn o" title="Update date started, status and corrected names of this form from the 201 Files. Rate and ATM are not changed." onclick="gnRefresh()">Update from 201</button><button class="btn o m13-set-b${GN_SET?' on':''}" id="gn_setb" title="Show / hide the settings: rate, days, 13th Month Pay basis, deductions, columns, ATM accounts, payslips" onclick="gnSetTog()">⚙ Settings</button></div>
@@ -16041,6 +16041,114 @@ html[data-theme=dark][data-season] .m13h .m13hy-b table.cx-t tbody tr:nth-child(
 html[data-theme=dark][data-season] .m13h .m13hy-b table.cx-t tbody tr.m13hcur td,html[data-theme=dark][data-season] .m13hy-b .cx-t tbody tr.m13hcur td{background:color-mix(in srgb,var(--s-g) 45%,#0a111f)!important}
 html[data-theme=dark][data-season] .m13h .m13hb .btn.m13hps{background:color-mix(in srgb,var(--s-g) 30%,#0a111f);color:#fff}
 html[data-season] .m13h .m13hb .btn.m13hps:hover{background:var(--s-g);border-color:var(--s-g);color:#fff}
+</style>
+<style id="m13-elegant">
+/* ===== 13th Month Pay page: refined look ===== */
+.m13land .cx-head{border-bottom:0;position:relative;padding-bottom:26px;margin-bottom:24px}
+.m13land .cx-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,var(--au),color-mix(in srgb,var(--au) 25%,transparent) 45%,transparent)}
+.m13land.cx-wrap h1{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:clamp(32px,3.4vw,44px);letter-spacing:-.6px;line-height:1.08;margin:0 0 10px}
+.m13land .cx-head .sub{font-size:14.5px;letter-spacing:.1px}
+.m13-eb{display:flex;align-items:center;gap:12px;margin-bottom:12px;font:700 11px 'DM Sans',sans-serif;letter-spacing:2.4px;text-transform:uppercase;color:var(--au)}
+.m13-eb::before{content:"";width:28px;height:1px;background:var(--au)}
+.m13land .cx-sum span{border-radius:16px;padding:10px 22px;gap:10px;background:linear-gradient(180deg,var(--sf),var(--sf2))}
+.m13land .cx-sum b{font-family:'Playfair Display',Georgia,serif;font-size:24px}
+
+.m13gen{display:flex;align-items:center;gap:22px;flex-wrap:wrap;position:relative;overflow:hidden;padding:24px 28px 24px 32px;border-radius:22px;background:linear-gradient(120deg,var(--sf) 0%,color-mix(in srgb,var(--g) 7%,var(--sf)) 100%)}
+.m13gen::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--au),color-mix(in srgb,var(--au) 40%,transparent))}
+.m13gen::after{content:"";position:absolute;right:-70px;top:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--au) 14%,transparent),transparent 68%);pointer-events:none}
+.m13gen>*{position:relative;z-index:1}
+.m13gen-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(145deg,var(--g),var(--g2));box-shadow:0 0 0 6px color-mix(in srgb,var(--au) 18%,transparent),0 10px 20px -10px color-mix(in srgb,var(--g) 70%,transparent)}
+.m13gen-ic svg{width:26px;height:26px}
+.m13gen-t{flex:1;min-width:240px}
+.m13gen-t h3{margin:0 0 5px;font:600 21px 'Playfair Display',Georgia,serif;color:var(--h);letter-spacing:.2px}
+.m13gen-t p{margin:0;max-width:560px;font-size:13.5px;line-height:1.55;color:var(--mu)}
+.m13gen .m13gen-b{margin-left:auto;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:13px 30px;font-weight:600;font-size:14.5px;letter-spacing:.4px;background:linear-gradient(135deg,var(--g),var(--g2));box-shadow:0 10px 20px -10px color-mix(in srgb,var(--g) 80%,transparent);transition:transform .15s,box-shadow .15s}
+.m13gen .m13gen-b:hover{transform:translateY(-1px);box-shadow:0 14px 24px -10px color-mix(in srgb,var(--g) 85%,transparent)}
+.m13gen .m13gen-b:active{transform:none}
+
+.m13land .m13h{border-radius:24px;padding:30px 32px 30px}
+.m13land .m13h .m13h-top{border-bottom:0;padding-bottom:4px}
+.m13land .m13h .m13h-t h3{font-size:26px;letter-spacing:.1px}
+.m13land .m13h .m13h-t h3::after{content:"";display:block;width:46px;height:2px;margin-top:11px;border-radius:2px;background:var(--au)}
+.m13land .m13h .m13h-t p{margin-top:10px}
+.m13land .m13seg{padding:4px;background:color-mix(in srgb,var(--g) 6%,var(--sf));border-color:var(--ln)}
+.m13land .m13seg button{padding:7px 18px;transition:background .15s,color .15s}
+.m13land .m13seg button:not(.on):hover{background:color-mix(in srgb,var(--g) 10%,transparent)}
+.m13land .m13h .m13hbar{margin-top:18px;border-radius:14px;padding:11px 16px;background:color-mix(in srgb,var(--g) 4%,var(--sf));border:1px solid var(--ln)}
+.m13land .m13hn{font-size:12.5px;letter-spacing:.15px}
+.m13land .m13h .m13hbar .btn.o{border-radius:999px;padding:6px 16px;font-weight:600}
+.m13land .m13h .m13hy{margin-top:22px;border-radius:20px;box-shadow:0 1px 2px color-mix(in srgb,var(--g) 8%,transparent),0 20px 36px -26px color-mix(in srgb,var(--g) 55%,transparent)}
+.m13land .m13h .m13hy-h{position:relative;overflow:hidden;padding:20px 26px}
+.m13land .m13h .m13hy-h::after{content:"";position:absolute;right:-50px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#ffffff26,transparent 66%);pointer-events:none}
+.m13land .m13h .m13hy-h>*{position:relative;z-index:1}
+.m13land .m13h .m13hy-y{font-size:32px;letter-spacing:1px;line-height:1}
+.m13land .m13h .m13hchip{padding:6px 14px;backdrop-filter:blur(2px)}
+.m13land .m13h .m13hy-b table.cx-t thead th{padding:15px 24px;letter-spacing:1.5px;font-size:10.5px}
+.m13land .m13h .m13hy-b table.cx-t tbody td{padding:17px 24px;border-bottom:1px solid color-mix(in srgb,var(--ln) 70%,transparent)!important}
+.m13land .m13h .m13hy-b table.cx-t tbody tr:last-child td{border-bottom:0!important}
+.m13land .m13h .m13hy-b table.cx-t tbody td:first-child b{font-size:14.5px;letter-spacing:1.1px}
+.m13land .m13h .m13hy-b table.cx-t tbody td:first-child b::before{width:7px;height:7px;margin-right:13px;box-shadow:0 0 0 4px color-mix(in srgb,var(--au) 20%,transparent)}
+.m13land .m13h .m13hy-b table.cx-t tbody td.n:nth-last-child(2){font-size:16px}
+.m13land .m13h .m13hy-b table.cx-t tfoot td{padding:19px 24px;background:color-mix(in srgb,var(--g) 6%,var(--sf));font-family:'Playfair Display',Georgia,serif;font-size:16px}
+.m13land .m13h .m13hy-b table.cx-t tfoot td:first-child{font-family:'DM Sans',sans-serif;font-size:11.5px;letter-spacing:1.6px}
+.m13land .m13h .m13hb .btn.m13hps{padding:8px 20px;transition:background .15s,color .15s,box-shadow .15s,transform .15s}
+.m13land .m13h .m13hb .btn.m13hps:hover{transform:translateY(-1px)}
+@media(max-width:720px){.m13gen{padding:20px}.m13gen .m13gen-b{margin-left:0;width:100%;justify-content:center}.m13land .m13h{padding:22px 16px}}
+</style>
+<style id="m13-inside">
+/* ===== inside of 13th Month Pay (department form): refined, follows the theme. Screen only, print untouched ===== */
+@media screen{
+.cx-wrap.m13w:not(.m13land) .cx-head{border-bottom:0;position:relative;padding-bottom:26px;margin-bottom:22px}
+.cx-wrap.m13w:not(.m13land) .cx-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,var(--au),color-mix(in srgb,var(--au) 25%,transparent) 45%,transparent)}
+.cx-wrap.m13w:not(.m13land) h1{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:clamp(30px,3.2vw,42px);letter-spacing:-.5px;line-height:1.08;margin:0 0 10px}
+.cx-wrap.m13w:not(.m13land) .cx-head .sub{font-size:14px;line-height:1.55;max-width:78ch}
+.cx-wrap.m13w:not(.m13land) .cx-head .btn.o.sm{border-radius:999px;padding:7px 18px;font-weight:600;background:var(--sf);border:1px solid var(--ln2);color:var(--h)}
+.cx-wrap.m13w:not(.m13land) .cx-head .btn.o.sm:hover{background:color-mix(in srgb,var(--g) 8%,var(--sf));border-color:var(--g2)}
+.cx-wrap.m13w:not(.m13land) .cx-sum span{border-radius:16px;padding:10px 22px;gap:10px;background:linear-gradient(180deg,var(--sf),var(--sf2));box-shadow:0 1px 2px color-mix(in srgb,var(--g) 8%,transparent),0 14px 24px -18px color-mix(in srgb,var(--g) 50%,transparent)}
+.cx-wrap.m13w:not(.m13land) .cx-sum b{font-family:'Playfair Display',Georgia,serif;font-size:24px}
+
+.cx-wrap.m13w:not(.m13land) .cx-card{border-radius:20px;padding:20px 22px;box-shadow:0 1px 2px color-mix(in srgb,var(--g) 8%,transparent),0 20px 36px -26px color-mix(in srgb,var(--g) 55%,transparent)}
+.cx-wrap.m13w:not(.m13land) .cx-card:has(.cx-tw){padding:14px 14px 12px}
+.cx-wrap.m13w:not(.m13land) .cx-bar label{display:block;margin-bottom:6px;font:700 10.5px 'DM Sans',sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:var(--mu)}
+.cx-wrap.m13w:not(.m13land) .cx-bar select,.cx-wrap.m13w:not(.m13land) .cx-bar input:not([type=checkbox]):not([type=radio]){height:42px;border-radius:12px;border:1px solid var(--ln2);background:var(--sf);color:var(--ink);padding:0 14px;transition:border-color .15s,box-shadow .15s}
+.cx-wrap.m13w:not(.m13land) .cx-bar select:hover,.cx-wrap.m13w:not(.m13land) .cx-bar input:hover{border-color:color-mix(in srgb,var(--g2) 45%,var(--ln2))}
+.cx-wrap.m13w:not(.m13land) .cx-bar select:focus,.cx-wrap.m13w:not(.m13land) .cx-bar input:focus{outline:0;border-color:var(--g2);box-shadow:0 0 0 4px color-mix(in srgb,var(--g2) 18%,transparent)}
+.cx-wrap.m13w:not(.m13land) .cx-bar>.btn:not(.o),.cx-wrap.m13w:not(.m13land) .m13-acts .btn:not(.o):not(.m13-sv),.cx-wrap.m13w:not(.m13land) .m13-g .btn:not(.o){background:linear-gradient(135deg,var(--g),var(--g2));box-shadow:0 8px 16px -10px color-mix(in srgb,var(--g) 85%,transparent)}
+.cx-wrap.m13w:not(.m13land) .cx-bar .btn.o,.cx-wrap.m13w:not(.m13land) .m13-acts .btn.o,.cx-wrap.m13w:not(.m13land) .m13-g .btn.o{border-radius:12px;border-color:var(--ln2)}
+.cx-wrap.m13w:not(.m13land) .cx-bar .btn.o:hover,.cx-wrap.m13w:not(.m13land) .m13-acts .btn.o:hover,.cx-wrap.m13w:not(.m13land) .m13-g .btn.o:hover{background:color-mix(in srgb,var(--g) 8%,var(--sf));border-color:var(--g2)}
+.cx-wrap.m13w:not(.m13land) .m13-g{border-radius:16px;background:color-mix(in srgb,var(--g) 4%,var(--sf));border-color:var(--ln)}
+.cx-wrap.m13w:not(.m13land) .cx-bar[style*="border-top"]{border-top-color:color-mix(in srgb,var(--au) 35%,var(--ln))!important}
+
+.cx-wrap.m13w:not(.m13land) .cx-tw{border:1px solid var(--ln);border-radius:16px}
+.cx-wrap.m13w:not(.m13land) .cx-tw .cx-t thead th{background:linear-gradient(180deg,color-mix(in srgb,var(--g2) 85%,var(--g)),var(--g));border-bottom:2px solid var(--au);box-shadow:0 8px 14px -10px color-mix(in srgb,var(--g) 70%,transparent);font-size:11px;letter-spacing:1.3px;padding:15px 10px}
+.cx-wrap.m13w:not(.m13land) .cx-tw .cx-t thead th+th{border-left:1px solid #ffffff22}
+html[data-theme=light] .cx-wrap.m13w:not(.m13land) .cx-t td{border-color:color-mix(in srgb,var(--ln2) 88%,var(--g))}
+html[data-theme=dark] .cx-wrap.m13w:not(.m13land) .cx-t td{border-color:#2b3b5c}
+.cx-wrap.m13w:not(.m13land) .cx-t tbody tr.m13-r:hover td{background:color-mix(in srgb,var(--g) 6%,var(--sf))}
+.cx-wrap.m13w:not(.m13land) .cx-t tbody tr.m13-r:hover td.m13-nm{box-shadow:1px 0 0 var(--ln2),inset 3px 0 0 var(--au)}
+.cx-wrap.m13w:not(.m13land) .cx-t .m13-nm b,.cx-wrap.m13w:not(.m13land) .cx-t input[data-k=name]{font-weight:600;letter-spacing:.2px}
+.cx-wrap.m13w:not(.m13land) .cx-t .m13-dh td{background:color-mix(in srgb,var(--g) 13%,var(--sf));color:var(--h);font:700 15px 'Playfair Display',Georgia,serif;letter-spacing:.8px;padding:12px 14px;box-shadow:inset 4px 0 0 var(--au)}
+.cx-wrap.m13w:not(.m13land) .cx-t .m13-dh small{font:500 12px 'DM Sans',sans-serif;letter-spacing:.2px}
+.cx-wrap.m13w:not(.m13land) .cx-t .m13-sec td{background:color-mix(in srgb,var(--au) 11%,var(--sf));padding:10px 14px;letter-spacing:.3px}
+.cx-wrap.m13w:not(.m13land) .cx-t .m13-sub td{background:color-mix(in srgb,var(--g) 7%,var(--sf));font-variant-numeric:tabular-nums}
+.cx-wrap.m13w:not(.m13land) .cx-t .m13-dt td{background:color-mix(in srgb,var(--g) 14%,var(--sf));border-top:2px solid var(--au);font-size:14px}
+.cx-wrap.m13w:not(.m13land) .cx-t tfoot td{background:color-mix(in srgb,var(--g) 8%,var(--sf));font-variant-numeric:tabular-nums}
+.cx-wrap.m13w:not(.m13land) .cx-t input.m13d{border:1px solid transparent;border-radius:8px;background:transparent;transition:border-color .15s,box-shadow .15s,background .15s}
+.cx-wrap.m13w:not(.m13land) .cx-t input.m13d:hover{border-color:var(--ln2)}
+.cx-wrap.m13w:not(.m13land) .cx-t input.m13d:focus{outline:0;border-color:var(--g2);background:var(--sf);box-shadow:0 0 0 3px color-mix(in srgb,var(--g2) 18%,transparent)}
+#main .m13w .cx-t td.ccel{outline-color:var(--g2)}
+.m13-grip:hover{color:var(--g2)}
+tr.m13-dt-b>td{box-shadow:inset 0 3px 0 var(--g2)}tr.m13-dt-a>td{box-shadow:inset 0 -3px 0 var(--g2)}
+.cx-wrap.m13w:not(.m13land) .cx-t .btn.m13-rb{border-radius:999px;padding:0 14px;transition:background .15s,border-color .15s}
+.cx-wrap.m13w:not(.m13land) .cx-t .btn.m13-rb:hover{border-color:var(--g2);background:color-mix(in srgb,var(--g) 8%,var(--sf))}
+.cx-wrap.m13w:not(.m13land) .cx-t .btn.m13-rb.x:hover{border-color:#e7b3ae}
+
+.cx-wrap.m13w:not(.m13land) .m13-ent h3{margin:0 0 12px!important;font:600 19px 'Playfair Display',Georgia,serif;color:var(--h);letter-spacing:.2px}
+.cx-wrap.m13w:not(.m13land) .m13-ent h3::after{content:"";display:block;width:40px;height:2px;margin-top:9px;border-radius:2px;background:var(--au)}
+.cx-wrap.m13w:not(.m13land) .m13-ent .cx-t:not(.gnE-t){border-radius:12px;overflow:hidden}
+.cx-wrap.m13w:not(.m13land) .m13-ent .cx-t:not(.gnE-t) thead th{background:color-mix(in srgb,var(--g) 9%,var(--sf));color:var(--h);font-size:11px;letter-spacing:1.3px;text-transform:uppercase;padding:12px 14px;border-bottom:2px solid var(--au)}
+.cx-wrap.m13w:not(.m13land) .m13-ent .cx-t:not(.gnE-t) tfoot td{background:color-mix(in srgb,var(--g) 9%,var(--sf));border-top:2px solid var(--au);font-weight:700}
+}
 </style>
 <style id="evx-elegant">
 /* Employee Evaluation page: quieter, more refined layout */
