@@ -15176,7 +15176,7 @@ const PRXI={sum:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const prxLab=l=>String(l).replace(/^\s*period\s*:?\s*/i,'');
 function drawList(){
  const L=S.list||[],has=L.length>0;
- let h=`<div class="prp"><div class="prp-hd x"><div class="prpx-ttl"><span class="prpx-eb">Payroll · Payslip returns</span><h1>Payroll Repairs</h1><span class="sub" style="margin:0">Mark each payslip per cutoff</span></div><div class="prpx-tb">${has?`<button class="btn o" onclick="prpSum()" title="All cutoffs: who has and has not returned the payslip">${PRXI.sum}Summary</button>`:''}${(has&&canEx())?`<button class="btn o" onclick="prpExAll()" title="One Excel with every cutoff, including who has not returned the payslip yet">${PRXI.dl}Export all cutoffs</button>`:''}${(has&&cUp())?`<button class="btn o" onclick="prpRescanAll()" title="Read the saved Excel of every cutoff again and add the names that were left out (no rate, with gross). Existing ticks are kept.">Fix missing names</button>`:''}${cUp()?`<button class="btn pri" onclick="prpPick()">${PRXI.up}Upload Excel</button>`:''}</div></div>`;
+ let h=`<div class="prp"><div class="prp-hd x"><div class="prpx-ttl"><span class="prpx-eb">Payroll · Payslip returns</span><h1>Payroll Repairs</h1><span class="sub" style="margin:0">Mark each payslip per cutoff</span></div><div class="prpx-tb">${has?`<button class="btn o" onclick="prpSum()" title="All cutoffs: who has and has not returned the payslip">${PRXI.sum}Summary</button>`:''}${(has&&canEx())?`<button class="btn o" onclick="prpExAll()" title="One Excel with every cutoff, including who has not returned the payslip yet">${PRXI.dl}Export all cutoffs</button>`:''}${(has&&cUp())?``:''}${cUp()?`<button class="btn pri" onclick="prpPick()">${PRXI.up}Upload Excel</button>`:''}</div></div>`;
  if(S.err){h+=noTbl()?setupBox():`<div class="prp-box bad">Could not load the history: ${esc(S.err)} <button class="btn o sm" onclick="prp()">Try again</button></div>`}
  else if(!has){h+=`<div class="prp-empty"><div class="ic">🗂️</div>No payroll Excel uploaded yet.<br>${cUp()?'Press <b>Upload Excel</b> to start.':'Ask the Creator to upload one.'}</div>`}
  else{
@@ -15189,7 +15189,7 @@ function drawList(){
   <div class="prpx-sl">Cutoff history <b>${L.length}</b></div><div class="prpx-gl">`;
   const C=2*Math.PI*28;
   h+=L.map(r=>{const n=+r.n||0,m=+r.marked||0,pc=n?Math.min(100,Math.round(100*m/n)):0,done=n>0&&m>=n,st=done?'done':(m>0?'prog':'new'),I=esc(r.id);
-   return`<article class="prpx-cd s-${st}">
+   return`<article class="prpx-cd s-${st}" tabindex="0" title="Right-click para sa options, double-click para buksan">
    <div class="prpx-rg"><svg viewBox="0 0 66 66"><circle class="t" cx="33" cy="33" r="28"/><circle class="f" cx="33" cy="33" r="28" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-pc/100)).toFixed(2)}"/></svg><b>${pc}<small>%</small></b></div>
    <div class="prpx-mn"><div class="prpx-tt"><h3>${esc(prxLab(r.label))}</h3><span class="prpx-bd">${done?'Complete':(m>0?'In progress':'Not started')}</span></div>
     ${r.dept?`<div class="prpx-dp">${esc(r.dept)}</div>`:''}
@@ -16768,4 +16768,72 @@ html[data-theme=dark] #main:has(#atsb) .sx-d.on .ic{background:#ffffff1f}
 
 /* elegant, readable employee names in the Attendance table */@media screen{table.at tr.atrw td.sn b.atnm{display:block;font:700 14.5px/1.35 'Lora',Georgia,'Times New Roman',serif!important;letter-spacing:.45px;color:var(--h);font-variant-numeric:lining-nums}table.at tr.atrw td.sn b.atnm .atns{font-weight:700}table.at tr.atrw td.sn b.atnm .atng{font-weight:700;color:var(--h)}html[data-theme=dark] table.at tr.atrw td.sn b.atnm{color:#eef3fb}html[data-theme=dark] table.at tr.atrw td.sn b.atnm .atng{color:#eef3fb}#main tr.atrw.ahl>td.sn b.atnm,#main tr.atrw.ahl>td.sn b.atnm .atng{color:#1b1b1b}}
 </style>
+<style id="prp-readable">
+/* Payroll Repairs: mas malinaw na font (Lora + DM Sans), mas malaki at mas matingkad ang maliliit na text */
+.prp-hd.x,.prpx-ov,.prpx-sl,.prpx-gl{font-family:'DM Sans','Segoe UI',Arial,sans-serif!important;-webkit-font-smoothing:antialiased}
+.prp-hd.x h1,.prpx-tt h3{font-family:'Lora',Georgia,serif!important;font-weight:700!important;letter-spacing:0!important}
+.prpx-tt h3{font-size:22px!important}
+.prpx-ov .v,.prpx-nm b,.prpx-rg b,.prpx-rg b small{font-family:'DM Sans','Segoe UI',Arial,sans-serif!important;font-weight:700!important;font-variant-numeric:lining-nums tabular-nums}
+.prpx-eb,.prpx-ov .k,.prpx-sl,.prpx-dp,.prpx-bd,.prpx-nm span{text-transform:none!important;letter-spacing:.1px!important;font-family:'DM Sans','Segoe UI',Arial,sans-serif!important;font-weight:600!important;font-size:13px!important}
+.prpx-dp{text-transform:capitalize!important;color:#8a6a1c!important}
+.prp-hd.x .sub,.prpx-ov .h,.prpx-mt,.prpx-pg span{font-size:14px!important}
+.prp-hd.x .sub,.prpx-sl,.prpx-mt,.prpx-pg span,.prpx-nm span{color:var(--ink2,#2f3b52)!important}
+.prpx-ov .h{color:#e4ebf7!important}
+.prpx-mt svg{opacity:1}
+html[data-theme=dark] .prpx-dp{color:#e3c778!important}
+.prpx-cd{cursor:pointer;-webkit-user-select:none;user-select:none}
+.prpx-cd:focus-visible{outline:2px solid #c2a257;outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.prpx-cd{grid-template-columns:auto minmax(0,1fr) auto!important}.prpx-cd .prpx-act{display:none!important}}
+/* kulay: sumusunod sa theme ng app */
+.prpx-ov{background:linear-gradient(120deg,color-mix(in srgb,var(--g) 85%,#000) 0%,var(--g) 55%,var(--g2) 100%)!important;box-shadow:0 18px 40px -26px var(--g)!important}
+.prpx-ov::before{background:radial-gradient(420px 180px at 92% -20%,color-mix(in srgb,var(--au) 30%,transparent),transparent 70%)!important}
+.prpx-ov .k,.prpx-ov .v small{color:color-mix(in srgb,var(--au) 40%,#fff)!important}
+.prpx-ov .ob i{background:linear-gradient(90deg,var(--au),color-mix(in srgb,var(--au) 55%,#fff))!important}
+.prp-hd.x::after{background:var(--au)!important}
+.prpx-eb,.prpx-dp,html[data-theme=dark] .prpx-dp{color:color-mix(in srgb,var(--au) 65%,var(--ink))!important}
+.prp-hd.x h1,.prpx-tt h3,.prpx-rg b,.prpx-sl b,.prpx-act .btn.o{color:var(--h)!important}
+.prpx-sl b{background:var(--soft)!important}
+.prpx-tb .btn.pri,.prpx-act .btn.go{background:var(--g)!important;border-color:var(--g)!important;color:#fff!important;box-shadow:0 6px 14px -8px var(--g)!important}
+.prpx-tb .btn.pri:hover,.prpx-act .btn.go:hover{background:var(--g2)!important}
+.prpx-tb .btn.o:hover,.prpx-act .btn.o:hover,.prpx-cd:focus-visible{border-color:var(--au)!important;outline-color:var(--au)}
+.prpx-cd:not(.s-done):not(.s-new){--ac:var(--au)}
+.prpx-cd:not(.s-done):not(.s-new) .prpx-bd{background:color-mix(in srgb,var(--au) 16%,var(--sf))!important;color:color-mix(in srgb,var(--au) 60%,var(--ink))!important}
+</style>
+<script id="prp-rctx">
+/* Right-click sa cutoff card: Open, Excel, Delete. Double-click o Enter: Open. */
+(function(){
+ var M=null;
+ function close(){if(M){M.remove();M=null}}
+ function card(t){return t&&t.closest?t.closest('.prpx-cd'):null}
+ function openCard(c){var b=c.querySelector('.prpx-act .go');if(b)b.click()}
+ function show(c,x,y){
+  close();
+  M=document.createElement('div');M.id='rctx';M.setAttribute('role','menu');
+  var h=document.createElement('div');h.className='ch';h.innerHTML='<div class="cn"><b></b><small></small></div>';
+  h.querySelector('b').textContent=(c.querySelector('h3')||{}).textContent||'Cutoff';
+  h.querySelector('small').textContent=(c.querySelector('.prpx-dp')||{}).textContent||'Options';
+  M.appendChild(h);
+  c.querySelectorAll('.prpx-act button').forEach(function(b){
+   var del=b.getAttribute('aria-label')==='Delete',it=document.createElement('button');
+   it.type='button';it.className='ci'+(del?' dl':'');it.setAttribute('role','menuitem');
+   var s=b.querySelectorAll('svg'),ic=b.classList.contains('go')?'':(s[0]?s[0].outerHTML:'');
+   if(b.classList.contains('go'))ic=s[0]?s[0].outerHTML:'';
+   it.innerHTML=ic+'<span><b>'+(del?'Delete':b.classList.contains('go')?'Open':'Excel')+'</b></span>';
+   it.onclick=function(e){e.stopPropagation();close();b.click()};
+   M.appendChild(it)});
+  document.body.appendChild(M);
+  M.style.left=Math.max(8,Math.min(x,innerWidth-M.offsetWidth-8))+'px';
+  M.style.top=Math.max(8,Math.min(y,innerHeight-M.offsetHeight-8))+'px';
+  var f=M.querySelector('.ci');if(f)f.focus({preventScroll:true})}
+ document.addEventListener('contextmenu',function(e){
+  var c=card(e.target);if(!c){close();return}
+  e.preventDefault();var r=c.getBoundingClientRect();show(c,e.clientX||r.left+40,e.clientY||r.top+40)});
+ document.addEventListener('dblclick',function(e){var c=card(e.target);if(c&&!e.target.closest('button'))openCard(c)});
+ document.addEventListener('click',function(e){if(M&&!M.contains(e.target))close()},true);
+ document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')close();
+  else if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('prpx-cd'))openCard(e.target)});
+ addEventListener('scroll',close,true);addEventListener('resize',close);addEventListener('blur',close);
+})();
+</script>
 </body></html>
