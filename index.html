@@ -3156,9 +3156,15 @@ const HI={on:hic('<circle cx="12" cy="12" r="2.2"/><path d="M7.8 7.8a6 6 0 0 0 0
  inc:hic('<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>'),
   nw:hic('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'),
   bell:hic('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')};
+function greetName(n){n=String(n||'').trim();if(!n)return n;var c=n.indexOf(',')>-1,g=c?n.split(',').slice(1).join(' ').trim():n,w=g.split(/\s+/).filter(Boolean);
+ while(w.length>1&&/^(jr|sr|ii|iii|iv)\.?$/i.test(w[w.length-1]))w.pop();
+ if(c){if(w.length>1)w.pop()}else w=w.slice(0,1);
+ var t=w.join(' ');
+ if(t&&(t===t.toUpperCase()||t===t.toLowerCase()))t=t.toLowerCase().replace(/(^|[\s-])([a-zñ])/g,function(m,x,y){return x+y.toUpperCase()});
+ return t||n}
 function dHero(){const h=new Date().getHours(),g=h>=5&&h<12?'Good morning':h>=12&&h<18?'Good afternoon':'Good evening';
  const un=myName(),dt=new Date().toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
- return `<div class="dh"><p class="dd">${esc(dt)}</p><h1>${g}, ${esc(un)}</h1><p class="sub">Signed in as <b>${esc(un)}</b>${roleLbl()?' · '+esc(roleLbl()):''}</p><p class="sub" style="margin-top:4px">\u{1F504} Last sync with Supabase: <b id="synct">${esc(syncTxt())}</b></p></div>`}
+ return `<div class="dh"><p class="dd">${esc(dt)}</p><h1>${g}, ${esc(greetName(un))}</h1>${roleLbl()?`<p class="sub">Signed in as <b>${esc(roleLbl())}</b></p>`:''}<p class="sub" style="margin-top:4px">\u{1F504} Last sync with Supabase: <b id="synct">${esc(syncTxt())}</b></p></div>`}
 // ===== Dashboard: incomplete requirements + newly hired =====
 const REQF=[['sss','SSS'],['pagibig','Pag-IBIG'],['philhealth','PhilHealth']]; // add ['tin','TIN'] here to also require the TIN
 const reqBlank=v=>{v=String(v==null?'':v).trim();return !v||/^(none|n\/?a|na|wala|-+|\u2014+)$/i.test(v)};
@@ -11150,7 +11156,7 @@ function mgHistHtml(){
 </script>
 <script>
 /* build 11-17-c: the first time this build is opened, clear the old saved copy of the app (service worker + cache) and reload once, so the newest index.html is the one that runs */
-(function(){var B='12-09-chatdock';try{if(localStorage.getItem('hrdBuild')===B)return;localStorage.setItem('hrdBuild',B);if(sessionStorage.getItem('hrdRl'))return;sessionStorage.setItem('hrdRl','1');if(!(navigator.serviceWorker&&location.protocol.indexOf('http')===0))return;navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){return window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0}).then(function(){location.reload()}).catch(function(){})}catch(e){}})();
+(function(){var B='12-14-signedrole';try{if(localStorage.getItem('hrdBuild')===B)return;localStorage.setItem('hrdBuild',B);if(sessionStorage.getItem('hrdRl'))return;sessionStorage.setItem('hrdRl','1');if(!(navigator.serviceWorker&&location.protocol.indexOf('http')===0))return;navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){return window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0}).then(function(){location.reload()}).catch(function(){})}catch(e){}})();
 </script>
 <script>
 if(location.protocol.indexOf('http')===0&&(function(){try{return !!navigator.serviceWorker}catch(e){return false}})()){
