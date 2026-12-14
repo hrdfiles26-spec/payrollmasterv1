@@ -15176,7 +15176,7 @@ const PRXI={sum:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const prxLab=l=>String(l).replace(/^\s*period\s*:?\s*/i,'');
 function drawList(){
  const L=S.list||[],has=L.length>0;
- let h=`<div class="prp"><div class="prp-hd x"><div class="prpx-ttl"><span class="prpx-eb">Payroll · Payslip returns</span><h1>Payroll Repairs</h1><span class="sub" style="margin:0">Mark each payslip per cutoff</span></div><div class="prpx-tb">${has?`<button class="btn o" onclick="prpSum()" title="All cutoffs: who has and has not returned the payslip">${PRXI.sum}Summary</button>`:''}${(has&&canEx())?`<button class="btn o" onclick="prpExAll()" title="One Excel with every cutoff, including who has not returned the payslip yet">${PRXI.dl}Export all cutoffs</button>`:''}${cUp()?`<button class="btn pri" onclick="prpPick()">${PRXI.up}Upload Excel</button>`:''}</div></div>`;
+ let h=`<div class="prp"><div class="prp-hd x"><div class="prpx-ttl"><span class="prpx-eb">Payroll · Payslip returns</span><h1>Payroll Repairs</h1><span class="sub" style="margin:0">Mark each payslip per cutoff</span></div><div class="prpx-tb">${has?`<button class="btn o" onclick="prpSum()" title="All cutoffs: who has and has not returned the payslip">${PRXI.sum}Summary</button>`:''}${(has&&canEx())?`<button class="btn o" onclick="prpExAll()" title="One Excel with every cutoff, including who has not returned the payslip yet">${PRXI.dl}Export all cutoffs</button>`:''}${(has&&cUp())?`<button class="btn o" onclick="prpRescanAll()" title="Read the saved Excel of every cutoff again and add the names that were left out (no rate, with gross). Existing ticks are kept.">Fix missing names</button>`:''}${cUp()?`<button class="btn pri" onclick="prpPick()">${PRXI.up}Upload Excel</button>`:''}</div></div>`;
  if(S.err){h+=noTbl()?setupBox():`<div class="prp-box bad">Could not load the history: ${esc(S.err)} <button class="btn o sm" onclick="prp()">Try again</button></div>`}
  else if(!has){h+=`<div class="prp-empty"><div class="ic">🗂️</div>No payroll Excel uploaded yet.<br>${cUp()?'Press <b>Upload Excel</b> to start.':'Ask the Creator to upload one.'}</div>`}
  else{
@@ -15203,6 +15203,7 @@ function drawList(){
 /* ---------- the checklist of one cutoff ---------- */
 window.prpOpen=async id=>{
  await flush();$('main').innerHTML='<h1>Payroll Repairs</h1><p class="sub">Loading…</p>';
+ if(cUp()){try{const k='prp_rs1_'+id;if(!localStorage.getItem(k)){await prpRescanOne(id);localStorage.setItem(k,'1')}}catch(e){}}
  try{const r=await api(TB+'?id=eq.'+enc(id)+'&select=id,label,dept,fname,n,marked,has_file,data,marks,up_by,up_at',{_quiet:true});const x=Array.isArray(r)&&r[0];if(!x)throw new Error('This cutoff was not found (maybe it was deleted).');
   x.marks=x.marks||{};S.rec=x;S.q='';S.f='all';drawRec()}catch(e){toast('Could not open: '+((e&&e.message)||e));prp()}};
 const kOf=(si,ci,ni)=>si+'.'+ci+'.'+ni;
@@ -15245,6 +15246,27 @@ async function flush(){
  catch(err){ks.forEach(k=>{if(!(k in S.pend))S.pend[k]=ops[k]});const e=$('prpsv');if(e)e.textContent='⚠ Not saved yet, will retry';clearTimeout(S.tm);S.tm=setTimeout(flush,8000)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 window.prpBack=async()=>{await flush();prp()};
+/* ---------- fix OLD cutoffs: read the saved Excel again with the current reader and ADD the names that were left out (no Rate but with Gross). New names are appended at the END of their class, so every tick already made stays on the right person ---------- */
+function prpMerge(data,p){
+ let si=data.findIndex(d=>d.s===p.name);if(si<0)si=0;const D=data[si];if(!D)return 0;let add=0;
+ p.c.forEach(pc=>{let cl=D.c.find(c=>(c.g||'')===(pc.g||''));if(!cl){cl={g:pc.g,n:[]};D.c.push(cl)}
+  const have=new Map();cl.n.forEach(n=>have.set(n,(have.get(n)||0)+1));
+  pc.n.forEach(n=>{const k=have.get(n);if(k){if(k>1)have.set(n,k-1);else have.delete(n)}else{cl.n.push(n);add++}})});
+ return add}
+async function prpRescanOne(id){
+ const r=await fetch(SB_URL+TB+'?id=eq.'+enc(id)+'&select=file,fname,data',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SES.tok}}),j=await r.json(),x=Array.isArray(j)&&j[0];
+ if(!x||!x.file||!x.data)return 0;
+ const bin=atob(x.file),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ const sh=(await mgReadBook(u.buffer)).filter(s=>!s.hidden)[0];if(!sh)return 0;
+ const p=parseSheet(sh,x.fname);if(!p)return 0;
+ const data=JSON.parse(JSON.stringify(x.data)),add=prpMerge(data,p);
+ if(add){const n=data.reduce((t,s)=>t+s.c.reduce((a,c)=>a+c.n.length,0),0);
+  await api(TB+'?id=eq.'+enc(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({data:data,n:n,upd_at:new Date().toISOString()}),_noUndo:true})}
+ return add}
+window.prpRescanAll=async()=>{if(!cUp())return;const L=(S.list||[]).filter(r=>r.has_file);if(!L.length)return toast('No saved Excel files to re-read.');
+ let add=0,fx=0,bad=0;for(let i=0;i<L.length;i++){toast('Fixing missing names… '+(i+1)+' / '+L.length);
+  try{const a=await prpRescanOne(L[i].id);if(a){add+=a;fx++}try{localStorage.setItem('prp_rs1_'+L[i].id,'1')}catch(e){}}catch(e){bad++}}
+ toast(add?('✔ '+add+' missing name'+(add>1?'s':'')+' added in '+fx+' cutoff'+(fx>1?'s':'')+(bad?' · '+bad+' could not be read':'')):('No missing names found'+(bad?' · '+bad+' could not be read':'')));prp()};
 /* ---------- download / delete ---------- */
 window.prpDl=async id=>{try{const r=await fetch(SB_URL+TB+'?id=eq.'+enc(id)+'&select=file,fname',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SES.tok}}),j=await r.json(),x=Array.isArray(j)&&j[0];
  if(!x||!x.file)return toast('The Excel file was not kept (it was too big). The names are still saved.');
@@ -15262,7 +15284,7 @@ function parseSheet(sh,fname){
  if(!hr)return null;if(d)nc=1;
  const known=new Map();if(d)d.rows.forEach(x=>known.set(x.key,(known.get(x.key)||0)+1));
  const skip=/^((grand\s*)?total\b|sub\s*-?\s*total\b)|^(checked|approved|noted|certified|received|prepared)\b/i;
- let cls='',cnt=0,zero=0;const map=new Map();
+ let cls='',cnt=0,zero=0;const zn=[],clsSet=new Set();const map=new Map();
  /* only people who actually got paid: the pay columns (Payroll / Gross / Net / Total / Amount...) must have a number above zero. Blank or zero pay = left out */
  const nv=v=>typeof v==='number'?v:(typeof v==='string'&&/^\s*-?[\d,]*\.?\d+\s*$/.test(v)?parseFloat(v.replace(/,/g,'')):0);
  const PC=[];for(const c in G[hr]){const t=T(hr,+c).toLowerCase();if(+c!==nc&&/^(net|gross|total|payroll|salary|amount|pay\b|take|earn|wage)/.test(t)&&!/rate/.test(t))PC.push(+c)}
@@ -15270,16 +15292,16 @@ function parseSheet(sh,fname){
  const paid=r=>PC.length?PC.some(c=>nv(G[r]&&G[r][c])>0):(lc?nv(G[r]&&G[r][lc])>0:true);
  for(const r of rows){if(r<=hr)continue;const nm=T(r,nc);if(!nm)continue;if(/^prepared by/i.test(nm))break;if(skip.test(nm))continue;
   let num=0,oth=0;for(const c in G[r]){if(+c===nc)continue;const v=G[r][c];if(typeof v==='number')num++;if(v!==''&&v!=null)oth++}
-  let emp;if(d){const key=mgKey(nm),k=known.get(key);emp=!!k;if(k){if(k>1)known.set(key,k-1);else known.delete(key)}}else emp=num>0;
-  if(emp){if(!paid(r))zero++;else{const g=(cc?T(r,cc):'')||cls;let o=map.get(g);if(!o){o={g:g,n:[]};map.set(g,o)}o.n.push(nm);cnt++}}
-  else if(num===0&&nm.length<=50&&!/^(payroll|cut\s*-?\s*off|period)/i.test(nm))cls=nm}
+  let emp;if(d){const key=mgKey(nm),k=known.get(key);emp=!!k;if(k){if(k>1)known.set(key,k-1);else known.delete(key)}else if(num>0&&paid(r)&&!/total/i.test(nm)&&!clsSet.has(key))emp=true/* no Rate but has Gross/Payroll: the Monthly Gross reader skips these (it needs a rate), here they still count */}else emp=num>0;
+  if(emp){if(!paid(r)){zero++;zn.push(nm)}else{const g=(cc?T(r,cc):'')||cls;let o=map.get(g);if(!o){o={g:g,n:[]};map.set(g,o)}o.n.push(nm);cnt++}}
+  else if(num===0&&nm.length<=50&&!/^(payroll|cut\s*-?\s*off|period)/i.test(nm)){cls=nm;clsSet.add(mgKey(nm))}}
  if(!cnt)return null;
  let label=d&&d.label||'';if(!label){for(const r of rows){if(r>8)break;for(const c in G[r]){const m=/^period\s*:?\s*(.+)$/i.exec(T(r,+c));if(m){label=m[1].trim().toUpperCase();break}}if(label)break}}
  if(!label){for(const t of[sh.name,String(fname||'').replace(/\.[a-z0-9]+$/i,'').replace(/_/g,' ')]){const m=MG_RANGE.exec(t);if(m){label=m[0].replace(/\s+/g,' ').trim().toUpperCase();break}}}
  if(!label)label=String(fname||'').replace(/\.[a-z0-9]+$/i,'').replace(/_/g,' ').trim();
  let ttl='';for(const r of rows){if(r>8)break;for(const c in G[r]){const m=/^payroll\s*[-\u2013]\s*(.+)$/i.exec(T(r,+c));if(m){ttl=m[1].trim().toUpperCase();break}}if(ttl)break}
  const dept=ttl||(d&&d.dept&&mgDeptClean(d.dept))||mgDeptFromFile(fname)||String(sh.name||'').toUpperCase();
- return{name:sh.name,dept,label,c:[...map.values()],n:cnt,z:zero}}
+ return{name:sh.name,dept,label,c:[...map.values()],n:cnt,z:zero,zn:zn}}
 /*PRPSTRIP_BEGIN*/
 /* ---------- keep ONLY the first sheet of the uploaded Excel: the other sheets (payslips etc.) are left out; formats + formulas stay exactly as uploaded ---------- */
 const zCrcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -15365,7 +15387,7 @@ function drawUp(){
  const U=S.up,d=ovl('prpup');d.onclick=null;
  d.innerHTML=`<div class="prp-md"><h2>Upload payroll Excel</h2><div class="sub" style="margin:0 0 10px">${esc(U.f.name)} · check what was found, then save it to the history.</div>
  <label style="font-weight:600;font-size:13px">Cutoff</label><input id="prpul" class="fi" style="width:100%;margin:4px 0 8px" value="${esc(U.label)}">
- <table><thead><tr><th></th><th>Sheet</th><th>Farm / department</th><th>Names</th><th>Classes</th></tr></thead><tbody>${U.P.map((p,i)=>`<tr><td><input type="checkbox" id="prpus${i}" checked></td><td>${esc(p.name)}</td><td><input class="fi" id="prpud${i}" style="width:100%" value="${esc(p.dept)}"></td><td>${p.n}${p.z?`<div style="font-size:11px;color:var(--mu,#66738a)">${p.z} with no pay left out</div>`:''}</td><td style="font-size:12px;color:var(--mu,#66738a)">${p.c.length} · ${esc(p.c.map(x=>x.g||'No class').slice(0,6).join(', '))}${p.c.length>6?'…':''}</td></tr>`).join('')}</tbody></table>
+ <table><thead><tr><th></th><th>Sheet</th><th>Farm / department</th><th>Names</th><th>Classes</th></tr></thead><tbody>${U.P.map((p,i)=>`<tr><td><input type="checkbox" id="prpus${i}" checked></td><td>${esc(p.name)}</td><td><input class="fi" id="prpud${i}" style="width:100%" value="${esc(p.dept)}"></td><td>${p.n}${p.z?`<div style="font-size:11px;color:var(--mu,#66738a)" title="${esc((p.zn||[]).join(', '))}">${p.z} with no pay left out${(p.zn&&p.zn.length)?': '+esc(p.zn.slice(0,5).join(', '))+(p.zn.length>5?'…':''):''}</div>`:''}</td><td style="font-size:12px;color:var(--mu,#66738a)">${p.c.length} · ${esc(p.c.map(x=>x.g||'No class').slice(0,6).join(', '))}${p.c.length>6?'…':''}</td></tr>`).join('')}</tbody></table>
  <div class="sub" style="margin:10px 0 0;font-size:12.5px">${(()=>{const FB=U.out?U.out.buf:(U.nsh>1?null:U.buf);if(!FB)return'⚠ A copy with only the first sheet could not be made from this file, so only the names are saved. The other sheets are NOT kept.';const kb=Math.max(1,Math.round(FB.byteLength/1024))+' KB';if(FB.byteLength>MAXF)return'⚠ This file is bigger than 2.5 MB: only the names are saved, the Excel itself is not kept.';if(U.out)return'A copy of the <b>first sheet only</b> (“'+esc(U.P[0].name)+'”) is saved in the history ('+kb+'). The other '+U.out.dropped.length+' sheet'+(U.out.dropped.length>1?'s are':' is')+' left out. When you download it, it looks the same as the one you uploaded and the formulas are kept.'+(U.out.fx?' <span style="color:#8a6a1c">'+U.out.fx+' formula'+(U.out.fx>1?'s':'')+' that pointed to the left-out sheets show their last value instead.</span>':'');return'The Excel file is saved in the history too (you can download it again).'})()}</div>
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn o" onclick="prpUpX()">Cancel</button><button class="btn ok" id="prpusv" onclick="prpUpSave()">Save to history</button></div></div>`}
 window.prpUpX=()=>{S.up=null;const d=$('prpup');if(d)d.remove()};
