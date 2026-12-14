@@ -16837,6 +16837,21 @@ html[data-theme=dark] .prpx-dp{color:#e3c778!important}
   document.querySelectorAll('.row-sel').forEach(function(x){if(x!==r)mark(x,false)});
   mark(r,true)}
  ['click','contextmenu','focusin'].forEach(function(n){document.addEventListener(n,pick,true)});
+ /* Arrow up / down: ilipat ang selection. Hindi gagalaw habang nagta-type o bukas ang menu. */
+ window.addEventListener('keydown',function(e){
+  if((e.key!=='ArrowUp'&&e.key!=='ArrowDown')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable="true"],[role="menu"],.nmdd'))return;
+  if(document.querySelector('[role="menu"]#rctx,#cctx,.atctx'))return;
+  var cur=document.querySelector('.row-sel');if(!cur||!cur.getClientRects().length)return;
+  var box=cur.closest('table')||cur.parentNode;
+  var L=[].filter.call(box.querySelectorAll(Q),function(r){return item(r)===r&&r.getClientRects().length});
+  var i=L.indexOf(cur),n=L[i+(e.key==='ArrowDown'?1:-1)];
+  if(i<0)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!n)return;
+  mark(cur,false);mark(n,true);SEL=key(n);
+  if(n.hasAttribute('tabindex'))n.focus({preventScroll:true});else if(document.activeElement&&cur.contains(document.activeElement))document.activeElement.blur();
+  n.scrollIntoView({block:'nearest'})},true);
  new MutationObserver(function(){if(SEL!==null&&!wait){wait=true;requestAnimationFrame(paint)}}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
