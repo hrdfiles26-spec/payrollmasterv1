@@ -5610,7 +5610,8 @@ function pXls(){if(PV==='form'&&!pxCan('exp'))return pxNo();if(PV==='form'&&(!PP
   rows.forEach(rr=>{let h=17;list.forEach(c=>{const o=cells.get(ck(rr,c));if(o&&o.st.wrap&&typeof o.v==='string')h=Math.max(h,wrapH(o.v,wd[c]/((o.st.sz||10)*XK/11*.9)))});hts[rr]=h});
   let hl=1;list.forEach(c=>{const o=cells.get(ck(HR+1,c));if(o&&o.v)hl=Math.max(hl,Math.ceil((wrapH(o.v,wd[c]/(9*XK/11))-4)/13))});hts[HR+1]=Math.max(32,hl*13+6);
   for(let i=0;i<cols.length;){const g=cols[i].g;let j=i+1;if(g){while(j<cols.length&&cols[j].g===g)j++;const o=cells.get(ck(HR,3+i));let w=0;for(let q=i;q<j;q++)w+=wd[3+q];if(o&&o.v)hts[HR]=Math.max(hts[HR],Math.ceil((wrapH(o.v,w/(9*XK/11))-4)/13)*13+6)}i=j}}
- {const SR=smVals();if(SR){const RC=NC,CC=NC-1,DC=NC-2,l1=NC-3;let l0=l1,lw=wd[l1]||11;while(l0>3&&lw<40){l0--;lw+=wd[l0]||11}let d1=l0-1,d0=d1,dw=wd[d1]||11;while(d0>2&&dw<14){d0--;dw+=wd[d0]||11}const sx0=d0,sl0={sz:10,col:INK,bl:GRID,br:GRID,bt:GRID,bb:GRID,v:'center'},rmS={sz:10,col:'FF66738A',v:'center',h:'left'},rk=k=>{try{return smRK(k)||''}catch(e){return''}};
+ let SB=null;
+ {const SR=smVals();if(SR){const RC=NC,CC=NC-1,DC=NC-2,l1=NC-3;let l0=l1,lw=wd[l1]||11;while(l0>3&&lw<40){l0--;lw+=wd[l0]||11}let d1=l0-1,d0=d1,dw=wd[d1]||11;while(d0>2&&dw<14){d0--;dw+=wd[d0]||11}SB={s:r+1,d0,m:merges.length};const sx0=d0,sl0={sz:10,col:INK,bl:GRID,br:GRID,bt:GRID,bb:GRID,v:'center'},rmS={sz:10,col:'FF66738A',v:'center',h:'left'},rk=k=>{try{return smRK(k)||''}catch(e){return''}};
   const row=(lab,labSt,dv,cv,rem,vs)=>{r++;hts[r]=Math.max(hts[r]||0,18);put(r,d0,l1,lab,{...sl0,...labSt});put(r,DC,DC,dv,{...sl0,...vs,nf:PESO,h:'right'});put(r,CC,CC,cv,{...sl0,...vs,nf:PESO,h:'right'});put(r,RC,RC,rem,rmS)};
   r++;
   if(smFM()){const bd={bl:'thin:FF000000',br:'thin:FF000000',bt:'thin:FF000000',bb:'thin:FF000000'},fs={sz:10,col:'FF000000',v:'center',...bd},RED='FFC00000';
@@ -5640,6 +5641,7 @@ function pXls(){if(PV==='form'&&!pxCan('exp'))return pxNo();if(PV==='form'&&(!PP
     put(rr,l0,l1,q.l||'',{...fx,b:1,h:'center',wrap:1,...(q.hl?{fill:'FFE6B8B7'}:{})});put(rr,DC,DC,smxNum(q.d),{...fx,nf:PESO,h:'right'});put(rr,CC,CC,smxNum(q.c),{...fx,nf:PESO,h:'right'})});
    r=r0+n-1}}
  }}
+ if(SB){SB.e=r;SB.me=merges.length}
  /* v700: the SUMMARY is also computed with real Excel formulas, so it shows how each amount was taken from the payroll table above
     (Salaries = Total + Tax + SSS + PhilHealth + Pag-IBIG of the people in that line; SSP / Tax / Deductions = the same columns; Bank = Debit - Credit; ATM / COOP / Deductions = TOTAL row).
     Broiler hatian (Salary division) is written as + / - amounts inside the formula and explained in the Remarks column.
@@ -5738,6 +5740,16 @@ function pXls(){if(PV==='form'&&!pxCan('exp'))return pxNo();if(PV==='form'&&(!PP
  const atSheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${hasO?'D':'C'}${atr}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${(w=>`<col min="1" max="1" width="${w[0]}" customWidth="1"/><col min="2" max="2" width="${w[1]}" customWidth="1"/><col min="3" max="3" width="${w[2]}" customWidth="1"/>${hasO?`<col min="4" max="4" width="${w[3]||12}" customWidth="1"/>`:''}`)(atmW(atM))}</cols><sheetData>${atR.join('')}</sheetData><pageMargins left="0.15" right="0.15" top="0.2" bottom="0.2" header="0" footer="0"/><pageSetup paperSize="14" orientation="portrait" fitToWidth="1" fitToHeight="1"/></worksheet>`
  let xbX=null;if(XB2){const rx=[];for(let rr=1;rr<=XB2.last;rr++){const cs=[];for(let c=1;c<=4;c++){const o=XB2.cells.get(ck(rr,c));if(!o)continue;const ref=pColL(c)+rr,st=xi(o.st);cs.push(o.v===undefined?`<c r="${ref}" s="${st}"/>`:typeof o.v==='number'?`<c r="${ref}" s="${st}"><v>${o.v}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${esc(o.v)}</t></is></c>`)}if(cs.length||XB2.hts[rr])rx.push(`<row r="${rr}"${XB2.hts[rr]?` ht="${XB2.hts[rr]}" customHeight="1"`:''}>${cs.join('')}</row>`)}
  xbX='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="34" customWidth="1"/><col min="2" max="2" width="13" customWidth="1"/><col min="3" max="3" width="15" customWidth="1"/><col min="4" max="4" width="15" customWidth="1"/></cols><sheetData>${rx.join('')}</sheetData>${XB2.merges.length?`<mergeCells count="${XB2.merges.length}">${XB2.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<printOptions horizontalCentered="1"/><pageMargins left="0.15" right="0.15" top="0.2" bottom="0.2" header="0" footer="0"/><pageSetup paperSize="14" orientation="portrait" fitToWidth="1" fitToHeight="1"/></worksheet>`}
+ /* "Summary" na sariling sheet: hindi gumagalaw kahit mag-hide ng column o row sa Payroll sheet. Ang mga halaga ay naka-link sa Payroll sheet. */
+ let smX=null;if(SB&&SB.e>=SB.s){const rx=[],mg=[],d0=SB.d0,n=NC-d0+1,at=rr=>rr-SB.s+3,
+   colN=t=>[...t].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0),txt=v=>`t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+  rx.push(`<row r="1" ht="24" customHeight="1"><c r="A1" s="${xi({sz:14,b:1,col:NAVY})}" ${txt('SUMMARY · '+PF+' · '+pLab())}</row>`);
+  for(let rr=SB.s;rr<=SB.e;rr++){const cs=[];for(let c=d0;c<=NC;c++){const o=cells.get(ck(rr,c));if(!o)continue;const ref=pColL(c-d0+1)+at(rr),st=xi({...o.st,sz:Math.round((o.st.sz||10)*XK*2)/2});
+     cs.push(o.v===undefined?`<c r="${ref}" s="${st}"/>`:typeof o.v==='number'?`<c r="${ref}" s="${st}"><f>Payroll!${pColL(HRm(c))}${rr}</f><v>${o.v}</v></c>`:`<c r="${ref}" s="${st}" ${txt(o.v)}`)}
+   const ht=hts[rr]?Math.round(hts[rr]*XK*10)/10:0;if(cs.length||ht)rx.push(`<row r="${at(rr)}"${ht?` ht="${ht}" customHeight="1"`:''}>${cs.join('')}</row>`)}
+  merges.slice(SB.m,SB.me).forEach(m=>{const q=m.split(':').map(x=>{const k=x.match(/^([A-Z]+)(\d+)$/),c=VR[colN(k[1])]-d0+1;return pColL(c)+at(+k[2])});mg.push(q.join(':'))});
+  const cl=Array.from({length:n},(_,i)=>{const c=d0+i,w=Math.max(wd[c]||11,c===NC?36:c>=NC-2?17:11);return`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`}).join('');
+  smX='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cl}</cols><sheetData>${rx.join('')}</sheetData>${mg.length?`<mergeCells count="${mg.length}">${mg.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<printOptions horizontalCentered="1"/><pageMargins left="0.2" right="0.2" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="14" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`}
  const fontX=fonts.map(k=>{const [n,z,b,c]=k.split('|');return`<font>${+b?'<b/>':''}<sz val="${z}"/><color rgb="${c}"/><name val="${n}"/></font>`}).join(''),
   fillX=fills.map((f,i)=>i<2?`<fill><patternFill patternType="${f}"/></fill>`:`<fill><patternFill patternType="solid"><fgColor rgb="${f}"/><bgColor indexed="64"/></patternFill></fill>`).join(''),
   side=(n,t)=>{if(!t)return`<${n}/>`;const [s,c]=t.split(':');return`<${n} style="${s}"><color rgb="${c}"/></${n}>`},
@@ -5752,11 +5764,11 @@ function pXls(){if(PV==='form'&&!pxCan('exp'))return pxNo();if(PV==='form'&&(!PP
   colsX=wd.slice(1,TC+1).map((_,i)=>{const rc=i+1,w=wd[VR[rc]];return`<col min="${rc}" max="${rc}" width="${w}" customWidth="1"${HIDR.has(rc)?' hidden="1" outlineLevel="1"':HIDR.has(rc-1)?' collapsed="1"':''}/>`}).join('')+(HIDR.has(TC)?`<col min="${TC+1}" max="${TC+1}" width="11" customWidth="1" collapsed="1"/>`:''),
   sheet=H+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr>${HXC.length?'<outlinePr summaryRight="1"/>':''}</sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"${HXC.length?' outlineLevelCol="1"':''}/><cols>${colsX}</cols><sheetData>${rowsX.join('')}</sheetData><mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.1" right="0.1" top="0.15" bottom="0.15" header="0" footer="0"/><pageSetup paperSize="${paper}" scale="${pScale}" orientation="landscape"/>${xbBrk?`<rowBreaks count="1" manualBreakCount="1"><brk id="${xbBrk}" max="16383" man="1"/></rowBreaks>`:''}${lg?'<drawing r:id="rId1"/>':''}</worksheet>`,
   RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships',
-  files=[{name:'[Content_Types].xml',data:H+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>${xbX?'<Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>':''}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${lg?'<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':''}</Types>`},
+  files=[{name:'[Content_Types].xml',data:H+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>${smX?'<Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>':''}${xbX?'<Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>':''}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${lg?'<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':''}</Types>`},
   {name:'_rels/.rels',data:H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RT}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
-  {name:'xl/workbook.xml',data:H+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${RT}"><sheets><sheet name="Payroll" sheetId="1" r:id="rId1"/>${xbX?'<sheet name="Class Summary" sheetId="3" r:id="rId4"/>':''}<sheet name="ATM Accounts" sheetId="2" r:id="rId3"/></sheets>${HDI?`<definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">Payroll!$A$1:$${pColL(HRm(NC+(hasVC?1:0)))}$${lastR}</definedName></definedNames>`:''}<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`},
-  {name:'xl/_rels/workbook.xml.rels',data:H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RT}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${RT}/styles" Target="styles.xml"/><Relationship Id="rId3" Type="${RT}/worksheet" Target="worksheets/sheet2.xml"/>${xbX?`<Relationship Id="rId4" Type="${RT}/worksheet" Target="worksheets/sheet3.xml"/>`:''}</Relationships>`},
-  {name:'xl/styles.xml',data:styles},{name:'xl/worksheets/sheet1.xml',data:sheet},{name:'xl/worksheets/sheet2.xml',data:atSheet},...(xbX?[{name:'xl/worksheets/sheet3.xml',data:xbX}]:[])];
+  {name:'xl/workbook.xml',data:H+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${RT}"><sheets><sheet name="Payroll" sheetId="1" r:id="rId1"/>${smX?'<sheet name="Summary" sheetId="4" r:id="rId5"/>':''}${xbX?'<sheet name="Class Summary" sheetId="3" r:id="rId4"/>':''}<sheet name="ATM Accounts" sheetId="2" r:id="rId3"/></sheets>${HDI?`<definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">Payroll!$A$1:$${pColL(HRm(NC+(hasVC?1:0)))}$${lastR}</definedName></definedNames>`:''}<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`},
+  {name:'xl/_rels/workbook.xml.rels',data:H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RT}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${RT}/styles" Target="styles.xml"/><Relationship Id="rId3" Type="${RT}/worksheet" Target="worksheets/sheet2.xml"/>${xbX?`<Relationship Id="rId4" Type="${RT}/worksheet" Target="worksheets/sheet3.xml"/>`:''}${smX?`<Relationship Id="rId5" Type="${RT}/worksheet" Target="worksheets/sheet4.xml"/>`:''}</Relationships>`},
+  {name:'xl/styles.xml',data:styles},{name:'xl/worksheets/sheet1.xml',data:sheet},{name:'xl/worksheets/sheet2.xml',data:atSheet},...(xbX?[{name:'xl/worksheets/sheet3.xml',data:xbX}]:[]),...(smX?[{name:'xl/worksheets/sheet4.xml',data:smX}]:[])];
  if(lg){const cx=lw*PX,cy=lh*PX;let lc=0,lx=6;if(HDI){/* centre the letterhead picture over the table */let off=Math.max(0,Math.round((totW-lw)/2)),k=0;while(k<NC-1&&off>=pxw(wd[k+1])){off-=pxw(wd[k+1]);k++}lc=k;lx=off}if(0){const c0=Math.max(1,ta-2),span=[];let tot=0;for(let c=c0;c<ta;c++){span.push(pxw(wd[c]));tot+=pxw(wd[c])}let off=Math.max(0,tot-lw-8),k=0;while(k<span.length-1&&off>=span[k]){off-=span[k];k++}lc=c0-1+k;lx=off}
   files.push(...(0?[{name:'xl/drawings/vmlDrawing1.vml',data:`<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><o:shapelayout v:ext="edit"><o:idmap v:ext="edit" data="1"/></o:shapelayout><v:shapetype id="_x0000_t75" coordsize="21600,21600" o:spt="75" o:preferrelative="t" path="m@4@5l@4@11@9@11@9@5xe" filled="f" stroked="f"><v:stroke joinstyle="miter"/><v:formulas><v:f eqn="if lineDrawn pixelLineWidth 0"/><v:f eqn="sum @0 1 0"/><v:f eqn="sum 0 0 @1"/><v:f eqn="prod @2 1 2"/><v:f eqn="prod @3 21600 pixelWidth"/><v:f eqn="prod @3 21600 pixelHeight"/><v:f eqn="sum @0 0 1"/><v:f eqn="prod @6 1 2"/><v:f eqn="prod @7 21600 pixelWidth"/><v:f eqn="sum @8 21600 0"/><v:f eqn="prod @7 21600 pixelHeight"/><v:f eqn="sum @10 21600 0"/></v:formulas><v:path o:extrusionok="f" gradientshapeok="t" o:connecttype="rect"/><o:lock v:ext="edit" aspectratio="t"/></v:shapetype><v:shape id="CH" o:spid="_x0000_s1025" type="#_x0000_t75" style="position:absolute;margin-left:0;margin-top:0;width:${(HDI.w/2*.6).toFixed(2)}pt;height:${(HDI.h/2*.6).toFixed(2)}pt;z-index:1"><v:imagedata o:relid="rId1" o:title="Letterhead"/><o:lock v:ext="edit" rotation="t"/></v:shape></xml>`},{name:'xl/drawings/_rels/vmlDrawing1.vml.rels',data:H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RT}/image" Target="../media/logo.png"/></Relationships>`}]:[]),
   {name:'xl/worksheets/_rels/sheet1.xml.rels',data:H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RT}/drawing" Target="../drawings/drawing1.xml"/></Relationships>`},
@@ -16808,6 +16820,7 @@ html[data-theme=dark] .prpx-dp{color:#e3c778!important}
 #main tr.row-sel>td,body>div:not(#login) table tr.row-sel>td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--g) 16%,transparent),inset 0 2px 0 var(--g),inset 0 -2px 0 var(--g)!important}
 #main tr.row-sel>td:first-child,body>div:not(#login) table tr.row-sel>td:first-child{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--g) 16%,transparent),inset 5px 0 0 var(--g),inset 0 2px 0 var(--g),inset 0 -2px 0 var(--g)!important}
 .rq.row-sel,.grp .row-sel:not(tr){box-shadow:inset 5px 0 0 var(--g),inset 0 0 0 100vmax color-mix(in srgb,var(--g) 12%,transparent)!important}
+#main table tbody:has(>tr.row-sel)>tr.rowpick:not(.row-sel)>td{background-image:none!important;box-shadow:none!important}
 @media print{tr.row-sel>td,.rq.row-sel{box-shadow:none!important}}
 </style>
 <script id="row-sel">
@@ -16825,7 +16838,7 @@ html[data-theme=dark] .prpx-dp{color:#e3c778!important}
   if(!d)d=[].slice.call(r.children,0,3).map(function(c){var i=c.querySelector('input:not([type=checkbox]),select,textarea');return (i?i.value:c.textContent).trim()}).join('|');
   var h=document.querySelector('#main h1,#main h2');
   return (h?h.textContent.trim():'')+'#'+d}
- function mark(r,on){r.classList.toggle('row-sel',on);if(r.classList.contains('prpx-cd'))r.classList.toggle('prpx-sel',on)}
+ function mark(r,on){r.classList.toggle('row-sel',on);if(on){document.querySelectorAll('.rowpick').forEach(function(x){if(x!==r)x.classList.remove('rowpick')})}else r.classList.remove('rowpick');if(r.classList.contains('prpx-cd'))r.classList.toggle('prpx-sel',on)}
  function paint(){
   wait=false;var done=false;
   document.querySelectorAll(Q).forEach(function(r){
@@ -16840,7 +16853,7 @@ html[data-theme=dark] .prpx-dp{color:#e3c778!important}
  /* Arrow up / down: ilipat ang selection. Hindi gagalaw habang nagta-type o bukas ang menu. */
  window.addEventListener('keydown',function(e){
   if((e.key!=='ArrowUp'&&e.key!=='ArrowDown')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
-  if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable="true"],[role="menu"],.nmdd'))return;
+  if(e.target.closest&&e.target.closest('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable="true"],[role="menu"],.nmdd'))return;
   if(document.querySelector('[role="menu"]#rctx,#cctx,.atctx'))return;
   var cur=document.querySelector('.row-sel');if(!cur||!cur.getClientRects().length)return;
   var box=cur.closest('table')||cur.parentNode;
@@ -16890,6 +16903,170 @@ html[data-theme=dark] .prpx-dp{color:#e3c778!important}
   if(e.key==='Escape')close();
   else if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('prpx-cd'))openCard(e.target)});
  addEventListener('scroll',close,true);addEventListener('resize',close);addEventListener('blur',close);
+})();
+</script>
+<style id="focus-css">
+/* Pagpili sa menu, ang page lang ang makikita; "Menu" button para bumalik */
+#fpback{display:none}
+@media screen and (min-width:801px){
+ html.fp aside.side{display:none!important}
+ html.fp main,html.fp #main{margin-left:0!important}
+ html.fp main{padding-top:64px!important}
+ html.fp #fpback{display:inline-flex;align-items:center;gap:8px;position:fixed;top:14px;left:18px;z-index:45;padding:8px 16px;border-radius:999px;border:1px solid var(--g);background:var(--g);color:#fff;font:600 13.5px 'DM Sans','Segoe UI',Arial,sans-serif;box-shadow:0 8px 18px -10px var(--g);cursor:pointer}
+ html.fp #fpback:hover{background:var(--g2)}
+}
+ aside.side a.fplast{background:#ffffff26!important;color:#fff!important;box-shadow:inset 4px 0 0 var(--au),inset 0 0 0 1px var(--au)}
+@media print{#fpback{display:none!important}}
+</style>
+<script id="focus-js">
+(function(){
+ var b=document.createElement('button');b.type='button';b.id='fpback';b.className='no-print';b.textContent='← Menu';
+ document.body.appendChild(b);
+ function set(on){document.documentElement.classList.toggle('fp',on);window.dispatchEvent(new Event('resize'))}
+ b.onclick=function(){set(false)};
+ document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('aside.side a');if(!a)return;
+  var f=a.getAttribute('onclick')||'';
+  if(/logout/.test(f)){set(false);return}
+  if(/\bgo\(/.test(f))set(true)});
+ /* Esc: balik sa Dashboard, may marka sa menu ang pinanggalingang page */
+ function mark(a){document.querySelectorAll('aside.side a.fplast').forEach(function(x){x.classList.remove('fplast')});if(a)a.classList.add('fplast')}
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('aside.side a');
+  if(a&&a.id!=='n0'&&/\bgo\(/.test(a.getAttribute('onclick')||''))mark(null)},true);
+ window.addEventListener('keydown',function(e){
+  if(e.key!=='Escape'||e.repeat||e.defaultPrevented)return;
+  var t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')){t.blur();return}
+  if(document.querySelector('#rctx,#cctx,.atctx,dialog[open]'))return;
+  var m=document.querySelector('main'),top=document.elementFromPoint(innerWidth/2,innerHeight/2);
+  if(!m||!m.getClientRects().length||(top&&top!==document.body&&top!==document.documentElement&&!m.contains(top)))return;
+  /* unang Esc: pindutin ang "← Back" ng page kung meron; saka pa lang Dashboard */
+  var back=[].filter.call(m.querySelectorAll('button,a[onclick]'),function(b){
+   var x=(b.textContent||'').trim();
+   return !b.disabled&&b.getClientRects().length&&!b.closest('table')&&(/^\u2190\s*\S/.test(x)||/^Back( to .*)?$/i.test(x)||/^\W*(Exit|Close) full/i.test(x))})[0];
+  if(back){e.preventDefault();e.stopImmediatePropagation();back.click();return}
+  var cur=document.querySelector('aside.side a.on');
+  if(!cur||cur.id==='n0'){set(false);return}
+  if(typeof PP!=='undefined'&&PP&&PP.dirty&&!confirm('May hindi pa naka-save sa payroll. Bumalik sa Dashboard?'))return;
+  e.preventDefault();set(false);go('dash');mark(cur);
+  var sub=cur.closest('.subnav');
+  if(sub){var h=sub.previousElementSibling;if(h&&h.getAttribute('aria-expanded')==='false')h.click()}
+  cur.scrollIntoView({block:'nearest'})},true);
+})();
+</script>
+
+<style>
+tr[onclick][tabindex]:focus-visible,div[onclick][tabindex]:focus-visible,[data-enter-open]:focus-visible{outline:2px solid var(--au,#b8923a);outline-offset:-2px}
+body.kbnav .prpx-cd:not(.row-sel):not(.prpx-sel):hover,body.kbnav .rq:not(.row-sel):hover{box-shadow:none!important;transform:none!important;filter:none!important}
+body.kbnav tbody tr:not(.kbsel):not(.row-sel):not(.rowpick):hover,body.kbnav tbody tr:not(.kbsel):not(.row-sel):not(.rowpick):focus{background:transparent!important;filter:none!important;outline:none!important}
+body.kbnav tbody tr:not(.kbsel):not(.row-sel):not(.rowpick):hover>td{background:transparent!important;box-shadow:none!important}
+tr.kbsel>td{background:color-mix(in srgb,var(--g2,#1e4f94) 12%,var(--sf,#fff))!important;box-shadow:inset 0 2px 0 var(--g,#12305c),inset 0 -2px 0 var(--g,#12305c)}
+tr.kbsel>td:first-child{box-shadow:inset 3px 0 0 var(--g,#12305c),inset 0 2px 0 var(--g,#12305c),inset 0 -2px 0 var(--g,#12305c)}
+</style>
+<script>
+/* Enter = open. Pindutin ang Enter sa napiling row/card para i-open. Arrow Up/Down = lipat ng napili. */
+(function(){
+ if(window.__enterOpen)return;window.__enterOpen=1;
+ var NATIVE=/^(INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY|OPTION|VIDEO|AUDIO|IFRAME)$/;
+ var cur=null;
+ function vis(el){return !!(el&&el.isConnected&&(el.offsetWidth||el.offsetHeight||el.getClientRects().length))}
+ function usable(b){return !!b&&!b.disabled&&!b.hidden&&b.style.display!=='none'&&b.getAttribute('aria-hidden')!=='true'}
+ function canOpen(el){return el&&el.nodeType===1&&(el.hasAttribute('onclick')||typeof el.onclick==='function')}
+ function modalOpen(){var l=document.querySelectorAll('body>div[style*="inset:0"],dialog[open]');for(var i=0;i<l.length;i++)if(vis(l[i]))return true;return false}
+ function bodyRow(r){return !!(r&&((r.tagName==='TR'&&r.closest('tbody')&&!r.closest('thead'))||(r.matches&&r.matches('.prpx-cd,.rq'))))}
+ function setCur(r){if(!r){cur=null;[].slice.call(document.querySelectorAll('.kbsel')).forEach(function(x){x.classList.remove('kbsel')});return}[].slice.call(document.querySelectorAll('.kbsel,.rowpick')).forEach(function(x){if(x!==r){x.classList.remove('kbsel');x.classList.remove('rowpick')}});cur=r||null;if(cur)cur.classList.add('kbsel')}
+ var BAD=/delete|remove|burahin|trash|\u2715|\u00d7|print|excel|export|reject|void/i;
+ function primary(r){
+  if(canOpen(r))return r;
+  var bs=[].slice.call(r.querySelectorAll('button,a[onclick],[role=button][onclick]')).filter(function(b){return usable(b)&&!BAD.test((b.textContent||'')+' '+(b.getAttribute('title')||''))&&!(b.style&&/b3392f|red/i.test(b.style.color||''))});
+  var pri=[/^\W*(view|open|buksan|tingnan)/i,/^\W*(edit|review|manage|details|show)/i];
+  for(var k=0;k<pri.length;k++){for(var i=0;i<bs.length;i++)if(pri[k].test((bs[i].textContent||'').trim()))return bs[i]}
+  return bs[0]||r.querySelector('[onclick]')||r}
+ function strictOpen(r){var bs=[].slice.call(r.querySelectorAll('button,a[onclick],[role=button][onclick]'));for(var i=0;i<bs.length;i++){var b=bs[i];if(usable(b)&&/^\W*(view|open|buksan|tingnan)/i.test((b.textContent||'').trim())&&!BAD.test(b.getAttribute('title')||''))return b}return null}
+ /* Enter sa cell ng row na may View/Open button = i-open ang row (mauuna sa Excel-style cell cursor ng app) */
+ window.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+  var t=e.target;if(!t||(t.tagName!=='TD'&&t.tagName!=='TH'))return;
+  if(modalOpen())return;
+  var r=t.closest('tr');if(!bodyRow(r))return;
+  var p=strictOpen(r);if(!p)return;
+  e.preventDefault();e.stopImmediatePropagation();p.click()},true);
+ /* Double-click sa row = i-open (View/Open; kung wala, Edit/Review basta walang input sa row) */
+ function dcBtn(e){
+  var t=e.target;if(!t||!t.closest||e.button!==0||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return null;
+  if(t.closest('input,select,textarea,button,a,label,[contenteditable="true"],[role="menu"],.nmdd,.atctx'))return null;
+  if(modalOpen())return null;
+  var r=t.closest('tr,.prpx-cd,.rq');if(!bodyRow(r)||r.closest('thead,.paper,#login'))return null;
+  var b=strictOpen(r);if(b)return b;
+  if(r.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea'))return null;
+  var bs=[].slice.call(r.querySelectorAll('button,a[onclick]'));
+  for(var i=0;i<bs.length;i++){var x=bs[i];if(usable(x)&&/^\W*(edit|review|manage|details)/i.test((x.textContent||'').trim()))return x}
+  return null}
+ window.addEventListener('mousedown',function(e){if(e.detail>1&&dcBtn(e))e.preventDefault()},true);
+ window.addEventListener('dblclick',function(e){var b=dcBtn(e);if(!b)return;e.preventDefault();try{window.getSelection().removeAllRanges()}catch(x){}b.click()},true);
+ function rowOf(t){
+  if(t===document.body||t===document.documentElement){
+   var ap=document.querySelector('.row-sel,tbody tr.rowpick');if(ap&&vis(ap)&&bodyRow(ap))return ap;
+   if(cur&&vis(cur))return cur;
+   var h=document.querySelector('tbody tr:hover');if(bodyRow(h)&&vis(h))return h;
+   return null}
+  var r=t.closest&&t.closest('tr,.prpx-cd,.rq');
+  if(t.tagName==='INPUT'&&t.type==='checkbox'&&bodyRow(r))return r;
+  if(bodyRow(t))return t;
+  if(r&&bodyRow(r)&&!NATIVE.test(t.tagName)&&!(t.tagName==='A'&&t.hasAttribute('href')))return r;
+  return null}
+ var mx=-1,my=-1;document.addEventListener('mousemove',function(e){if(mx<0){mx=e.clientX;my=e.clientY;return}if(Math.abs(e.clientX-mx)+Math.abs(e.clientY-my)>3){mx=e.clientX;my=e.clientY;document.body.classList.remove('kbnav')}},true);
+ document.addEventListener('click',function(e){
+  var r=e.target.closest&&e.target.closest('tr');
+  if(bodyRow(r)&&!e.target.closest('thead')){setTimeout(function(){if(document.querySelector('tr.row-sel,tr.rowpick')){setCur(null)}else setCur(r)},0)}
+ },true);
+ window.addEventListener('keydown',function(e){if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey){var t=e.target;if(t===document.body||t===document.documentElement||t.tagName==='TR'||(t.tagName==='INPUT'&&t.type==='checkbox')){if(document.querySelector('tbody tr.row-sel,tbody tr.rowpick,tbody tr.kbsel'))document.body.classList.add('kbnav')}}},true);
+ document.addEventListener('keydown',function(e){
+  if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+  var t=e.target;if(!t||t.isContentEditable)return;
+  var isArrow=e.key==='ArrowDown'||e.key==='ArrowUp';
+  if(e.key!=='Enter'&&!isArrow)return;
+  if(e.shiftKey)return;
+  if(e.defaultPrevented)return;
+  if(modalOpen())return;
+  if(isArrow){
+   if(!(t===document.body||(t.tagName==='INPUT'&&t.type==='checkbox')||t.tagName==='TR'))return;
+   if(!cur||!vis(cur)){var h=document.querySelector('tbody tr:hover');if(bodyRow(h)&&vis(h)){setCur(h)}else return}
+   var tb=cur.closest('tbody'),rows=[].slice.call(tb.querySelectorAll(':scope>tr')).filter(vis),i=rows.indexOf(cur),n=rows[i+(e.key==='ArrowDown'?1:-1)];
+   e.preventDefault();document.body.classList.add('kbnav');if(t!==document.body&&t.blur)t.blur();if(n){setCur(n);n.scrollIntoView({block:'nearest'})}return}
+  /* Enter */
+  var el=t;
+  if(t!==document.body&&t!==document.documentElement){
+   var isChk=t.tagName==='INPUT'&&t.type==='checkbox';
+   if(!isChk){
+    if(NATIVE.test(t.tagName))return;
+    if(t.tagName==='A'&&t.hasAttribute('href'))return;
+    if(t.hasAttribute('onkeydown'))return;
+    if(canOpen(t)){e.preventDefault();t.click();return}
+   }}
+  var r=rowOf(t);
+  if(r){var p=primary(r);if(p){e.preventDefault();setCur(r);p.click()}}
+ });
+ /* Esc = isara ang nakabukas na window (popup) */
+ var OVS='body>div[style*="inset:0"],body>div[style*="inset: 0"]';
+ function topOv(){var l=[].slice.call(document.querySelectorAll(OVS)).filter(function(o){return vis(o)&&getComputedStyle(o).position==='fixed'});if(!l.length)return null;l.sort(function(a,b){return (parseInt(getComputedStyle(a).zIndex)||0)-(parseInt(getComputedStyle(b).zIndex)||0)});return l[l.length-1]}
+ document.addEventListener('input',function(e){var o=e.target.closest&&e.target.closest(OVS);if(o)o.setAttribute('data-kbdirty','1')},true);
+ window.addEventListener('keydown',function(e){
+  if(e.key!=='Escape'||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  var o=topOv();if(!o)return;
+  var t=e.target;
+  if(t&&t.tagName==='SELECT'&&o.contains(t))return;
+  if(o.getAttribute('data-kbdirty')==='1'&&!confirm('Isara ang window na ito? Mawawala ang mga hindi pa na-save.')){e.preventDefault();e.stopImmediatePropagation();return}
+  var CL=/^\W*(close|isara|sara|cancel|back|ok|done|tapos|\u2715|\u00d7|x)\W*$/i,bs=[].slice.call(o.querySelectorAll('button,[role=button]')).filter(function(b){return vis(b)&&!b.disabled});
+  var cb=null;for(var i=0;i<bs.length;i++){if(CL.test((bs[i].textContent||'').trim())||/close/i.test(bs[i].getAttribute('aria-label')||'')){cb=bs[i];if(/close|isara|sara|\u2715|\u00d7/i.test(bs[i].textContent||''))break}}
+  e.preventDefault();e.stopImmediatePropagation();
+  if(cb)cb.click();else o.remove();
+ },true);
+ function mk(root){try{(root||document).querySelectorAll('tr[onclick]:not([tabindex]),div[onclick]:not([tabindex]),td[onclick]:not([tabindex])').forEach(function(x){x.setAttribute('tabindex','0');x.setAttribute('data-enter-open','1')})}catch(x){}}
+ var lastMd=0;window.addEventListener('mousedown',function(){lastMd=Date.now()},true);window.addEventListener('touchstart',function(){lastMd=Date.now()},true);
+ /* Kapag ang app mismo ang naglipat ng napiling row (arrow key), patayin ang hover highlight ng mouse */
+ new MutationObserver(function(ms){if(Date.now()-lastMd<150)return;for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.classList&&(t.classList.contains('row-sel')||t.classList.contains('rowpick'))){document.body.classList.add('kbnav');return}}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+ var tm;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(function(){mk();if(cur&&!cur.isConnected)cur=null},120)}).observe(document.documentElement,{childList:true,subtree:true});
+ mk();
 })();
 </script>
 </body></html>
