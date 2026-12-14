@@ -16798,7 +16798,48 @@ html[data-theme=dark] .prpx-dp{color:#e3c778!important}
 .prpx-tb .btn.o:hover,.prpx-act .btn.o:hover,.prpx-cd:focus-visible{border-color:var(--au)!important;outline-color:var(--au)}
 .prpx-cd:not(.s-done):not(.s-new){--ac:var(--au)}
 .prpx-cd:not(.s-done):not(.s-new) .prpx-bd{background:color-mix(in srgb,var(--au) 16%,var(--sf))!important;color:color-mix(in srgb,var(--au) 60%,var(--ink))!important}
+/* naka-select na card */
+.prpx-cd.prpx-sel{background:color-mix(in srgb,var(--g) 11%,var(--sf))!important;border-color:var(--g)!important;box-shadow:0 0 0 2px var(--g),0 14px 30px -20px var(--g)!important}
+.prpx-cd.prpx-sel::before{width:6px;top:0;bottom:0;background:var(--g)}
+.prpx-cd:not(.prpx-sel):hover{background:color-mix(in srgb,var(--g) 4%,var(--sf))}
 </style>
+<style id="row-sel-css">
+/* naka-select na row o card sa lahat ng page; hindi binubura ang status colors */
+#main tr.row-sel>td,body>div:not(#login) table tr.row-sel>td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--g) 16%,transparent),inset 0 2px 0 var(--g),inset 0 -2px 0 var(--g)!important}
+#main tr.row-sel>td:first-child,body>div:not(#login) table tr.row-sel>td:first-child{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--g) 16%,transparent),inset 5px 0 0 var(--g),inset 0 2px 0 var(--g),inset 0 -2px 0 var(--g)!important}
+.rq.row-sel,.grp .row-sel:not(tr){box-shadow:inset 5px 0 0 var(--g),inset 0 0 0 100vmax color-mix(in srgb,var(--g) 12%,transparent)!important}
+@media print{tr.row-sel>td,.rq.row-sel{box-shadow:none!important}}
+</style>
+<script id="row-sel">
+/* Highlight ng napiling row sa lahat ng page. Naaalala kahit ma-refresh ang listahan. */
+(function(){
+ var SEL=null,wait=false,Q='table tr,.prpx-cd,.rq';
+ function item(t){
+  var r=t&&t.closest?t.closest(Q):null;
+  if(!r||r.closest('.paper,#login'))return null;
+  if(r.tagName==='TR'&&(r.closest('thead,tfoot')||!r.querySelector(':scope>td')))return null;
+  return r}
+ function key(r){
+  var d=r.getAttribute('data-id')||r.getAttribute('data-k');
+  if(!d){var b=r.querySelector('[data-id],[data-i],[data-k]');if(b)d=b.getAttribute('data-id')||b.getAttribute('data-i')||b.getAttribute('data-k')}
+  if(!d)d=[].slice.call(r.children,0,3).map(function(c){var i=c.querySelector('input:not([type=checkbox]),select,textarea');return (i?i.value:c.textContent).trim()}).join('|');
+  var h=document.querySelector('#main h1,#main h2');
+  return (h?h.textContent.trim():'')+'#'+d}
+ function mark(r,on){r.classList.toggle('row-sel',on);if(r.classList.contains('prpx-cd'))r.classList.toggle('prpx-sel',on)}
+ function paint(){
+  wait=false;var done=false;
+  document.querySelectorAll(Q).forEach(function(r){
+   var on=!done&&item(r)===r&&key(r)===SEL;if(on)done=true;
+   if(on!==r.classList.contains('row-sel'))mark(r,on)})}
+ function pick(e){
+  var r=item(e.target);if(!r)return;
+  SEL=key(r);
+  document.querySelectorAll('.row-sel').forEach(function(x){if(x!==r)mark(x,false)});
+  mark(r,true)}
+ ['click','contextmenu','focusin'].forEach(function(n){document.addEventListener(n,pick,true)});
+ new MutationObserver(function(){if(SEL!==null&&!wait){wait=true;requestAnimationFrame(paint)}}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 <script id="prp-rctx">
 /* Right-click sa cutoff card: Open, Excel, Delete. Double-click o Enter: Open. */
 (function(){
