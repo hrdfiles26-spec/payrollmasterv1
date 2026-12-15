@@ -5465,7 +5465,7 @@ async function saveP(){if(!pxCan('edit'))return pxNo();if(PP.lockd)return alert(
  try{if(PP.runId)await api('/rest/v1/hrd_payroll?id=eq.'+PP.runId,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)});
   else{const j=await api('/rest/v1/hrd_payroll',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)});PP.runId=j&&j[0]&&j[0].id}
   await loadH(1);if(!PP.runId){const m=(PH||[]).find(p=>p.label===body.label&&p.data&&p.data.from===PP.from);PP.runId=m&&m.id}
-  pSmTplSet(PF,PP.to,body.data.sm);try{pGoneApply()}catch(e){}PP.dirty=false;PU=false;pDraftClear();logAct('Saved payroll run','Payroll',body.label);toast('Saved ✔ Added to Payroll History · locked');drawP();try{pRec201()}catch(e){}try{pSync201Log(false)}catch(e){}}catch(x){alert('Could not save: '+x.message)}}
+  pSmTplSet(PF,PP.to,body.data.sm);try{pGoneApply()}catch(e){}PP.dirty=false;PU=false;pDraftClear();logAct('Saved payroll run','Payroll',body.label);toast('Saved ✔ Added to Payroll History · locked');drawP();try{pRec201()}catch(e){}try{pSync201Log(false)}catch(e){}try{if(typeof mbAfterSave==='function')mbAfterSave(PP.from,PP.to)}catch(e){}}catch(x){alert('Could not save: '+x.message)}}
 function openP(i,sl){if(!sl&&!pxCan('open'))return pxNo();const d=PH[i].data||{};if(!d.rows||!d.rates)return alert('This saved run uses an old format and cannot be opened.');PF=pFo(d);PU=false;PP={...PP,from:d.from,to:d.to,cm:d.cm||null,fdL:d.fd||7,title:d.title,prep:d.prep,chk:d.chk,rows:d.rows,tmd:d.tmd||{},sm:d.sm||smDefault(PF),smx:d.smx||null,att:d.att||null,cs:d.cs||null,xb:d.xb||null,xbk:null,lk:d.rates,open:d.open||{},mail:d.mail||{},xc:JSON.parse(JSON.stringify(d.xc||[])),hc:d.hc||[],ord:d.ord||null,m:d.m||(PCFG[PF]||{}).m||'r',gpd:d.gpd||null,gpe:d.gpe||null,slt:d.slt||null,sltD:PF,t:d.t||{},det:d.det||[],dirty:false,init:1,runId:PH[i].id,snapM:Object.fromEntries(Object.keys(d.rates).map(k=>[k,1])),snapF:PF,goneQ:[],snapG:d.grp||null,nb:d.nb!=null?d.nb:null,lockd:!!d.ok};try{pElbFix(PF,PP)}catch(e){}PV='form';drawP();scrollTo(0,0)}
 async function delP(i){if(!pxCan('edit'))return pxNo();if(PH[i]&&pOk(PH[i].data))return alert('🔒 Locked. This payroll was OK\'d by HR. HR head or Payroll Master must press Unlock first before it can be edited or deleted. Payslips can still be printed.');if(!confirm('Are you sure you want to delete this saved payroll run? This cannot be undone.'))return;try{const lbl=PH[i].label,rid0=PH[i].id;try{const d0=PH[i].data||{};pSmTplSet(pFo(d0),d0.to,d0.sm)}catch(e){}await api('/rest/v1/hrd_payroll?id=eq.'+PH[i].id,{method:'DELETE'});logAct('Deleted payroll run','Payroll',lbl);try{await pUndo201(rid0)}catch(e){}loadH()}catch(x){alert(x.message)}}
 let PPZ='13in 8.5in',PPZU=false;
@@ -17352,13 +17352,13 @@ function m13UseCut(){const f=m13AF(),k=($('m13cut')||{}).value;if(!f)return;if(!
 @media print{#mbn{display:none}}</style>
 <script>
 /* ===== Dashboard warning: account na umabot ng 80k sa isang buwan (Creator, HR Head, Payroll Master) ===== */
-const MBW=80000,MBN={L:[],busy:false,done:false,min:false};
+const MBW=80000,MBN={L:[],busy:false,done:false,min:false,force:true};
 const mbRole=()=>!!(SUPER||(MYA&&MYA.active&&['admin','hr','payroll'].includes(MYA.role)));
 const mbKey=()=>'mbseen_'+((ME&&(ME.id||ME.email))||'');
 const mbSeen=()=>{try{return JSON.parse(localStorage.getItem(mbKey()))||{}}catch(e){return{}}};
 /* kasalukuyan at nakaraang buwan */
 const mbNowMonths=()=>{const d=new Date(),f=x=>x.toLocaleDateString('en-CA').slice(0,7);return[f(d),f(new Date(d.getFullYear(),d.getMonth()-1,1))]};
-function mbNote(){let e=$('mbn');const S=mbSeen(),L=MBN.L.filter(g=>!(S[g.m+'|'+g.a]>=g.t));
+function mbNote(){let e=$('mbn');const S=mbSeen(),L=MBN.force?MBN.L.slice():MBN.L.filter(g=>!(S[g.m+'|'+g.a]>=g.t));
  if(MBN.t0===undefined)MBN.t0=document.title.replace(/^⚠ \(\d+\) /,'');
  if(!mbRole()||!L.length){if(e)e.remove();MBN.sig='';MBN.pop=false;if(MBN.t0!==undefined)document.title=MBN.t0;return}
  const sig=L.map(g=>g.m+'|'+g.a+'|'+g.t).join(',');
@@ -17371,10 +17371,28 @@ function mbNote(){let e=$('mbn');const S=mbSeen(),L=MBN.L.filter(g=>!(S[g.m+'|'+
  const list=`<ul>${L.map(g=>`<li><span>${esc(g.h||[...g.names].join(' / '))}<small>${esc(g.a)} · ${esc(mbMon(g.m))}</small></span><b class="${g.t>100000?'over':''}">${fm(g.t)}</b></li>`).join('')}</ul>`;
  if(MBN.pop){e.innerHTML=`<div class="mbn-card mbn-big"><div class="mbn-h"><b>⚠ ${n} at ${fm(MBW)} or more</b></div><p class="mbn-p">Malapit na o lampas na sa ${fm(100000)} ang MBTC account ng mga ito. Paki-check bago mag-payroll.</p>${list}<div class="mbn-bt"><button class="mbn-go" onclick="MBN.pop=false;mbCheck('${L[0].m}')">Open and check</button><button class="mbn-later" onclick="MBN.pop=false;MBN.min=true;mbNote()">Later</button></div></div>`;return}
  e.innerHTML=MBN.min?`<button class="mbn-pill" onclick="MBN.min=false;mbNote()">⚠ ${n} to check</button>`:`<div class="mbn-card"><div class="mbn-h"><b>⚠ ${n} at ${fm(MBW)} or more</b><button aria-label="Minimize" onclick="MBN.min=true;mbNote()">–</button></div>${list}<button class="mbn-go" onclick="mbCheck('${L[0].m}')">Open and check</button></div>`}
+/* ===== Warning pagkatapos mag-save ng payroll: account na OVER 100k sa buwan ng cutoff (kasama ang payroll na ito) ===== */
+const MBOVER=100000;
+async function mbAfterSave(from,to){
+ if(!mbRole()||!from||!to)return;
+ try{
+  await mbData();
+  const m=String(to).slice(0,7),keep=MB.M;
+  mbBuild([m]);
+  const over=Object.values((MB.M||{})[m]||{}).filter(g=>g.t>MBOVER&&g.L.some(x=>x.from===from&&x.to===to)).sort((a,b)=>b.t-a.t);
+  if($('mbtc'))MB.M=keep;
+  MBN.done=false;
+  if(over.length)mbOverShow(over,from,to,m)
+ }catch(e){console.error('[MBTC over warning]',e)}}
+function mbOverShow(L,from,to,m){
+ let e=$('mbov');if(e)e.remove();
+ e=document.createElement('div');e.id='mbov';e.setAttribute('role','alertdialog');
+ e.innerHTML=`<div class="mbov-c"><div class="mbov-h">⛔ ${L.length} account${L.length>1?'s':''} OVER ${fm(MBOVER)}</div><p>Na-save na ang payroll (cutoff ${esc(from)} to ${esc(to)}). Kasama ito sa total ng <b>${esc(mbMon(m))}</b> sa MBTC Monitoring, at lampas na sa limit ang mga account na ito:</p><ul>${L.map(g=>{const k=new Set(g.L.filter(x=>x.from&&x.to).map(x=>x.from+'|'+x.to)).size;return`<li><span>${esc(g.h||[...g.names].join(' / '))}<small>${esc(g.a)} · ${g.names.size} employee${g.names.size>1?'s':''} · ${k} cutoff${k>1?'s':''}</small></span><b>${fm(g.t)}<small>over by ${fm(r2(g.t-MBOVER))}</small></b></li>`}).join('')}</ul><div class="mbov-bt"><button class="mbov-go" onclick="$('mbov').remove();mbCheck('${m}')">Open MBTC Monitoring</button><button class="mbov-ok" onclick="$('mbov').remove()">OK, noted</button></div></div>`;
+ document.body.appendChild(e)}
 async function mbCheck(m){await mbOpen();if($('mbtc')){MB.m=m;mbDraw()}}
 /* itatala na nabuksan na ang buwan na ipinakita; lalabas ulit kapag tumaas pa ang total */
 const mbDraw0=mbDraw;
-mbDraw=function(){mbDraw0();if(!mbRole()||!$('mbtc'))return;const S=mbSeen();Object.values(MB.M[MB.m]||{}).forEach(g=>{if(g.t>=MBW)S[MB.m+'|'+g.a]=g.t});try{localStorage.setItem(mbKey(),JSON.stringify(S))}catch(e){}mbNote()};
+mbDraw=function(){mbDraw0();if(!mbRole()||!$('mbtc'))return;const S=mbSeen();Object.values(MB.M[MB.m]||{}).forEach(g=>{if(g.t>=MBW)S[MB.m+'|'+g.a]=g.t});try{localStorage.setItem(mbKey(),JSON.stringify(S))}catch(e){}MBN.force=false;mbNote()};
 async function mbScan(){MBN.busy=true;try{await mbData();const ms=mbNowMonths(),keep=MB.M;mbBuild(ms);MBN.L=ms.flatMap(m=>Object.values(MB.M[m]||{}).filter(g=>g.t>=MBW).map(g=>({...g,m}))).sort((a,b)=>b.t-a.t);if($('mbtc'))MB.M=keep;MBN.done=true;MBN.at=Date.now()}catch(e){}MBN.busy=false;mbNote()}
 setInterval(()=>{try{if(!mbRole()){MBN.done=false;const e=$('mbn');if(e)e.remove();return}if(MBN.done&&Date.now()-(MBN.at||0)>120000)MBN.done=false;if(!MBN.done&&!MBN.busy&&!$('mbtc'))mbScan()}catch(e){}},2000);
 </script>
@@ -17588,5 +17606,14 @@ function atmsClear(i){const a=$('am-'+i),n=$('an-'+i);if(a)a.value='';if(n)n.val
 #mbtc td:last-child,#mbtc .mb-hs td{font-weight:600}
 #atms .at-n,#atms .at-sub{font-size:14px}
 #atms .at-fm label{font-size:13.5px}
+#mbov{position:fixed;inset:0;z-index:320;display:grid;place-items:center;padding:16px;background:rgba(10,17,31,.62);font:15px 'DM Sans','Segoe UI',Calibri,Arial,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
+#mbov .mbov-c{width:min(500px,100%);max-height:90vh;overflow:auto;background:var(--sf,#fff);color:var(--ink,#1a2233);border:1px solid var(--ln,#e3e7ef);border-left:8px solid #b3392f;border-radius:16px;padding:20px 22px;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)}
+#mbov .mbov-h{font-size:19px;font-weight:700;color:#b3392f}#mbov p{margin:8px 0 6px;line-height:1.55;color:var(--ink2,#2f3b52)}
+#mbov ul{list-style:none;margin:8px 0;padding:0}#mbov li{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--ln,#e3e7ef)}
+#mbov li>span{font-weight:700;color:var(--h,#12305c);line-height:1.3}#mbov li small{display:block;margin-top:3px;font-weight:500;font-size:12.5px;color:var(--mu,#4b5870)}
+#mbov li b{text-align:right;white-space:nowrap;font-size:18px;color:#b3392f;font-variant-numeric:lining-nums tabular-nums}#mbov li b small{color:#b3392f;font-weight:600}
+#mbov .mbov-bt{display:flex;gap:10px;margin-top:14px}#mbov button{width:auto;margin:0;cursor:pointer;font:inherit;border-radius:99px;padding:11px 18px}
+#mbov .mbov-go{flex:1;background:#b3392f;color:#fff;border:0;font-weight:700}#mbov .mbov-ok{background:var(--sf2,#f8f9fc);color:var(--ink,#1a2233);border:1px solid var(--ln2,#d3d9e6)}
+@media print{#mbov{display:none}}
 </style>
 </body></html>
