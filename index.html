@@ -7012,7 +7012,7 @@ function mDraw0(){gnSync(M13S);
  entX=M.D.filter(x=>x.d!=='FMVM').map(x=>`<div class="cx-card m13-ent" style="margin-top:14px"><h3 style="margin:0 0 8px">Entries \u00B7 ${esc(x.d)}</h3><table class="cx-t" style="min-width:0">${EH}<tbody>${ER(esc(x.d),'m13X_'+x.di+'_d',x.t.p)}${EK('m13X_'+x.di+'_c',x.t.p)}</tbody><tfoot><tr><td colspan="3">Total Bank</td><td class="n" id="m13X_${x.di}_t">${fwd(x.t.p)}</td></tr></tfoot></table></div>`).join(''),
  en=M.ent,entH=en?`<div class="cx-card m13-ent" style="margin-top:14px"><h3 style="margin:0 0 8px">Entries \u00B7 FMVM</h3><table class="cx-t" style="min-width:0">${EH}<tbody>${ER('VetMed','m13E_vet',en.vet)}${EK('m13E_b1',en.bank1)}${ER('Feedmill','m13E_fm',en.bank2)}${EK('m13E_b2',en.bank2)}</tbody><tfoot><tr><td colspan="3">Total Bank</td><td class="n" id="m13E_bank">${fwd(en.bank)}</td></tr></tfoot></table></div>`:'';
  if(MD===''){const HR=(()=>{try{const r=m13HistRows();return{y:new Set(r.map(x=>String(x.y))).size,d:new Set(r.map(x=>x.d)).size}}catch(e){return null}})();$('main').innerHTML=`<section class="cx-wrap m13w m13land">${M13OK===false?m13SqlH():''}<div class="cx-head"><div><span class="m13-eb">Rayanton Farms &amp; Livestock Corp.</span><h1>13th Month Pay ${esc(MY)}</h1><p class="sub">Press Generate to make a department form.</p></div>${HR&&HR.d?`<div class="cx-sum no-print"><span><b>${HR.y}</b>saved year${HR.y===1?'':'s'}</span><span><b>${HR.d}</b>department${HR.d===1?'':'s'}</span></div>`:''}</div>
- ${S.dirty?'<p class="cx-note no-print" style="margin:0 0 12px"><b>You have unsaved changes for '+esc(MY)+'</b> \u2014 open the form, then press Save.</p>':''}<div class="cx-card no-print m13gen"><div class="m13gen-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></div><div class="m13gen-t"><h3>Generate a department form</h3><p>Generate the 13th Month Pay form of a department. Saved records appear below once you press Save.</p></div><button class="btn m13gen-b" onclick="gnOpen()">\u26A1 Generate</button></div>${m13HistH()}${gnList()}${m13Extra(1,1)}</section>`;m13Badge();return}
+ ${S.dirty?'<p class="cx-note no-print" style="margin:0 0 12px"><b>You have unsaved changes for '+esc(MY)+'</b> \u2014 open the form, then press Save.</p>':''}<div class="cx-card no-print m13gen"><div class="m13gen-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></div><div class="m13gen-t"><h3>Generate a department form</h3><p>Generate the 13th Month Pay form of a department. Saved records appear below once you press Save.</p></div><div class="m13pm-acts"><button class="m13pm-open" onclick="m13Pm()">✔ Payslip Monitoring</button><button class="btn m13gen-b" onclick="gnOpen()">\u26A1 Generate</button></div></div>${m13HistH()}${gnList()}${m13Extra(1,1)}</section>`;m13Badge();return}
  $('main').innerHTML=`<section class="cx-wrap m13w">${M13OK===false?m13SqlH():''}<div class="m13-ph"><img src="${LOGO}" alt=""><div><b>RAYANTON FARMS &amp; LIVESTOCK CORP.</b><span>14 Virgo St., Sierra Vista Sub., Cupang, Antipolo City</span><i>13TH MONTH PAY ${esc(MY)} \u00B7 ${MD==='all'?'ALL DEPARTMENTS':esc(String(MD).toUpperCase())}</i></div></div><div class="cx-head"><div><button class="btn o sm no-print" style="margin:0 0 10px" onclick="m13Back()">← Back</button><span class="m13-eb">Rayanton Farms &amp; Livestock Corp.</span><h1>13th Month Pay ${esc(MY)}</h1><p class="sub">13th Month Pay = Rate × No. of Days. Net Pay = 13th Month Pay − A/R − Vale.</p></div><div class="cx-sum"><span><b id="m13Sp">${fwd(M.G.p)}</b>13th Month Pay</span><span><b id="m13Sn">${fwd(M.G.n)}</b>Net Pay</span><span><b id="m13Sc">${M.withDays}/${M.cnt}</b>With days</span></div></div>
  <div class="cx-card"><div class="cx-bar">
   <div><label for="my">Year</label><select id="my" onchange="m13Pick(this.value)">${yrs.map(y=>op(y,y+((M13H||[]).some(r=>String(r.year)===y)?' · saved':''),y===MY)).join('')}</select></div>
@@ -17059,6 +17059,7 @@ tr.kbsel>td:first-child{box-shadow:inset 3px 0 0 var(--g,#12305c),inset 0 2px 0 
  window.addEventListener('keydown',function(e){
   if(e.key!=='Escape'||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
   var o=topOv();if(!o)return;
+  if(o.id==='m13pm'&&window.pmEsc&&pmEsc()){e.preventDefault();e.stopImmediatePropagation();return}
   var t=e.target;
   if(t&&t.tagName==='SELECT'&&o.contains(t))return;
   if(o.getAttribute('data-kbdirty')==='1'&&!confirm('Isara ang window na ito? Mawawala ang mga hindi pa na-save.')){e.preventDefault();e.stopImmediatePropagation();return}
@@ -17074,5 +17075,127 @@ tr.kbsel>td:first-child{box-shadow:inset 3px 0 0 var(--g,#12305c),inset 0 2px 0 
  var tm;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(function(){mk();if(cur&&!cur.isConnected)cur=null},120)}).observe(document.documentElement,{childList:true,subtree:true});
  mk();
 })();
+</script>
+<style>
+.m13pm-acts{margin-left:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.m13pm-acts .m13gen-b{margin:0!important}
+.m13pm-open{height:44px;padding:0 24px;border-radius:999px;border:1.5px solid var(--s-g,var(--g));background:var(--sf);color:var(--h);font:600 14px 'DM Sans','Segoe UI',sans-serif;transition:background .15s,color .15s}
+.m13pm-open:hover{background:var(--s-g,var(--g));color:#fff}
+#m13pm{--pm:var(--s-g,var(--g));--pm2:var(--s-g2,var(--g2));--au2:#c9a85c;background:var(--bg);color:var(--ink);overflow:auto;font:16px 'DM Sans','Segoe UI',sans-serif}
+html.pm-lock,html.pm-lock body{overflow:hidden!important}
+#m13pm .pm-hd{background:radial-gradient(70% 180% at 85% 0,#ffffff1c,transparent 60%),linear-gradient(120deg,var(--pm),var(--pm2));color:#fff;padding:28px 40px 72px;border-bottom:3px solid var(--au2)}
+#m13pm .pm-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+#m13pm h1{margin:0;color:#fff;font:600 40px 'Playfair Display',Georgia,serif}#m13pm .pm-hd p{margin:6px 0 0;color:#eadfbd;font:italic 600 19px 'Cormorant Garamond',Georgia,serif}
+#m13pm .pm-prog{display:flex;align-items:center;gap:22px;margin-top:22px}#m13pm .pm-prog b{font:600 30px 'Playfair Display',Georgia,serif;white-space:nowrap}
+#m13pm .pm-prog i{flex:1;height:6px;border-radius:9px;background:#ffffff2e;overflow:hidden}#m13pm .pm-prog i s{display:block;height:100%;background:linear-gradient(90deg,#b8923a,#f1dfa6)}
+#m13pm button,#m13pm select,#m13pm input[type=search]{font:inherit;font-size:15px;height:46px;width:auto;margin:0;padding:0 22px;border-radius:99px;border:1px solid var(--ln2);background:var(--sf);color:var(--ink)}
+#m13pm .pm-hd button{background:transparent;color:#fff;border-color:#ffffff66}
+#m13pm .pm-main{margin-top:-36px;padding:0 24px 40px;display:flex;flex-direction:column;min-height:calc(100vh - 190px);box-sizing:border-box}
+#m13pm .pm-card{background:var(--sf);border:1px solid var(--ln);border-radius:22px;box-shadow:0 20px 44px -30px #10241a73}
+#m13pm .pm-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 16px}
+#m13pm select.pm-dept{min-width:340px;font-weight:700;border-color:var(--au2)}
+#m13pm input[type=search]{flex:1;min-width:180px}
+#m13pm button.pm-on{background:var(--pm);border-color:var(--pm);color:#fff}
+#m13pm .pm-gh{display:flex;align-items:center;gap:20px;margin:34px 6px 18px;color:var(--mu);font-size:14px}
+#m13pm .pm-gh b{font:600 24px 'Playfair Display',Georgia,serif;color:var(--h)}#m13pm .pm-gh i{flex:1;height:1px;background:linear-gradient(90deg,var(--au2),transparent)}
+#m13pm .pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:14px}
+#m13pm .pm-row{display:flex;align-items:center;gap:16px;margin:0;padding:16px 20px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;cursor:pointer;font-weight:400;transition:border-color .15s,box-shadow .15s}
+#m13pm .pm-row:hover{border-color:var(--au2);box-shadow:0 12px 26px -18px #10241a80}
+#m13pm .pm-row.pm-done{background:linear-gradient(100deg,color-mix(in srgb,var(--pm) 10%,var(--sf)),var(--sf));border-color:color-mix(in srgb,var(--pm) 40%,var(--ln))}
+#m13pm .pm-no{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--au2);color:var(--h);font:600 15px 'Playfair Display',Georgia,serif}
+#m13pm .pm-nm{flex:1;min-width:0;font-weight:700;font-size:15.5px}#m13pm .pm-nm small{display:block;margin-top:3px;font-weight:400;font-size:12.5px;color:var(--mu)}
+#m13pm .pm-row input{appearance:none;-webkit-appearance:none;flex:none;width:32px;height:32px;margin:0;padding:0;border-radius:50%;border:2px solid var(--ln2);background:var(--sf);display:grid;place-items:center;cursor:pointer}
+#m13pm .pm-row input:checked{background:var(--pm);border-color:var(--au2)}#m13pm .pm-row input:checked::after{content:"✓";color:#fff;font-size:17px;font-weight:700}
+#m13pm .pm-row input:disabled{cursor:default;opacity:.55}
+#m13pm .pm-note{margin:22px 6px 0;color:var(--mu);font-size:13.5px}
+#m13pm .pm-empty{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:60px 20px;margin-top:16px;color:var(--mu)}
+#m13pm .pm-empty b{display:block;color:var(--h);font:600 34px 'Playfair Display',Georgia,serif;margin-bottom:10px}
+#m13pm .pm-sm{margin-top:16px;overflow-x:auto}#m13pm .pm-sm table{width:100%;border-collapse:collapse;margin:0;min-width:0}
+#m13pm .pm-sm th,#m13pm .pm-sm td{border:0!important;border-bottom:1px solid var(--ln)!important;background:transparent!important;color:var(--ink)!important;padding:19px 30px;text-align:center;white-space:nowrap;position:static}
+#m13pm .pm-sm th{color:var(--mu)!important;font-size:14px}#m13pm .pm-sm th:first-child,#m13pm .pm-sm td:first-child{text-align:left;font-weight:700}
+#m13pm .pm-sm .pm-tt td{font-weight:700;border-top:2px solid var(--au2)!important}
+#m13pm .pm-dr{cursor:pointer}#m13pm .pm-ar{display:inline-block;width:24px;color:var(--au2)}
+#m13pm .pm-sm .pm-x>td{text-align:left!important;white-space:normal!important;font-weight:400!important;padding:20px 24px 26px!important;background:var(--bg)!important;cursor:default}
+#m13pm .pm-back{margin:16px 0 -4px}#m13pm tr.pm-dr:focus-visible{outline:3px solid var(--au2);outline-offset:-3px}
+#m13pm .pm-gh{flex-wrap:wrap;gap:12px}#m13pm .pm-gh button{height:36px;padding:0 16px;font-size:13.5px;cursor:pointer}
+#m13pm tr.pm-dr{user-select:none;touch-action:manipulation}#m13pm tr.pm-dr:focus{outline:2px solid var(--au2);outline-offset:-2px}
+#m13pm .pm-hint{margin:0 4px 14px;color:var(--mu);font-size:14px;font-weight:400}
+@media(max-width:700px){#m13pm .pm-hd{padding:20px 18px 60px}#m13pm h1{font-size:28px}#m13pm .pm-main{padding:0 12px 30px}#m13pm select.pm-dept{min-width:0;width:100%}}
+</style>
+<script>
+let PM={v:0,y:'',d:'',f:'all',q:'',ret:{},ok:false},PMQ=Promise.resolve();
+const pmKey=y=>'m13psm_'+y,pmId=x=>PM.d+'|'+x.r.id;
+const pmForms=()=>{const rec=(M13H||[]).find(r=>String(r.year)===PM.y),G=(rec&&rec.data&&rec.data.gen)||{};return Object.keys(G).filter(d=>m13OkD(d)&&G[d]&&Array.isArray(G[d].rows)).sort().map(d=>({d:d,f:{...G[d],dept:G[d].dept||d}}))};
+function pmList(f){const q=M13SQ;M13SQ='';try{return m13SlipList(f)}finally{M13SQ=q}}
+async function m13Pm(){const ys=(M13H||[]).map(r=>String(r.year));if(!ys.length)return toast('Save the 13th Month Pay first.');
+ PM={v:1,o:'',y:ys.includes(String(MY))?String(MY):ys[0],d:'',f:'all',q:'',ret:{},ok:false};
+ let o=document.getElementById('m13pm');if(!o){o=document.createElement('div');o.id='m13pm';o.setAttribute('style','position:fixed;inset:0;z-index:80');document.body.appendChild(o)}document.documentElement.classList.add('pm-lock');await pmLoad()}
+async function pmLoad(){const y=PM.y;PM.ok=false;PM.ret={};pmDraw();try{const r=await getRet0(y);if(PM.y!==y)return;PM.ret=r;PM.ok=true}catch(e){toast('Could not load the returned payslips. Check your connection and reopen.')}pmDraw()}
+async function getRet0(y){const r=await api('/rest/v1/hrd_attendance?name=eq.'+pmKey(y)+'&select=data');return(r&&r[0]&&r[0].data&&r[0].data.ret)||{}}
+function pmSet(k,v){PM[k]=v;if(k==='v'){PM.o='';PM.d='';PM.q='';PM.f='all'}if(k==='y'){PM.d='';PM.o='';return pmLoad()}pmDraw()}
+function pmMark(ids,on){if(!pmEd()){toast('View only: only the Creator, HR Head and Payroll Master can mark payslips.');return pmDraw()}if(!PM.ok){toast('Still loading. Try again.');return pmDraw()}
+ const y=PM.y,at=new Date().toISOString(),by=m13Who(),ap=R=>{ids.forEach(i=>{if(on){if(!R[i])R[i]={at:at,by:by}}else delete R[i]});return R};
+ ap(PM.ret);pmDraw();
+ PMQ=PMQ.then(async()=>{try{const R=ap(await getRet0(y));await api('/rest/v1/hrd_attendance?on_conflict=name',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{name:pmKey(y),data:{ret:R},updated_at:new Date().toISOString()}])});logAct(on?'Marked 13th month payslip returned':'Cleared 13th month payslip returned','13th Month Pay',y+' · '+ids.length)}
+  catch(e){alert('Could not save: '+(e.message||e));if(PM.y===y)await pmLoad()}})}
+function pmShown(){const x=pmForms().find(z=>z.d===PM.d);if(!x)return[];const q=PM.q.toLowerCase().split(/\s+/).filter(Boolean);return pmList(x.f).filter(z=>q.every(w=>String(z.r.name).toLowerCase().includes(w))&&(PM.f==='all'||!!PM.ret[pmId(z)]===(PM.f==='done')))}
+function pmAll(on){const L=pmShown().map(pmId);if(L.length&&confirm((on?'Mark ':'Clear ')+L.length+' name(s) as '+(on?'returned':'NOT returned')+'?'))pmMark(L,on)}
+const pmEd=()=>!!(SUPER||(MYA&&MYA.active&&['admin','hr','payroll'].includes(MYA.role)));
+function pmDraw(){const o=document.getElementById('m13pm');if(!o)return;o.removeAttribute('data-kbdirty');
+ const S=pmStats(),cur=S.find(x=>x.d===PM.d);if(!cur)PM.d='';const t=PM.v?(S.find(x=>x.d===PM.o)||pmTot(S)):cur;
+ o.innerHTML=`<div class="pm-hd"><div class="pm-top"><div><h1>13th Month Payslip Monitoring</h1><p>Rayanton Farms &amp; Livestock Corp. · ${esc(PM.y)}</p></div><button onclick="pmClose()">✕ Close</button></div>${t&&PM.ok?`<div class="pm-prog"><b>${t.n} of ${t.t} returned</b><i><s style="width:${t.t?t.n/t.t*100:0}%"></s></i><span>${t.t-t.n} pending</span></div>`:''}</div>
+ <div class="pm-main"><div class="pm-card pm-tools">
+ <select aria-label="Year" onchange="pmSet('y',this.value)">${(M13H||[]).map(r=>`<option ${String(r.year)===PM.y?'selected':''}>${esc(r.year)}</option>`).join('')}</select>
+ <button class="${PM.v?'pm-on':''}" onclick="pmSet('v',1)">Summary</button><button onclick="pmXls()">⬇ Export Excel</button>
+ ${PM.o&&cur?`<input type="search" placeholder="Search employee" value="${esc(PM.q)}" oninput="pmFind(this.value)">${[['all','All'],['pend','Pending'],['done','Returned']].map(([k,l])=>`<button class="${PM.f===k?'pm-on':''}" onclick="pmSet('f','${k}')">${l}</button>`).join('')}${pmEd()?'<button onclick="pmAll(true)">Mark all</button><button onclick="pmAll(false)">Unmark all</button>':'<span>View only</span>'}`:''}</div>
+ ${!PM.ok?'<div class="pm-card pm-empty">Loading…</div>':!t?'<div class="pm-card pm-empty"><b>Select a department</b>The names will appear here.</div>':`<div id="pmb">${PM.v?pmSum():pmBody()}</div>`}</div>`;if(!PM.o&&document.activeElement===document.body)pmFocus(PM.last)}
+function pmClose(){const o=document.getElementById('m13pm');document.documentElement.classList.remove('pm-lock');if(o)o.remove();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function pmStats(){return pmForms().map(x=>{const L=pmList(x.f),a={d:x.d,L:L,t:L.length,n:0,net:0,got:0};L.forEach(z=>{a.net+=+z.c.net||0;if(PM.ret[x.d+'|'+z.r.id]){a.n++;a.got+=+z.c.net||0}});return a})}
+const pmTot=S=>S.reduce((a,x)=>({d:'TOTAL',t:a.t+x.t,n:a.n+x.n,net:a.net+x.net,got:a.got+x.got}),{t:0,n:0,net:0,got:0,d:'TOTAL'}),pmStat=x=>x.t&&x.n===x.t?'Complete':'Incomplete';
+function pmOpen(d){PM.o=PM.o===d?'':d;PM.d=PM.o;PM.q='';PM.f='all';PM.last=d;pmDraw();pmFocus(d);const o=document.getElementById('m13pm');if(o)o.scrollTop=0}
+function pmFocus(d){const r=[...document.querySelectorAll('#m13pm tr.pm-dr')],t=r.find(x=>x.dataset.d===d)||r[0];if(t)t.focus({preventScroll:true})}
+/* Esc: balik muna sa listahan ng departments; false = isara ang window */
+function pmEsc(){if(PM.v&&PM.o){const d=PM.o;PM.o='';PM.d='';PM.q='';PM.f='all';pmDraw();pmFocus(d);return true}
+ if(!PM.v&&PM.d){PM.d='';PM.q='';PM.f='all';pmDraw();return true}return false}
+/* Enter = buksan ang department; arrow up/down = lipat ng department */
+window.addEventListener('keydown',function(e){const o=document.getElementById('m13pm');
+ if(!o||!PM.v||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.isComposing)return;
+ const t=e.target,row=t.matches&&t.matches('#m13pm tr.pm-dr'),body=t===document.body;if(!row&&!body||body&&PM.o)return;
+ const R=[...o.querySelectorAll('tr.pm-dr')];if(!R.length)return;
+ if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)pmOpen((row?t:R.find(x=>x.dataset.d===(PM.o||PM.last))||R[0]).dataset.d)}
+ else if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(PM.o)return;e.preventDefault();e.stopImmediatePropagation();const i=R.indexOf(t),n=i<0?R[0]:R[i+(e.key==='ArrowDown'?1:-1)];if(n){n.focus();n.scrollIntoView({block:'nearest'})}}
+},true);
+function pmPend(x){const L=x.L.filter(z=>!PM.ret[x.d+'|'+z.r.id]);if(!L.length)return'<div class="pm-hint">All signed payslips have been returned ✓</div>';
+ return`<div class="pm-hint"><span>${L.length} not yet returned. Tick a name once the signed payslip is in.</span></div><div class="pm-grid">${L.map((z,n)=>`<label class="pm-row"><span class="pm-no">${n+1}</span><span class="pm-nm">${esc(z.r.name)}<small>${esc(z.cl||x.d)}</small></span><input type="checkbox" aria-label="Returned" ${pmEd()?'':'disabled'} data-i="${esc(x.d+'|'+z.r.id)}" onchange="pmMark([this.dataset.i],this.checked)"></label>`).join('')}</div>`}
+function pmSum(){const S=pmStats(),cells=x=>`<td>${x.t}</td><td>${x.n}</td><td>${x.t-x.n}</td><td>${x.t?Math.floor(x.n/x.t*100):0}%</td><td>${pmStat(x)}</td>`;
+ return`${PM.o?'<div class="pm-back"><button type="button" onclick="pmEsc()">← All departments (Esc)</button></div>':''}<section class="pm-card pm-sm"><table><thead><tr>${['Department','Total','Returned','Pending','Done','Status'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${S.filter(x=>!PM.o||x.d===PM.o).map(x=>`<tr tabindex="0" class="pm-dr" data-d="${esc(x.d)}" aria-expanded="${PM.o===x.d}" title="Double-click to ${PM.o===x.d?'close':'open'}" ondblclick="pmOpen(this.dataset.d)"><td><span class="pm-ar">${PM.o===x.d?'▾':'▸'}</span>${esc(x.d)}</td>${cells(x)}</tr>${PM.o===x.d?`<tr class="pm-x"><td colspan="6"><div id="pmx">${pmBody()}</div></td></tr>`:''}`).join('')}${PM.o?'':`<tr class="pm-tt"><td>TOTAL</td>${cells(pmTot(S))}</tr>`}</tbody></table></section>`}
+function pmXls(){if(!PM.ok)return toast('Still loading. Try again.');const S=pmStats();if(!S.length)return toast('Nothing to export.');
+ const G='FF1F5D43',GOLD='FFC9A24A',SOFT='FFF4F8F5',LINE='thin:FFD5DFD8',WH='FFFFFFFF',box={bl:LINE,br:LINE,bt:LINE,bb:LINE,sz:10},now=new Date().toLocaleString('en-PH',{dateStyle:'long',timeStyle:'short'});
+ const head=(sh,w,title)=>{[['RAYANTON FARMS & LIVESTOCK CORP.',{fn:'Georgia',sz:18,b:1,col:WH},32],['14 Virgo St., Sierra Vista Sub., Cupang, Antipolo City',{sz:9,col:'FFD5E5DB'},16],[title,{fn:'Georgia',sz:13,b:1,col:'FFF1DFA6',bb:'medium:'+GOLD},26]].forEach(([t,st,h],i)=>{sh.put(i+1,1,w,t,{...st,fill:G,h:'center'});sh.hts[i+1]=h});sh.put(4,1,w,'As of '+now,{sz:9,i:1,col:'FF6B7A70',h:'right'});sh.fit=1},
+ cards=(sh,spans,L)=>L.forEach(([k,v],i)=>{const [c1,c2]=spans[i];sh.put(5,c1,c2,k,{sz:9,col:'FF6B7A70',fill:SOFT,h:'center',bt:'medium:'+GOLD});sh.put(6,c1,c2,v,{fn:'Georgia',sz:16,b:1,col:G,fill:SOFT,h:'center',bb:LINE,...(typeof v==='number'?{nf:v%1?1:2}:{})});sh.hts[6]=28}),
+ row=(sh,r,v,al,st)=>{v.forEach((c,i)=>sh.put(r,i+1,i+1,c,{...box,h:al[i],...st,...(typeof c==='number'?{nf:al[i]==='right'?1:2}:{})}));sh.hts[r]=20},
+ th=(sh,r,v)=>{row(sh,r,v,v.map(()=>'center'),{b:1,fill:G,col:WH,bb:'medium:'+GOLD});sh.hts[r]=24},
+ sign=(sh,r,c1,c2,d1,d2)=>[[c1,c2,'Prepared by'],[d1,d2,'Checked by']].forEach(([x,y,t])=>{sh.put(r,x,y,t,{sz:9,col:'FF6B7A70'});sh.put(r+2,x,y,'',{bb:'thin'});sh.put(r+3,x,y,'Signature over printed name / Date',{sz:8,col:'FF6B7A70',h:'center'})}),
+ pct=x=>x.t?Math.floor(x.n/x.t*100)+'%':'0%',status=(sh,r,c,ok,t)=>sh.st(r,c,{b:1,col:ok?'FF0A6B2F':'FF9A5B00',fill:ok?'FFDFF0E5':'FFFDF0CC'});
+ const T=pmTot(S),A=xgSheet('Summary'),al=['left','center','center','center','center','center'];A.cols=[30,14,14,14,14,18];
+ head(A,6,'13th Month Pay '+PM.y+'  |  Payslip Monitoring Summary');cards(A,[[1,1],[2,3],[4,5],[6,6]],[['Payslips returned',T.n+' of '+T.t],['Pending',T.t-T.n],['Completion',pct(T)],['Status',pmStat(T)]]);
+ th(A,8,['Department','Total','Returned','Pending','Done','Status']);A.freeze=8;
+ S.forEach((x,i)=>{const r=9+i;row(A,r,[x.d,x.t,x.n,x.t-x.n,pct(x),pmStat(x)],al,i%2?{fill:SOFT}:{});status(A,r,6,pmStat(x)==='Complete')});
+ const tr=9+S.length;row(A,tr,['TOTAL',T.t,T.n,T.t-T.n,pct(T),pmStat(T)],al,{b:1,sz:11,fill:'FFF7EFD6',bt:'medium:'+GOLD,bb:'double:'+GOLD});A.hts[tr]=24;sign(A,tr+3,1,2,4,6);
+ const sheets=[A].concat(S.map(x=>{const sh=xgSheet(x.d),al=['center','left','center','center','left'];sh.cols=[8,46,16,20,30];
+  head(sh,5,x.d+'  |  13th Month Pay '+PM.y+' Signed Payslips');cards(sh,[[1,2],[3,3],[4,4],[5,5]],[['Returned',x.n+' of '+x.t],['Pending',x.t-x.n],['Completion',pct(x)],['Status',pmStat(x)]]);
+  th(sh,8,['#','Employee name','Status','Date returned','Checked by']);sh.freeze=8;let r=9,n=0,cl=null;
+  x.L.forEach(z=>{if(z.cl!==cl){cl=z.cl;sh.put(r,1,5,cl||x.d,{fn:'Georgia',b:1,col:G,fill:'FFE6EFE9',bl:'thick:'+GOLD,bb:LINE});sh.hts[r++]=21}const t=PM.ret[x.d+'|'+z.r.id];
+   row(sh,r,[++n,String(z.r.name),t?'Returned':'Pending',t?new Date(t.at).toLocaleDateString('en-PH',{dateStyle:'medium'}):'',t?t.by:''],al,n%2?{}:{fill:SOFT});status(sh,r,3,!!t);r++});
+  sign(sh,r+2,1,2,4,5);return sh}));
+ const a=document.createElement('a');a.href=URL.createObjectURL(xgBuild(sheets));a.download='13th-Month-Payslip-Monitoring-'+PM.y+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ logAct('Exported 13th month payslip monitoring (Excel)','13th Month Pay',PM.y);toast('Exported ✔')}
+function pmBody(){const L=pmShown(),F=pmForms().find(z=>z.d===PM.d),in_=new Set(F?pmList(F.f).map(z=>String(z.r.id)):[]),out=F?F.f.rows.filter(r=>!in_.has(String(r.id))).map(r=>r.name):[];
+ if(!L.length)return'<div class="pm-card pm-empty"><b>No names to show</b>Try another search or filter.</div>';let n=0;
+ return[...new Set(L.map(x=>x.cl))].map(c=>{const G=L.filter(x=>x.cl===c);return`<div class="pm-gh"><b>${esc(c||PM.d)}</b><i></i><span>${G.filter(x=>PM.ret[pmId(x)]).length} of ${G.length} returned</span>${pmEd()?`<button type="button" data-c="${esc(c||'')}" onclick="pmClass(this.dataset.c,true)">Mark all</button><button type="button" data-c="${esc(c||'')}" onclick="pmClass(this.dataset.c,false)">Unmark all</button>`:''}</div><div class="pm-grid">${G.map(x=>{const t=PM.ret[pmId(x)];return`<label class="pm-row${t?' pm-done':''}"><span class="pm-no">${++n}</span><span class="pm-nm">${esc(x.r.name)}<small>${t?esc('Returned '+new Date(t.at).toLocaleDateString('en-PH',{dateStyle:'medium'})+' · '+t.by):'Awaiting signed payslip'}</small></span><input type="checkbox" aria-label="Returned" ${t?'checked':''} ${pmEd()?'':'disabled'} data-i="${esc(pmId(x))}" onchange="pmMark([this.dataset.i],this.checked)"></label>`}).join('')}</div>`}).join('')+(out.length?`<p class="pm-note">No payslip (no 13th month pay): ${esc(out.join('; '))}</p>`:'')}
+/* Mark all / Unmark all ng isang class (ang mga nakikitang pangalan) */
+function pmClass(c,on){const L=pmShown().filter(x=>String(x.cl||'')===c).map(pmId).filter(i=>!!PM.ret[i]!==on);
+ if(!L.length)return toast(on?'All names here are already marked.':'No marked names here.');
+ if(confirm((on?'Mark ':'Clear ')+L.length+' name(s) in '+(c||PM.d)+' as '+(on?'returned':'NOT returned')+'?'))pmMark(L,on)}
+function pmFind(v){PM.q=v;const o=document.getElementById('m13pm');o.removeAttribute('data-kbdirty');const x=document.getElementById('pmx');if(x)x.innerHTML=pmBody()}
 </script>
 </body></html>
