@@ -17563,4 +17563,30 @@ function atmsSave(i){const g=ATMS.G[i];if(!g||!mbRole())return;const m=($('am-'+
  atmsStats();mbRefresh();toast((m||n)?'Saved \u2714':'Cleared \u2714')}
 function atmsClear(i){const a=$('am-'+i),n=$('an-'+i);if(a)a.value='';if(n)n.value='';atmsSave(i)}
 </script>
+<style id="mbRead">
+/* ===== Readability: MBTC Monitoring + ATM Account Monitoring =====
+   Serif (Playfair) stays only for the big titles. Every number, name and label uses DM Sans with lining, evenly spaced figures. */
+#mbtc,#atms{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1,"kern" 1}
+:root:not([data-theme=dark]) #mbtc,:root:not([data-theme=dark]) #atms{--mu:#4b5870;--ink2:#2a3550}
+#mbtc h1,#atms h1{font-weight:600;letter-spacing:-.5px}
+#mbtc .mb-hd p,#atms .at-hd p{font-size:15px;line-height:1.7}
+#mbtc .mb-ey,#atms .at-ey{font-size:12px;letter-spacing:.18em}
+#mbtc .mb-sc b,#atms .at-sc b{font:700 30px/1.1 'DM Sans','Segoe UI',Calibri,Arial,sans-serif;letter-spacing:-.6px;font-variant-numeric:lining-nums tabular-nums}
+#mbtc .mb-sc small,#atms .at-sc small{font-size:12px;letter-spacing:.12em;color:var(--mu)}
+#mbtc .mb-sc span,#atms .at-sc span{font-size:13.5px;line-height:1.45}
+#mbtc .mb-bar select,#mbtc .mb-bar input,#mbtc .mb-13 select,#atms .at-bar select,#atms .at-bar input{font-size:14.5px}
+#mbtc .mb-rk{font:700 15px 'DM Sans','Segoe UI',Calibri,Arial,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+#mbtc .mb-nm{font-size:17px;font-weight:700;letter-spacing:.005em;line-height:1.3}
+#mbtc .mb-sub{font-size:14px;gap:9px}
+#mbtc .mb-ac,#atms .at-ac{font:600 14px 'DM Sans','Segoe UI',Calibri,Arial,sans-serif;letter-spacing:.07em;font-variant-numeric:lining-nums tabular-nums;color:var(--g)}
+#mbtc .mb-cut{font-size:13px;line-height:1.5}
+#mbtc .mb-bd,#atms .at-bd{font-size:11.5px;letter-spacing:.07em}
+#mbtc .mb-am strong{font:700 23px/1.1 'DM Sans','Segoe UI',Calibri,Arial,sans-serif;letter-spacing:-.3px;font-variant-numeric:lining-nums tabular-nums}
+#mbtc table,#atms table{font-size:14.5px}
+#mbtc th,#atms th{font-size:12px;letter-spacing:.08em;color:var(--ink2)}
+#mbtc td,#atms td{padding:11px 12px;line-height:1.45}
+#mbtc td:last-child,#mbtc .mb-hs td{font-weight:600}
+#atms .at-n,#atms .at-sub{font-size:14px}
+#atms .at-fm label{font-size:13.5px}
+</style>
 </body></html>
