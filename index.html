@@ -2277,7 +2277,7 @@ function navShowAll(){NAVALL.forEach(id=>{const a=$(id);if(!a)return;/* Payslip 
 (function(){const sd=document.querySelector('aside.side');if(!sd||sd._lkdh)return;sd._lkdh=1;
  sd.addEventListener('click',function(e){const a=e.target.closest&&e.target.closest('a.lkd');if(!a||!sd.contains(a))return;e.preventDefault();e.stopImmediatePropagation();
   toast('No access \u2014 ask the Creator to give you access to '+((a.querySelector('span')||a).textContent.trim()||'this page')+'.')},true)})();
-function applyNav(){ADM=can('usr');{const a=$('nmb');if(a)a.style.display=can('pay')?'':'none'}{const a=$('nEv');if(a)a.style.display=(can('evl')||(MYA&&MYA.active))?'':'none'}{const a=$('ndel');if(a)a.style.display=SUPER?'none':''}
+function applyNav(){ADM=can('usr');{const a=$('nmb');if(a)a.style.display=(can('pay')||(typeof mbRole==='function'&&mbRole()))?'':'none'}{const a=$('nEv');if(a)a.style.display=(can('evl')||(MYA&&MYA.active))?'':'none'}{const a=$('ndel');if(a)a.style.display=SUPER?'none':''}
  ['req','sub','emp','pay','act','usr'].forEach((k,j)=>$('n'+(j+1)).style.display=can(k)?'':'none');$('n7').style.display=isAdm()?'':'none';{const a=$('n2');if(a&&(rqCan('chk')||rqCan('apr')))a.style.display=''}rqNavSync();['addc','m13'].forEach((k,j)=>{const a=$('n'+(9+j));a.style.display='';a.classList.toggle('lkd',!can(k));a.title=can(k)?'':'Needs permission from the admin'});{const a=$('n14');if(a)a.style.display=can('att')?'':'none';}{const a=$('n20');if(a)a.style.display=can('att')?'':'none';}{const a=$('n16');if(a)a.style.display=can('att')?'':'none';}{const a=$('n15');if(a)a.style.display=(can('psm')&&!can('pay'))?'':'none';}{const a=$('n21');if(a)a.style.display=can('prp')?'':'none';}{const a=$('n19');if(a)a.style.display=(window.lvCan&&lvCan())?'':'none';}atNavSync(null);{const a=$('n11');if(a)a.style.display=can('tmk')?'':'none';}atNavSync(null);{const a=$('n12');if(a)a.style.display=can('mg')?'':'none';}atNavSync(null);{const a=$('n13');if(a)a.style.display=can('ben')?'':'none';}navShowAll();
  const rl=SUPER||(MYA&&MYA.role==='admin')?'Admin':MYA?(ROLES[MYA.role]||[MYA.role])[0]:'';
  {const nk=((MYA&&MYA.full_name)||'').trim();$('who').innerHTML=((nk||rl)?'<b>'+esc(nk||rl)+'</b>':'')+'<small>'+esc(nk&&rl?rl+' · ':'')+esc(ME.email||'')+'</small>'}
@@ -5415,7 +5415,7 @@ async function pImp(){const dp=$('i_d').value.trim(),P=pParse($('i_t').value),ba
 async function loadH(q){try{PH=hVis(await api('/rest/v1/hrd_payroll?select=id,label,data,created_at&order=created_at.desc&limit=500'));window.PHERR=null}catch(e){console.error('[loadH]',e);window.PHERR=e;PH=null}if(!q)drawP()}
 function drawHist(){
  $('main').innerHTML=`<h1>Payroll</h1><p class="sub">Click <b>+ New Payroll</b> to choose a form and cutoff. Saved payrolls stay under <b>Ongoing</b> until HR head or Payroll Master presses <b>✔ OK</b>, then they move to <b>Payroll History</b>.</p>
-<div class="pz-bar no-print">${pxCan('edit')?'<button class="btn ok" onclick="pStart()">+ New Payroll</button> ':''}<span class="sp1"></span>${SUPER?'<button class="btn o" onclick="atmsOpen()">ATM Account Monitoring</button> ':''}<button class="btn o" onclick="go('psm')">✔ Payslip Monitoring</button></div>
+<div class="pz-bar no-print">${pxCan('edit')?'<button class="btn ok" onclick="pStart()">+ New Payroll</button> ':''}<span class="sp1"></span>${(SUPER||(typeof mbRole==='function'&&mbRole()))?'<button class="btn o" onclick="atmsOpen()">ATM Account Monitoring</button> ':''}<button class="btn o" onclick="go('psm')">✔ Payslip Monitoring</button></div>
 ${pSeedBar()}
 <div id="runs" class="no-print"></div>`;drawRuns()}
 const pOk=d=>!!(d&&d.ok);
@@ -17202,15 +17202,15 @@ function pmClass(c,on){const L=pmShown().filter(x=>String(x.cl||'')===c).map(pmI
 function pmFind(v){PM.q=v;const o=document.getElementById('m13pm');o.removeAttribute('data-kbdirty');const x=document.getElementById('pmx');if(x)x.innerHTML=pmBody()}
 </script>
 <style>
-#mbtc{background:var(--bg);color:var(--ink);overflow:auto;font-family:'DM Sans','Segoe UI',Calibri,Arial,sans-serif;background-image:radial-gradient(900px 340px at 50% -120px,rgba(30,79,148,.10),transparent 70%)}
+#mbtc{background:var(--bg);color:var(--ink);overflow:auto;font-family:'DM Sans','Segoe UI',Calibri,Arial,sans-serif;font-variant-numeric:lining-nums;background-image:radial-gradient(900px 340px at 50% -120px,rgba(30,79,148,.10),transparent 70%)}
 #mbtc *{box-sizing:border-box}
 #mbtc .mb-w{max-width:1040px;margin:0 auto;padding:44px 24px 80px}
 #mbtc .mb-hd{display:flex;gap:16px;align-items:flex-start;padding-bottom:24px;border-bottom:1px solid var(--ln)}
 #mbtc .mb-hd>div{flex:1}
 #mbtc .mb-ey{display:block;margin-bottom:10px;font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#b8923a}
-#mbtc h1{margin:0;font:600 clamp(28px,4vw,40px)/1.12 'Playfair Display',Georgia,serif;letter-spacing:-.4px;color:var(--h)}
+#mbtc h1{margin:0;font:600 clamp(28px,4vw,40px)/1.12 'Playfair Display',Georgia,serif;font-variant-numeric:lining-nums;letter-spacing:-.4px;color:var(--h)}
 #mbtc .mb-hd p{margin:12px 0 0;max-width:620px;font-size:14.5px;line-height:1.65;color:var(--mu)}
-#mbtc h2{margin:48px 0 14px;font:600 22px 'Playfair Display',Georgia,serif;color:var(--h)}
+#mbtc h2{margin:48px 0 14px;font:600 22px 'Playfair Display',Georgia,serif;font-variant-numeric:lining-nums;color:var(--h)}
 #mbtc button,#mbtc select,#mbtc input{width:auto;margin:0;font:inherit;font-size:14px;color:var(--ink);background:var(--sf);border:1px solid var(--ln2);border-radius:10px;padding:0 14px;height:42px;transition:border-color .15s,box-shadow .15s,background .15s}
 #mbtc button:hover,#mbtc select:hover{border-color:var(--g2)}
 #mbtc input:focus,#mbtc select:focus,#mbtc button:focus-visible{outline:0;border-color:var(--g2);box-shadow:0 0 0 3px rgba(30,79,148,.16)}
@@ -17219,7 +17219,7 @@ function pmFind(v){PM.q=v;const o=document.getElementById('m13pm');o.removeAttri
 #mbtc .mb-sc{position:relative;overflow:hidden;padding:18px 20px 18px 24px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;box-shadow:0 14px 30px -26px rgba(18,48,92,.55)}
 #mbtc .mb-sc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--g2))}
 #mbtc .mb-sc small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
-#mbtc .mb-sc b{display:block;margin-top:8px;font:600 28px/1.1 'Playfair Display',Georgia,serif;color:var(--h);font-variant-numeric:tabular-nums}
+#mbtc .mb-sc b{display:block;margin-top:8px;font:700 26px/1.1 'DM Sans','Segoe UI',Calibri,Arial,sans-serif;font-variant-numeric:lining-nums tabular-nums;color:var(--h);font-variant-numeric:tabular-nums}
 #mbtc .mb-sc span{display:block;margin-top:5px;font-size:13px;color:var(--mu)}
 #mbtc .mb-al{margin-top:18px;padding:14px 18px;border-radius:14px;background:rgba(179,57,47,.08);border:1px solid rgba(179,57,47,.28);color:#a3302a;font-size:14px;line-height:1.6}
 [data-theme=dark] #mbtc .mb-al{color:#ffb4ab}
@@ -17236,7 +17236,7 @@ function pmFind(v){PM.q=v;const o=document.getElementById('m13pm');o.removeAttri
 #mbtc .mb-rk{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--g);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 #mbtc .mb-nm{display:block;font-size:15.5px;font-weight:700;line-height:1.3;color:var(--h);overflow-wrap:anywhere}
 #mbtc .mb-sub{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:7px;font-size:13px;color:var(--mu)}
-#mbtc .mb-ac{padding:2px 9px;border-radius:6px;background:var(--soft);color:var(--g);font:12.5px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+#mbtc .mb-ac{padding:2px 9px;border-radius:6px;background:var(--soft);color:var(--g);font:600 13.5px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;font-variant-numeric:lining-nums}
 #mbtc .mb-bd{padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 #mbtc .mb-bd.over{background:rgba(179,57,47,.12);color:#b3392f}
 #mbtc .mb-bd.high{background:rgba(184,146,58,.18);color:#8a6a17}
@@ -17312,15 +17312,15 @@ async function mbOpen(){if(!can('pay')&&!mbRole())return toast('You do not have 
  const K=Object.keys(MB.M).sort().reverse(),now=new Date().toLocaleDateString('en-CA').slice(0,7);MB.m=K.includes(now)?now:K[0]||now;MB.all=false;MB.tier=0;MB.q='';MB.cf=MB.ct='';mbDraw()}
 const MBMIN=50000;/* accounts below this total are not shown at all */
 function mbDraw(){const o=$('mbtc');if(!o)return;const K=[...new Set([MB.m,...Object.keys(MB.M)])].sort().reverse(),A=mbView().filter(g=>g.t>=MBMIN),over=A.filter(g=>g.t>100000),high=A.filter(g=>g.t>=50000),tot=r2(A.reduce((t,g)=>t+g.t,0)),T=MB.tier|0;
- o.innerHTML=`<div class="mb-w"><div class="mb-hd"><div><span class="mb-ey">Payroll monitoring</span><h1>MBTC Monitoring</h1><p>Total net pay per account in the saved cutoffs of ${esc(mbMon(MB.m))}. Only accounts at ${fm(MBMIN)} or more are listed, and every month starts at zero again.</p></div><span class="mb-ha">${SUPER?'<button class="mb-close" onclick="atmsOpen()">ATM Account Monitoring</button>':''}<button class="mb-close" onclick="$('mbtc').remove()">Close</button></span></div>
+ o.innerHTML=`<div class="mb-w"><div class="mb-hd"><div><span class="mb-ey">Payroll monitoring</span><h1>MBTC Monitoring</h1><p>Total net pay per account in the saved cutoffs of ${esc(mbMon(MB.m))}. Accounts at ${fm(MBMIN)} or more are listed (use the dropdown to see ${fm(30000)} to ${fm(50000)}), and every month starts at zero again.</p></div><span class="mb-ha">${mbRole()?'<button class="mb-close" onclick="atmsOpen()">ATM Account Monitoring</button>':''}<button class="mb-close" onclick="$('mbtc').remove()">Close</button></span></div>
  <div class="mb-st"><div class="mb-sc" style="--c:var(--g2)"><small>Accounts listed</small><b>${A.length}</b><span>${fm(MBMIN)} and up</span></div><div class="mb-sc" style="--c:#c9a24a"><small>Watch</small><b>${high.length-over.length}</b><span>${fm(50000)} to ${fm(100000)}</span></div><div class="mb-sc" style="--c:#b3392f"><small>Over limit</small><b>${over.length}</b><span>Above ${fm(100000)}</span></div><div class="mb-sc" style="--c:#2f8f78"><small>Total net pay</small><b>${fm(tot)}</b><span>of the listed accounts</span></div></div>
  ${over.length?`<div class="mb-al">\u26A0 <b>${over.length} account${over.length>1?'s are':' is'} over ${fm(100000)} this month:</b> ${over.map(g=>esc(g.a+' ('+(g.h||[...g.names].join(' / '))+') '+fm(g.t))).join(' \u00B7 ')}</div>`:''}
  <div class="mb-bar"><select aria-label="Month" onchange="MB.m=this.value;MB.cf=MB.ct='';mbDraw()">${K.map(k=>`<option value="${k}" ${k===MB.m?'selected':''}>${esc(mbMon(k))}</option>`).join('')}</select>
  ${mbCutSel('cf',MB.cf,'From cutoff: all')}${mbCutSel('ct',MB.ct,'To cutoff: all')}
- <select aria-label="Show" onchange="MB.tier=+this.value;mbList()"><option value="0">${fm(MBMIN)} and up</option><option value="2" ${T===2?'selected':''}>Over ${fm(100000)}</option></select>
+ <select aria-label="Show" onchange="MB.tier=+this.value;mbList()"><option value="0">${fm(MBMIN)} and up</option><option value="3" ${T===3?'selected':''}>${fm(30000)} to ${fm(50000)}</option><option value="2" ${T===2?'selected':''}>Over ${fm(100000)}</option></select>
  <input type="search" placeholder="Search name or account" value="${esc(MB.q)}" oninput="MB.q=this.value;mbList()">${mb13Ui()}</div>
  <div id="mbl"></div></div>`;mbList()}
-function mbList(){$('mbtc').removeAttribute('data-kbdirty');const q=MB.q.toLowerCase().trim(),T=MB.tier|0,L=mbView().filter(g=>(T===2?g.t>100000:g.t>=(T===1?50000:MBMIN))&&(!q||(g.a+' '+g.h+' '+[...g.names].join(' ')).toLowerCase().includes(q))).sort((a,b)=>b.t-a.t),
+function mbList(){$('mbtc').removeAttribute('data-kbdirty');const q=MB.q.toLowerCase().trim(),T=MB.tier|0,L=mbView().filter(g=>(T===2?g.t>100000:T===3?(g.t>=30000&&g.t<50000):g.t>=(T===1?50000:MBMIN))&&(!q||(g.a+' '+g.h+' '+[...g.names].join(' ')).toLowerCase().includes(q))).sort((a,b)=>b.t-a.t),
  nm=g=>{const N=[...g.names].filter(Boolean);return g.h||(N.length<=2?N.join(' / '):N[0]+' +'+(N.length-1)+' more')};
  $('mbl').innerHTML=L.map((g,i)=>{const c=g.t>100000?'over':g.t>=50000?'high':'',pc=Math.min(100,g.t/1000),N=g.names.size;
   return`<details class="${c}"><summary><span class="mb-rk">${i+1}</span><span><span class="mb-nm">${esc(nm(g))}</span><span class="mb-sub"><span class="mb-ac">${esc(g.a)}</span><span>${N} employee${N>1?'s':''}</span><span class="mb-cut">Cutoff: ${esc([...new Set(g.L.slice().sort((a,b)=>String(a.to).localeCompare(String(b.to))).map(x=>x.m13?'13th Month (to '+x.to+')':x.from+' to '+x.to))].join(' \u00B7 '))}</span>${g.note?`<span class="mb-nt">${esc(g.note)}</span>`:''}${g.names.size>1&&!g.main?'<span class="mb-nt" title="Shared account: the Creator can set the real owner in ATM Accounts">no main owner set</span>':''}${c?`<span class="mb-bd ${c}">${c==='over'?'Over limit':'Watch'}</span>`:''}</span></span><span class="mb-am"><strong>${fm(g.t)}</strong><i class="mb-pg"><s style="width:${pc}%"></s></i></span></summary><div class="mb-dt"><table><tr><th>Employee</th><th>Department</th><th>Cutoff</th><th>Net pay</th></tr>${g.L.sort((a,b)=>String(a.to).localeCompare(String(b.to))).map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.f)}</td><td>${x.m13?'13th Month Pay (cutoff to '+esc(x.to)+')':esc(x.from)+' to '+esc(x.to)}</td><td>${fm(x.n)}</td></tr>`).join('')}</table></div></details>`}).join('')||`<p class="mb-none">${q||T?'No account matches.':'No account has reached '+fm(MBMIN)+' this month.'}</p>`}
@@ -17342,7 +17342,14 @@ function m13UseCut(){const f=m13AF(),k=($('m13cut')||{}).value;if(!f)return;if(!
 #mbn .mbn-card{width:min(310px,calc(100vw - 32px));background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-left:5px solid #b3392f;border-radius:14px;padding:12px 14px;box-shadow:0 14px 34px -14px #0007}
 #mbn .mbn-h{display:flex;gap:8px;align-items:center}#mbn .mbn-h b{flex:1}#mbn .mbn-h button{background:none;border:0;color:var(--mu);font-size:22px;padding:0 6px}
 #mbn ul{list-style:none;margin:8px 0;padding:0;max-height:150px;overflow:auto}#mbn li{display:flex;gap:10px;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--ln)}#mbn small{display:block;color:var(--mu)}#mbn .over{color:#b3392f}
-#mbn .mbn-go,#mbn .mbn-pill{background:#b3392f;color:#fff;border:0;border-radius:99px;padding:8px 16px}@media print{#mbn{display:none}}</style>
+#mbn .mbn-go,#mbn .mbn-pill{background:#b3392f;color:#fff;border:0;border-radius:99px;padding:8px 16px}#mbn .mbn-card{animation:mbnPulse 1.8s ease-in-out infinite}#mbn .mbn-pill{animation:mbnPulse 1.8s ease-in-out infinite;font-weight:700}
+@keyframes mbnPulse{0%,100%{box-shadow:0 0 0 0 rgba(179,57,47,.55)}50%{box-shadow:0 0 0 12px rgba(179,57,47,0)}}
+#mbn.pop{inset:0;right:0;bottom:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(10,17,31,.6)}
+#mbn .mbn-big{width:min(460px,100%);padding:20px 22px;border-left-width:8px;font-size:15px;animation:none;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)}
+#mbn .mbn-big .mbn-h b{font-size:18px;color:#b3392f}#mbn .mbn-p{margin:8px 0 4px;color:var(--ink2);line-height:1.5}
+#mbn .mbn-big ul{max-height:260px}#mbn .mbn-bt{display:flex;gap:10px;margin-top:12px}#mbn .mbn-bt .mbn-go{flex:1;padding:11px 16px;font-weight:700}
+#mbn .mbn-later{background:var(--sf2);color:var(--ink);border:1px solid var(--ln2);border-radius:99px;padding:11px 20px}
+@media print{#mbn{display:none}}</style>
 <script>
 /* ===== Dashboard warning: account na umabot ng 80k sa isang buwan (Creator, HR Head, Payroll Master) ===== */
 const MBW=80000,MBN={L:[],busy:false,done:false,min:false};
@@ -17352,16 +17359,24 @@ const mbSeen=()=>{try{return JSON.parse(localStorage.getItem(mbKey()))||{}}catch
 /* kasalukuyan at nakaraang buwan */
 const mbNowMonths=()=>{const d=new Date(),f=x=>x.toLocaleDateString('en-CA').slice(0,7);return[f(d),f(new Date(d.getFullYear(),d.getMonth()-1,1))]};
 function mbNote(){let e=$('mbn');const S=mbSeen(),L=MBN.L.filter(g=>!(S[g.m+'|'+g.a]>=g.t));
- if(PG!=='dash'||!mbRole()||!L.length){if(e)e.remove();return}
- if(!e){e=document.createElement('div');e.id='mbn';e.setAttribute('role','status');document.body.appendChild(e)}
+ if(MBN.t0===undefined)MBN.t0=document.title.replace(/^⚠ \(\d+\) /,'');
+ if(!mbRole()||!L.length){if(e)e.remove();MBN.sig='';MBN.pop=false;if(MBN.t0!==undefined)document.title=MBN.t0;return}
+ const sig=L.map(g=>g.m+'|'+g.a+'|'+g.t).join(',');
+ /* bagong account na umabot / tumaas: lumabas ang malaking popup sa gitna (isang beses) */
+ if(sig!==MBN.sig){MBN.sig=sig;MBN.pop=true;MBN.min=false}
+ document.title='⚠ ('+L.length+') '+MBN.t0;
+ if(!e){e=document.createElement('div');e.id='mbn';e.setAttribute('role','alert');document.body.appendChild(e)}
+ e.className=MBN.pop?'pop':'';
  const n=L.length+' account'+(L.length>1?'s':'');
- e.innerHTML=MBN.min?`<button class="mbn-pill" onclick="MBN.min=false;mbNote()">⚠ ${n} to check</button>`:`<div class="mbn-card"><div class="mbn-h"><b>⚠ ${n} at ${fm(MBW)} or more</b><button aria-label="Minimize" onclick="MBN.min=true;mbNote()">–</button></div><ul>${L.map(g=>`<li><span>${esc(g.h||[...g.names].join(' / '))}<small>${esc(g.a)} · ${esc(mbMon(g.m))}</small></span><b class="${g.t>100000?'over':''}">${fm(g.t)}</b></li>`).join('')}</ul><button class="mbn-go" onclick="mbCheck('${L[0].m}')">Open and check</button></div>`}
+ const list=`<ul>${L.map(g=>`<li><span>${esc(g.h||[...g.names].join(' / '))}<small>${esc(g.a)} · ${esc(mbMon(g.m))}</small></span><b class="${g.t>100000?'over':''}">${fm(g.t)}</b></li>`).join('')}</ul>`;
+ if(MBN.pop){e.innerHTML=`<div class="mbn-card mbn-big"><div class="mbn-h"><b>⚠ ${n} at ${fm(MBW)} or more</b></div><p class="mbn-p">Malapit na o lampas na sa ${fm(100000)} ang MBTC account ng mga ito. Paki-check bago mag-payroll.</p>${list}<div class="mbn-bt"><button class="mbn-go" onclick="MBN.pop=false;mbCheck('${L[0].m}')">Open and check</button><button class="mbn-later" onclick="MBN.pop=false;MBN.min=true;mbNote()">Later</button></div></div>`;return}
+ e.innerHTML=MBN.min?`<button class="mbn-pill" onclick="MBN.min=false;mbNote()">⚠ ${n} to check</button>`:`<div class="mbn-card"><div class="mbn-h"><b>⚠ ${n} at ${fm(MBW)} or more</b><button aria-label="Minimize" onclick="MBN.min=true;mbNote()">–</button></div>${list}<button class="mbn-go" onclick="mbCheck('${L[0].m}')">Open and check</button></div>`}
 async function mbCheck(m){await mbOpen();if($('mbtc')){MB.m=m;mbDraw()}}
 /* itatala na nabuksan na ang buwan na ipinakita; lalabas ulit kapag tumaas pa ang total */
 const mbDraw0=mbDraw;
 mbDraw=function(){mbDraw0();if(!mbRole()||!$('mbtc'))return;const S=mbSeen();Object.values(MB.M[MB.m]||{}).forEach(g=>{if(g.t>=MBW)S[MB.m+'|'+g.a]=g.t});try{localStorage.setItem(mbKey(),JSON.stringify(S))}catch(e){}mbNote()};
-async function mbScan(){MBN.busy=true;try{await mbData();const ms=mbNowMonths(),keep=MB.M;mbBuild(ms);MBN.L=ms.flatMap(m=>Object.values(MB.M[m]||{}).filter(g=>g.t>=MBW).map(g=>({...g,m}))).sort((a,b)=>b.t-a.t);if($('mbtc'))MB.M=keep;MBN.done=true}catch(e){}MBN.busy=false;mbNote()}
-setInterval(()=>{try{if(PG!=='dash'||!mbRole()){MBN.done=false;const e=$('mbn');if(e)e.remove();return}if(!MBN.done&&!MBN.busy&&!$('mbtc'))mbScan()}catch(e){}},2000);
+async function mbScan(){MBN.busy=true;try{await mbData();const ms=mbNowMonths(),keep=MB.M;mbBuild(ms);MBN.L=ms.flatMap(m=>Object.values(MB.M[m]||{}).filter(g=>g.t>=MBW).map(g=>({...g,m}))).sort((a,b)=>b.t-a.t);if($('mbtc'))MB.M=keep;MBN.done=true;MBN.at=Date.now()}catch(e){}MBN.busy=false;mbNote()}
+setInterval(()=>{try{if(!mbRole()){MBN.done=false;const e=$('mbn');if(e)e.remove();return}if(MBN.done&&Date.now()-(MBN.at||0)>120000)MBN.done=false;if(!MBN.done&&!MBN.busy&&!$('mbtc'))mbScan()}catch(e){}},2000);
 </script>
 <style>
 #atms{background:var(--bg);color:var(--ink);overflow:auto;font-family:'DM Sans','Segoe UI',Calibri,Arial,sans-serif;background-image:radial-gradient(900px 340px at 50% -120px,rgba(30,79,148,.10),transparent 70%)}
@@ -17419,6 +17434,91 @@ setInterval(()=>{try{if(PG!=='dash'||!mbRole()){MBN.done=false;const e=$('mbn');
 #atms .at-none{margin:0;padding:46px 20px;text-align:center;color:var(--mu);background:var(--sf);border:1px dashed var(--ln2);border-radius:16px}
 @media(max-width:680px){#atms .at-w{padding:28px 14px 60px}#atms summary{padding:14px 16px 14px 20px}#atms .at-dt{padding:2px 14px 18px 18px}}
 </style>
+<style>
+/* ===== Elegant polish: MBTC Monitoring + ATM Account Monitoring ===== */
+@keyframes eleIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes eleFade{from{opacity:0}to{opacity:1}}
+#mbtc,#atms{scroll-behavior:smooth;background-image:radial-gradient(900px 340px at 50% -120px,rgba(184,146,58,.13),transparent 70%),radial-gradient(700px 300px at 100% 0,rgba(30,79,148,.09),transparent 70%)}
+#mbtc .mb-w,#atms .at-w{animation:eleFade .35s ease both}
+/* header */
+#mbtc .mb-hd,#atms .at-hd{position:relative;border-bottom:0;padding-bottom:28px}
+#mbtc .mb-hd::after,#atms .at-hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,#b8923a 0,rgba(184,146,58,.35) 90px,var(--ln) 220px,var(--ln) 100%)}
+#mbtc .mb-ey,#atms .at-ey{display:inline-flex;align-items:center;gap:10px}
+#mbtc .mb-ey::before,#atms .at-ey::before{content:"";width:26px;height:1px;background:#b8923a}
+#mbtc h1,#atms h1{letter-spacing:-.6px;font-weight:600}
+#mbtc .mb-hd p,#atms .at-hd p{color:var(--mu);font-size:14.5px}
+/* buttons */
+#mbtc .mb-close,#atms .at-close{background:var(--sf);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 6px 16px -10px rgba(18,48,92,.45);cursor:pointer}
+#mbtc .mb-close:hover,#atms .at-close:hover{transform:translateY(-1px);box-shadow:0 10px 20px -10px rgba(18,48,92,.5)}
+#mbtc .mb-close:active,#atms .at-close:active{transform:none}
+#mbtc button,#atms button{transition:transform .15s,box-shadow .15s,border-color .15s,background .15s}
+/* stat cards */
+#mbtc .mb-sc,#atms .at-sc{border-radius:18px;background:linear-gradient(180deg,var(--sf),var(--sf2));animation:eleIn .45s ease both;transition:transform .2s,box-shadow .2s}
+#mbtc .mb-sc:nth-child(2),#atms .at-sc:nth-child(2){animation-delay:.05s}
+#mbtc .mb-sc:nth-child(3),#atms .at-sc:nth-child(3){animation-delay:.1s}
+#mbtc .mb-sc:nth-child(4),#atms .at-sc:nth-child(4){animation-delay:.15s}
+#mbtc .mb-sc:hover,#atms .at-sc:hover{transform:translateY(-2px);box-shadow:0 20px 34px -24px rgba(18,48,92,.6)}
+#mbtc .mb-sc::before,#atms .at-sc::before{width:4px;border-radius:0 4px 4px 0}
+#mbtc .mb-sc small,#atms .at-sc small{letter-spacing:.14em}
+#mbtc .mb-sc b{font-size:30px}
+/* toolbar: sticky glass bar */
+#mbtc .mb-bar,#atms .at-bar{position:sticky;top:0;z-index:5;margin:22px -10px 18px;padding:12px 10px;border-radius:16px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--ln)}
+[data-theme=dark] #mbtc .mb-bar,[data-theme=dark] #atms .at-bar{background:rgba(24,28,36,.7)}
+#mbtc input[type=search],#atms input[type=search]{padding-left:38px;background:var(--sf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a93a6' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5.2'/%3E%3Cpath d='m11 11 3.6 3.6'/%3E%3C/svg%3E") no-repeat 14px 50%}
+#mbtc .mb-13{background:transparent}
+/* account cards */
+#mbtc details,#atms details{border-radius:18px;animation:eleIn .4s ease both;transition:transform .2s,box-shadow .2s,border-color .2s}
+#mbtc details:hover,#atms details:hover{transform:translateY(-1px);box-shadow:inset 5px 0 0 var(--c),0 20px 38px -26px rgba(18,48,92,.55)}
+#mbtc details:nth-child(-n+8){animation-delay:calc(var(--n,0)*30ms)}
+#mbtc details:nth-child(2){--n:1}#mbtc details:nth-child(3){--n:2}#mbtc details:nth-child(4){--n:3}#mbtc details:nth-child(5){--n:4}#mbtc details:nth-child(6){--n:5}#mbtc details:nth-child(7){--n:6}#mbtc details:nth-child(8){--n:7}
+#mbtc summary{grid-template-columns:38px minmax(0,1fr) auto 18px}
+#mbtc summary::after,#atms summary::after{content:"";width:8px;height:8px;margin-left:4px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);transition:transform .2s;justify-self:center;opacity:.7}
+#mbtc details[open] summary::after,#atms details[open] summary::after{transform:rotate(-135deg)}
+#mbtc details[open] summary,#atms details[open] summary{border-bottom:1px solid var(--ln)}
+/* rank medals */
+#mbtc .mb-rk{width:38px;height:38px;font-family:'Playfair Display',Georgia,serif;font-size:15px;background:var(--soft);border:1px solid var(--ln)}
+#mbl details:nth-child(1) .mb-rk{background:linear-gradient(135deg,#f3dc9b,#c9a24a);color:#4a3606;border-color:#c9a24a}
+#mbl details:nth-child(2) .mb-rk{background:linear-gradient(135deg,#f1f3f6,#b9c0cc);color:#363d4a;border-color:#b9c0cc}
+#mbl details:nth-child(3) .mb-rk{background:linear-gradient(135deg,#f0cfae,#b9763a);color:#3d2208;border-color:#b9763a}
+/* name, chips, amount */
+#mbtc .mb-nm{font-size:16px;letter-spacing:.01em}
+#mbtc .mb-ac,#atms .at-ac{border:1px solid var(--ln);background:var(--sf2)}
+#mbtc .mb-cut{padding:2px 10px;border-radius:99px;background:var(--sf2);border:1px solid var(--ln);font-size:12px;color:var(--ink2)}
+#mbtc .mb-am strong{font:600 21px/1.1 'Playfair Display',Georgia,serif;letter-spacing:-.2px}
+#mbtc .mb-pg{height:6px;background:var(--ln)}
+#mbtc .mb-pg s{background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 55%,#fff))}
+/* detail tables */
+#mbtc .mb-dt,#atms .at-dt{animation:eleFade .3s ease both}
+#mbtc .mb-dt{padding-left:24px}
+#mbtc .mb-dt table,#atms .at-dt table{border-collapse:separate;border-spacing:0;border:1px solid var(--ln);border-radius:12px;overflow:hidden;margin-top:12px}
+#mbtc th,#atms th{background:var(--sf2);border-bottom:1px solid var(--ln2)}
+#mbtc tbody tr:hover td,#mbtc .mb-dt tr:hover td,#atms .at-dt tr:hover td{background:var(--soft)}
+#mbtc .mb-dt tr:last-child td,#atms .at-dt tr:last-child td{border-bottom:0}
+/* badges */
+#mbtc .mb-bd,#atms .at-bd{border:1px solid transparent;box-shadow:0 1px 0 rgba(255,255,255,.5) inset}
+#mbtc .mb-bd.over{border-color:rgba(179,57,47,.25)}
+#mbtc .mb-bd.high,#atms .at-bd.sh{border-color:rgba(184,146,58,.35)}
+/* alert */
+#mbtc .mb-al{border-radius:16px;border-left:4px solid #b3392f;animation:eleIn .4s ease both}
+/* ATM form */
+#atms .at-fm{border-radius:16px;background:linear-gradient(180deg,var(--sf2),var(--sf))}
+#atms .at-fm label input,#atms .at-fm label textarea{background:var(--sf)}
+#atms .at-ch button:hover{background:var(--g);color:#fff;transform:translateY(-1px)}
+#atms .at-save{border-radius:99px;box-shadow:0 10px 20px -12px var(--g)}
+#atms .at-save:hover{transform:translateY(-1px)}
+#atms .at-mn{padding:2px 10px;border-radius:99px;background:rgba(47,143,120,.12);color:#1f6f5c}
+#atms .at-n{padding:3px 10px;border-radius:99px;background:var(--sf2);border:1px solid var(--ln)}
+/* empty state */
+#mbtc .mb-none,#atms .at-none{background:linear-gradient(180deg,var(--sf),var(--sf2));font-size:14.5px}
+/* scrollbars */
+#mbtc,#atms{scrollbar-width:thin;scrollbar-color:var(--ln2) transparent}
+#mbtc ::-webkit-scrollbar,#atms ::-webkit-scrollbar{height:8px;width:10px}
+#mbtc ::-webkit-scrollbar-thumb,#atms ::-webkit-scrollbar-thumb{background:var(--ln2);border-radius:99px}
+@media(max-width:680px){#mbtc summary{grid-template-columns:minmax(0,1fr) auto 18px}#mbtc .mb-bar,#atms .at-bar{margin:18px -6px 14px}#mbtc .mb-sc b{font-size:26px}}
+@media print{#mbtc .mb-bar,#atms .at-bar{position:static}}
+@media(prefers-reduced-motion:reduce){#mbtc *,#atms *{animation:none!important;transition:none!important}}
+</style>
+
 <script>
 /* ===== CREATOR SETTINGS: ATM Accounts. Taken from the latest saved cutoff of each department; shows who shares the same account and lets the Creator note who the real owner (main) is. Saved per account in the shared Department settings under "_am|<account>" = {m:main, n:note, by, at}. ===== */
 const ATMS={f:'shared',q:'',G:[]};
@@ -17430,7 +17530,7 @@ function atmsBuild(){const best={};
  const G={};
  Object.values(best).forEach(p=>{const d=p.data,f=pFo(d);mbRun(p).forEach(x=>{if(!x.a)return;const g=G[x.a]=G[x.a]||{a:x.a,L:[]},key=String(x.id)+'|'+f;if(g.L.some(y=>y.k===key))return;g.L.push({k:key,id:x.id,name:String(x.name||''),dept:f,from:d.from,to:d.to,o:String(x.o||'').trim()})})});
  ATMS.G=Object.values(G).map(g=>{g.L.sort((a,b)=>a.name.localeCompare(b.name));g.n=new Set(g.L.map(x=>x.name.toLowerCase().trim()||x.k)).size;return g}).sort((a,b)=>b.n-a.n||a.a.localeCompare(b.a)).map((g,i)=>(g.i=i,g))}
-async function atmsOpen(){if(!SUPER)return toast('Only the Creator can open ATM Accounts.');
+async function atmsOpen(){if(!mbRole())return toast('Only the Creator, HR Head or Payroll Master can open ATM Accounts.');
  let o=$('atms');if(!o){o=document.createElement('div');o.id='atms';o.setAttribute('style','position:fixed;inset:0;z-index:90');document.body.appendChild(o)}
  o.innerHTML='<p style="padding:30px">Loading\u2026</p>';
  try{await mbData()}catch(e){console.error('[ATM load]',e);o.remove();return toast('Could not load the saved payrolls: '+String((e&&e.message)||'unknown error'))}
@@ -17439,7 +17539,7 @@ async function atmsOpen(){if(!SUPER)return toast('Only the Creator can open ATM 
 function atmsStats(){const e=$('ats');if(!e)return;const G=ATMS.G,sh=G.filter(g=>g.n>1),st=sh.filter(g=>atmsM(g.a).m).length;
  e.innerHTML=`<div class="at-sc" style="--c:var(--g2)"><small>Accounts</small><b>${G.length}</b><span>from the latest cutoffs</span></div><div class="at-sc" style="--c:#c9a24a"><small>Shared accounts</small><b>${sh.length}</b><span>2 or more employees</span></div><div class="at-sc" style="--c:#2f8f78"><small>Main owner set</small><b>${st}</b><span>of the shared accounts</span></div><div class="at-sc" style="--c:#b3392f"><small>Still to set</small><b>${sh.length-st}</b><span>shared, no main yet</span></div>`}
 function atmsDraw(){const o=$('atms');if(!o)return;
- o.innerHTML=`<div class="at-w"><div class="at-hd"><div><span class="at-ey">Creator settings</span><h1>ATM Account Monitoring</h1><p>Accounts taken from the latest saved cutoff of each department. See who shares the same account and note who it really belongs to (the main owner). The Main owner you type here is the name shown for this account in MBTC Monitoring.</p></div><button class="at-close" onclick="$('atms').remove();mbRefresh()">Close</button></div>
+ o.innerHTML=`<div class="at-w"><div class="at-hd"><div><span class="at-ey">Creator, HR Head and Payroll Master</span><h1>ATM Account Monitoring</h1><p>Accounts taken from the latest saved cutoff of each department. See who shares the same account and note who it really belongs to (the main owner). The Main owner you type here is the name shown for this account in MBTC Monitoring.</p></div><button class="at-close" onclick="$('atms').remove();mbRefresh()">Close</button></div>
  <div class="at-st" id="ats"></div>
  <div class="at-bar"><select aria-label="Show" onchange="ATMS.f=this.value;atmsList()"><option value="shared">Shared accounts</option><option value="nomain">Shared, no main yet</option><option value="all">All accounts</option></select><input type="search" placeholder="Search name or account" value="${esc(ATMS.q)}" oninput="ATMS.q=this.value;atmsList()"></div>
  <div id="atl"></div></div>`;atmsStats();atmsList()}
@@ -17454,7 +17554,7 @@ function atmsList(){const q=ATMS.q.toLowerCase().trim(),f=ATMS.f,
   <label>Note<textarea id="an-${g.i}" rows="2" placeholder="Example: ATM of the spouse; relatives use it for the salary.">${esc(m.n||'')}</textarea></label>
   <div class="at-act"><button class="at-save" onclick="atmsSave(${g.i})">Save</button><button onclick="atmsClear(${g.i})">Clear</button><span class="at-sv" id="asv-${g.i}">${m.by?'Saved by '+esc(m.by)+(m.at?' \u00B7 '+esc(new Date(m.at).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})):''):''}</span></div></div></div></details>`}).join('')||`<p class="at-none">${q?'No account matches.':f==='nomain'?'Every shared account has a main owner.':'No shared account found in the latest cutoffs.'}</p>`}
 function atmsPick(b){const el=$('am-'+b.dataset.i);if(el){el.value=b.dataset.n;el.focus()}}
-function atmsSave(i){const g=ATMS.G[i];if(!g||!SUPER)return;const m=($('am-'+i).value||'').trim(),n=($('an-'+i).value||'').trim(),k='_am|'+g.a;
+function atmsSave(i){const g=ATMS.G[i];if(!g||!mbRole())return;const m=($('am-'+i).value||'').trim(),n=($('an-'+i).value||'').trim(),k='_am|'+g.a;
  let by='Creator';try{by=m13Who()||by}catch(e){}
  if(!m&&!n)delete PDS[k];else PDS[k]={m:m,n:n,by:by,at:new Date().toISOString()};
  try{pdSave()}catch(e){console.error('[ATM save]',e);return toast('Could not save.')}
