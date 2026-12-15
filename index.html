@@ -1810,6 +1810,7 @@ html[data-theme=dark] #main .stat.al-g .si{background:#1f4a31;color:#7fdca4}
  <a id="n20" tabindex="0" onclick="window.ATH=0;window.ATHm?ATHm(0):go('att')" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="M8.5 15l2.2 2.2L15.5 12.5"/></svg><span>Attendance</span></a>
  <a id="n4" tabindex="0" onclick="go('pay')" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><span>Payroll</span></a>
 <a id="n15" tabindex="0" onclick="go('psm')" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 15l2.2 2.2L15.5 12.5"/></svg><span>Payslip Monitoring</span></a>
+<a id="nmb" tabindex="0" onclick="mbOpen()" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg><span>MBTC Monitoring</span></a>
 <a id="n21" tabindex="0" onclick="go('prp')" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 15l2.2 2.2L15.5 12.5"/></svg><span>Payroll Repairs</span></a>
 <a id="n19" tabindex="0" onclick="go('lvc')" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="M12 13.2v3.6M10.2 15h3.6"/></svg><span>Leave Monitoring</span></a>
 <a id="n12" tabindex="0" onclick="go('mg')" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h2.5M13.5 12H16M8 16h2.5M13.5 16H16"/></svg><span>Converter</span></a>
@@ -2270,13 +2271,13 @@ async function dbSizeCheck(){
  d.innerHTML='<span style="flex:1"><b>'+(red?'\u{1F6A8} The database is almost full':'\u26A0\uFE0F The database is getting full')+':</b> '+mb.toFixed(0)+' MB of 500 MB ('+Math.round(mb/5)+'%). Please contact '+esc(FULL_CONTACT)+'.</span><button class="btn o sm" onclick="this.parentNode.remove()">Close</button>';
  document.body.appendChild(d)}
 /* Every sidebar button is shown to every user. A button the user has no access to is shown locked (.lkd, lock icon); pressing it only says "No access". */
-const NAVALL=['nEv','n3','n20','n4','n15','n21','n19','n12','n11','n1','n2','n13','n5','n6','n7'];
+const NAVALL=['nEv','n3','n20','n4','n15','nmb','n21','n19','n12','n11','n1','n2','n13','n5','n6','n7'];
 function navShowAll(){NAVALL.forEach(id=>{const a=$(id);if(!a)return;/* Payslip Monitoring was hidden for users who also have Payroll (it is inside Payroll too), not because they lack access: lock it only when there is no Payslip access */const no=id==='n15'?!can('psm'):a.style.display==='none';a.style.display='';a.classList.toggle('lkd',no);if(no){a.title='No access';a.setAttribute('aria-disabled','true')}else{if(a.title==='No access')a.title='';a.removeAttribute('aria-disabled')}});
  {const a=$('n14');if(a)a.style.display=''}rqNavSync();atNavSync(null)}
 (function(){const sd=document.querySelector('aside.side');if(!sd||sd._lkdh)return;sd._lkdh=1;
  sd.addEventListener('click',function(e){const a=e.target.closest&&e.target.closest('a.lkd');if(!a||!sd.contains(a))return;e.preventDefault();e.stopImmediatePropagation();
   toast('No access \u2014 ask the Creator to give you access to '+((a.querySelector('span')||a).textContent.trim()||'this page')+'.')},true)})();
-function applyNav(){ADM=can('usr');{const a=$('nEv');if(a)a.style.display=(can('evl')||(MYA&&MYA.active))?'':'none'}{const a=$('ndel');if(a)a.style.display=SUPER?'none':''}
+function applyNav(){ADM=can('usr');{const a=$('nmb');if(a)a.style.display=can('pay')?'':'none'}{const a=$('nEv');if(a)a.style.display=(can('evl')||(MYA&&MYA.active))?'':'none'}{const a=$('ndel');if(a)a.style.display=SUPER?'none':''}
  ['req','sub','emp','pay','act','usr'].forEach((k,j)=>$('n'+(j+1)).style.display=can(k)?'':'none');$('n7').style.display=isAdm()?'':'none';{const a=$('n2');if(a&&(rqCan('chk')||rqCan('apr')))a.style.display=''}rqNavSync();['addc','m13'].forEach((k,j)=>{const a=$('n'+(9+j));a.style.display='';a.classList.toggle('lkd',!can(k));a.title=can(k)?'':'Needs permission from the admin'});{const a=$('n14');if(a)a.style.display=can('att')?'':'none';}{const a=$('n20');if(a)a.style.display=can('att')?'':'none';}{const a=$('n16');if(a)a.style.display=can('att')?'':'none';}{const a=$('n15');if(a)a.style.display=(can('psm')&&!can('pay'))?'':'none';}{const a=$('n21');if(a)a.style.display=can('prp')?'':'none';}{const a=$('n19');if(a)a.style.display=(window.lvCan&&lvCan())?'':'none';}atNavSync(null);{const a=$('n11');if(a)a.style.display=can('tmk')?'':'none';}atNavSync(null);{const a=$('n12');if(a)a.style.display=can('mg')?'':'none';}atNavSync(null);{const a=$('n13');if(a)a.style.display=can('ben')?'':'none';}navShowAll();
  const rl=SUPER||(MYA&&MYA.role==='admin')?'Admin':MYA?(ROLES[MYA.role]||[MYA.role])[0]:'';
  {const nk=((MYA&&MYA.full_name)||'').trim();$('who').innerHTML=((nk||rl)?'<b>'+esc(nk||rl)+'</b>':'')+'<small>'+esc(nk&&rl?rl+' · ':'')+esc(ME.email||'')+'</small>'}
@@ -2445,7 +2446,7 @@ function setNavToggle(){const a=$('nSet'),b=$('setsub');if(!a||!b)return;const o
 function rqNavToggle(){const b=$('rqsub');rqNavOpen(!(b&&b.classList.contains('open')))}
 function atNavOpen(o){const a=$('n14'),b=$('atsub');if(!a||!b)return;b.classList.toggle('open',!!o);a.classList.toggle('open',!!o);a.setAttribute('aria-expanded',o?'true':'false')}
 function atNavToggle(){const b=$('atsub');atNavOpen(!(b&&b.classList.contains('open')))}
-function atNavSync(p){const a=$('n14'),b=$('atsub');if(!a||!b)return;const vis=a.style.display!=='none',k=['n20','n4','n15','n21','n19','n12','n11'].some(x=>{const e=$(x);return e&&e.style.display!=='none'});b.classList.toggle('flat',!vis);a.classList.toggle('nokids',!k);if(!vis||!k){atNavOpen(false);return}if(p===undefined)p=(typeof PG!=='undefined'?PG:'');if(p==='att'||p==='pay'||p==='psm'||p==='prp'||p==='lvc'||p==='mg'||p==='tmk')atNavOpen(true);else if(p!==null)atNavOpen(false)}
+function atNavSync(p){const a=$('n14'),b=$('atsub');if(!a||!b)return;const vis=a.style.display!=='none',k=['n20','n4','n15','nmb','n21','n19','n12','n11'].some(x=>{const e=$(x);return e&&e.style.display!=='none'});b.classList.toggle('flat',!vis);a.classList.toggle('nokids',!k);if(!vis||!k){atNavOpen(false);return}if(p===undefined)p=(typeof PG!=='undefined'?PG:'');if(p==='att'||p==='pay'||p==='psm'||p==='prp'||p==='lvc'||p==='mg'||p==='tmk')atNavOpen(true);else if(p!==null)atNavOpen(false)}
 function rqNavSync(){const a=$('n1'),b=$('n2'),p=$('nRq');if(!p)return;const v=(a&&a.style.display!=='none')||(b&&b.style.display!=='none');p.style.display=v?'':'none';if(!v)rqNavOpen(false);rqNavBadge()}
 function rqNavBadge(){const n=x=>parseInt(($(x)||{}).textContent,10)||0,t=n('brq')+n('bd'),e=$('bRq');if(e)e.textContent=t||''}
 try{['brq','bd'].forEach(id=>{const e=$(id);if(e&&window.MutationObserver)new MutationObserver(rqNavBadge).observe(e,{childList:true,characterData:true,subtree:true})})}catch(_){}
@@ -5411,10 +5412,10 @@ async function pImp(){const dp=$('i_d').value.trim(),P=pParse($('i_t').value),ba
  if(isMgt(dp)&&!can('mgp'))return toast('You do not have permission to import into the Management payroll.');
  try{const j=await api('/rest/v1/hrd_pay_staff',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(neu.map(x=>({name:x.name,dept:dp,rate:x.rate})))});STF.push(...j);j.forEach(z=>{try{pSnapMv(z,'',dp)}catch(e){}});if(PF!==dp){PF=dp;PP=pNew(dp)}drawP();toast('Imported ✔')}catch(x){alert(x.message)}}
 // --- saved runs ---
-async function loadH(q){try{PH=hVis(await api('/rest/v1/hrd_payroll?select=id,label,data,created_at&order=created_at.desc&limit=500'))}catch(e){PH=null}if(!q)drawP()}
+async function loadH(q){try{PH=hVis(await api('/rest/v1/hrd_payroll?select=id,label,data,created_at&order=created_at.desc&limit=500'));window.PHERR=null}catch(e){console.error('[loadH]',e);window.PHERR=e;PH=null}if(!q)drawP()}
 function drawHist(){
  $('main').innerHTML=`<h1>Payroll</h1><p class="sub">Click <b>+ New Payroll</b> to choose a form and cutoff. Saved payrolls stay under <b>Ongoing</b> until HR head or Payroll Master presses <b>✔ OK</b>, then they move to <b>Payroll History</b>.</p>
-<div class="pz-bar no-print">${pxCan('edit')?'<button class="btn ok" onclick="pStart()">+ New Payroll</button> ':''}<span class="sp1"></span><button class="btn o" onclick="go('psm')">✔ Payslip Monitoring</button></div>
+<div class="pz-bar no-print">${pxCan('edit')?'<button class="btn ok" onclick="pStart()">+ New Payroll</button> ':''}<span class="sp1"></span>${SUPER?'<button class="btn o" onclick="atmsOpen()">ATM Account Monitoring</button> ':''}<button class="btn o" onclick="go('psm')">✔ Payslip Monitoring</button></div>
 ${pSeedBar()}
 <div id="runs" class="no-print"></div>`;drawRuns()}
 const pOk=d=>!!(d&&d.ok);
@@ -12912,6 +12913,8 @@ const runs=d=>(PH||[]).filter(p=>p.data&&p.data.from&&p.data.to&&pFo(p.data)===d
 const cur=()=>(PH||[]).find(p=>String(p.id)===String(PS.r));
 /* Only people who actually have a payslip in that cutoff (not on hold, with actual pay for days worked (pay > 0) and a net pay above zero; people no longer in payroll only if that cutoff has pay entries for them). Computed from the saved payroll by briefly loading it into PP/PF, then restoring them. */
 const PAYC=new WeakMap(),PAYI=new WeakMap();
+/* exported so MBTC Monitoring (mbRun) outside this wrapper can use them */
+window.PAYC=PAYC;window.psmPaid=psmPaid;
 const psmHasRow=r=>!!r&&Object.keys(r).some(k=>!['rem','remD','remA','ssp','hold','hl'].includes(k)&&r[k]!==''&&r[k]!=null&&r[k]!==0&&r[k]!=='0');
 function psmPaid(p){const d=p&&p.data;if(!d||!d.rows||!d.rates)return null;let c=PAYC.get(d);if(c)return c;
  const oP=PP,oF=PF,ids=new Set();let okc=true;
@@ -12920,7 +12923,7 @@ function psmPaid(p){const d=p&&p.data;if(!d||!d.rows||!d.rates)return null;let c
   Object.keys(d.rates).forEach(id=>{const s0=(STF||[]).find(x=>String(x.id)===String(id)),s=s0||{id:id,dept:PF,name:''};
    /* no longer in the staff list: only count him if that cutoff really has pay entries for him */
    if(!s0&&!psmHasRow(d.rows[id]))return;
-   try{if(pHeld(s))return;const v=pVals0(s);if(!s0){let o=PAYI.get(d);if(!o){o={};PAYI.set(d,o)}o[String(id)]={net:v.net}}if(v.net>0&&v.pay>0)ids.add(String(id))}catch(e){if(s0)ids.add(String(id));else{const r=d.rows[id]||{};if(pn(r.days)>0||pn(r.pay)>0)ids.add(String(id))}}})}
+   try{if(pHeld(s))return;const v=pVals0(s);if(window.MBC)MBC.push({id:String(id),name:s.name||((d.nm||{})[id])||'',a:String((d.rows[id]||{}).acct||pAcctV(s)||'').trim(),o:String((d.rows[id]||{}).aown||pAown(s)||'').trim(),n:pn(v.net)});if(!s0){let o=PAYI.get(d);if(!o){o={};PAYI.set(d,o)}o[String(id)]={net:v.net}}if(v.net>0&&v.pay>0)ids.add(String(id))}catch(e){if(s0)ids.add(String(id));else{const r=d.rows[id]||{};if(pn(r.days)>0||pn(r.pay)>0)ids.add(String(id))}}})}
  catch(e){okc=false}finally{PP=oP;PF=oF}
  if(!okc)return null;PAYC.set(d,ids);return ids}
 /* CLASS / DEPARTMENT OF A PERSON *AT THAT CUTOFF* (from the Transfers log): a transfer only counts from the cutoff it happened in. Older cutoffs keep the old department / class. */
@@ -17197,5 +17200,267 @@ function pmClass(c,on){const L=pmShown().filter(x=>String(x.cl||'')===c).map(pmI
  if(!L.length)return toast(on?'All names here are already marked.':'No marked names here.');
  if(confirm((on?'Mark ':'Clear ')+L.length+' name(s) in '+(c||PM.d)+' as '+(on?'returned':'NOT returned')+'?'))pmMark(L,on)}
 function pmFind(v){PM.q=v;const o=document.getElementById('m13pm');o.removeAttribute('data-kbdirty');const x=document.getElementById('pmx');if(x)x.innerHTML=pmBody()}
+</script>
+<style>
+#mbtc{background:var(--bg);color:var(--ink);overflow:auto;font-family:'DM Sans','Segoe UI',Calibri,Arial,sans-serif;background-image:radial-gradient(900px 340px at 50% -120px,rgba(30,79,148,.10),transparent 70%)}
+#mbtc *{box-sizing:border-box}
+#mbtc .mb-w{max-width:1040px;margin:0 auto;padding:44px 24px 80px}
+#mbtc .mb-hd{display:flex;gap:16px;align-items:flex-start;padding-bottom:24px;border-bottom:1px solid var(--ln)}
+#mbtc .mb-hd>div{flex:1}
+#mbtc .mb-ey{display:block;margin-bottom:10px;font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#b8923a}
+#mbtc h1{margin:0;font:600 clamp(28px,4vw,40px)/1.12 'Playfair Display',Georgia,serif;letter-spacing:-.4px;color:var(--h)}
+#mbtc .mb-hd p{margin:12px 0 0;max-width:620px;font-size:14.5px;line-height:1.65;color:var(--mu)}
+#mbtc h2{margin:48px 0 14px;font:600 22px 'Playfair Display',Georgia,serif;color:var(--h)}
+#mbtc button,#mbtc select,#mbtc input{width:auto;margin:0;font:inherit;font-size:14px;color:var(--ink);background:var(--sf);border:1px solid var(--ln2);border-radius:10px;padding:0 14px;height:42px;transition:border-color .15s,box-shadow .15s,background .15s}
+#mbtc button:hover,#mbtc select:hover{border-color:var(--g2)}
+#mbtc input:focus,#mbtc select:focus,#mbtc button:focus-visible{outline:0;border-color:var(--g2);box-shadow:0 0 0 3px rgba(30,79,148,.16)}
+#mbtc .mb-close{padding:0 22px;border-radius:99px;font-weight:600;color:var(--h)}
+#mbtc .mb-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:26px 0 6px}
+#mbtc .mb-sc{position:relative;overflow:hidden;padding:18px 20px 18px 24px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;box-shadow:0 14px 30px -26px rgba(18,48,92,.55)}
+#mbtc .mb-sc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--g2))}
+#mbtc .mb-sc small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+#mbtc .mb-sc b{display:block;margin-top:8px;font:600 28px/1.1 'Playfair Display',Georgia,serif;color:var(--h);font-variant-numeric:tabular-nums}
+#mbtc .mb-sc span{display:block;margin-top:5px;font-size:13px;color:var(--mu)}
+#mbtc .mb-al{margin-top:18px;padding:14px 18px;border-radius:14px;background:rgba(179,57,47,.08);border:1px solid rgba(179,57,47,.28);color:#a3302a;font-size:14px;line-height:1.6}
+[data-theme=dark] #mbtc .mb-al{color:#ffb4ab}
+#mbtc .mb-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:24px 0 18px}
+#mbtc .mb-bar input[type=search]{flex:1;min-width:210px}
+#mbtc .mb-13{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto;padding:4px 6px 4px 14px;min-height:42px;border:1px dashed var(--ln2);border-radius:12px;background:var(--sf2);font-size:13.5px;color:var(--ink2)}
+#mbtc .mb-13 select{height:34px;border-radius:8px;font-size:13.5px}
+#mbtc details{--c:var(--g2);margin-bottom:10px;overflow:hidden;background:var(--sf);border:1px solid var(--ln);border-radius:16px;box-shadow:inset 5px 0 0 var(--c),0 14px 30px -28px rgba(18,48,92,.6);transition:border-color .15s,box-shadow .15s}
+#mbtc details.high{--c:#c9a24a}#mbtc details.over{--c:#b3392f}
+#mbtc details:hover{border-color:var(--ln2)}
+#mbtc details[open]{box-shadow:inset 5px 0 0 var(--c),0 22px 40px -28px rgba(18,48,92,.55)}
+#mbtc summary{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:16px;align-items:center;padding:17px 22px 17px 24px;cursor:pointer;list-style:none}
+#mbtc summary::-webkit-details-marker{display:none}
+#mbtc .mb-rk{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--g);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+#mbtc .mb-nm{display:block;font-size:15.5px;font-weight:700;line-height:1.3;color:var(--h);overflow-wrap:anywhere}
+#mbtc .mb-sub{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:7px;font-size:13px;color:var(--mu)}
+#mbtc .mb-ac{padding:2px 9px;border-radius:6px;background:var(--soft);color:var(--g);font:12.5px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+#mbtc .mb-bd{padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+#mbtc .mb-bd.over{background:rgba(179,57,47,.12);color:#b3392f}
+#mbtc .mb-bd.high{background:rgba(184,146,58,.18);color:#8a6a17}
+[data-theme=dark] #mbtc .mb-bd.high{color:#e8c57a}
+#mbtc .mb-am{text-align:right}
+#mbtc .mb-am strong{display:block;font-size:20px;font-weight:700;color:var(--h);font-variant-numeric:tabular-nums;white-space:nowrap}
+#mbtc details.over .mb-am strong{color:#b3392f}
+#mbtc .mb-pg{display:block;width:130px;height:5px;margin:8px 0 0 auto;overflow:hidden;border-radius:99px;background:var(--ln)}
+#mbtc .mb-pg s{display:block;height:100%;border-radius:99px;background:var(--c);text-decoration:none}
+#mbtc .mb-dt{padding:2px 22px 20px 76px;overflow-x:auto}
+#mbtc table{width:100%;border-collapse:collapse;font-size:13.5px}
+#mbtc th{padding:9px 12px;border-bottom:1px solid var(--ln2);text-align:left;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mu)}
+#mbtc td{padding:10px 12px;border-bottom:1px solid var(--ln);text-align:left}
+#mbtc .mb-dt tr:last-child td{border-bottom:0}
+#mbtc .mb-dt th:last-child,#mbtc .mb-dt td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#mbtc .mb-hs{overflow-x:auto;background:var(--sf);border:1px solid var(--ln);border-radius:16px;box-shadow:0 14px 30px -28px rgba(18,48,92,.55)}
+#mbtc .mb-hs th,#mbtc .mb-hs td{padding:13px 20px}
+#mbtc .mb-hs td{font-variant-numeric:tabular-nums}
+#mbtc .mb-hs tr:last-child td{border-bottom:0}
+#mbtc .mb-hs tr[onclick]{cursor:pointer;transition:background .12s}
+#mbtc .mb-hs tr[onclick]:hover,#mbtc .mb-hs tr.on{background:var(--soft)}
+#mbtc .mb-hs tr.on td:first-child{font-weight:700;color:var(--h)}
+#mbtc .mb-none{margin:0;padding:46px 20px;text-align:center;color:var(--mu);background:var(--sf);border:1px dashed var(--ln2);border-radius:16px}
+#mbtc .mb-ha{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#mbtc .mb-nt{font-style:italic;color:var(--ink2)}#mbtc .mb-cut{color:var(--ink2);font-size:12.5px}
+.mb-src{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}.mb-src select{width:auto;margin:0}
+@media(max-width:680px){#mbtc .mb-w{padding:28px 14px 60px}#mbtc summary{grid-template-columns:minmax(0,1fr) auto;padding:15px 16px 15px 20px}#mbtc .mb-rk{display:none}#mbtc .mb-dt{padding:2px 14px 16px}#mbtc .mb-pg{width:90px}#mbtc .mb-13{margin-left:0;width:100%}}
+</style>
+<script>
+/* ===== MBTC MONITORING + 13th month: account mula sa piniling cutoff ===== */
+/* kuwentahin ang bawat tao sa isang saved cutoff (account, holder, net) */
+function mbRun(p){const d=p&&p.data;if(!d||!d.rows||!d.rates)return[];const L=[];window.MBC=L;try{PAYC.delete(d);psmPaid(p)}finally{window.MBC=null;PAYC.delete(d)}return L}
+async function mbData(){if(!STF)await loadS();if(!Array.isArray(PH))await loadH(1);try{if(PDOK!==true)await pdLoad()}catch(e){}if(!Array.isArray(PH))throw (window.PHERR||new Error('Payroll history is not available.'));try{await mb13Load();if(mb13Cfg()){try{await loadE()}catch(e){}}}catch(e){}}
+const mbRuns=()=>(PH||[]).filter(p=>p.data&&p.data.to&&(!isMgt(pFo(p.data))||can('mge')));
+const MB={m:'',all:false,tier:0,q:'',M:{},cf:'',ct:''};
+/* cutoff range (From / To) inside the chosen month; empty = all cutoffs of the month */
+const mbCuts=()=>{const S=new Set();Object.values(MB.M[MB.m]||{}).forEach(g=>g.L.forEach(x=>{if(!x.m13&&x.from&&x.to)S.add(x.from+'|'+x.to)}));return[...S].sort((a,b)=>a.split('|')[1].localeCompare(b.split('|')[1])||a.localeCompare(b))};
+function mbView(){const G=Object.values(MB.M[MB.m]||{});let F=MB.cf,T=MB.ct;if(!F&&!T)return G;const C=mbCuts();if(F&&!C.includes(F))F='';if(T&&!C.includes(T))T='';if(!F&&!T)return G;
+ let lo=F?F.split('|')[1]:'',hi=T?T.split('|')[1]:'';if(lo&&hi&&lo>hi){const z=lo;lo=hi;hi=z}
+ return G.map(g=>{const L=g.L.filter(x=>(!lo||String(x.to)>=lo)&&(!hi||String(x.to)<=hi));if(!L.length)return null;return Object.assign({},g,{L:L,names:new Set(L.map(x=>x.name)),t:r2(L.reduce((t,x)=>t+x.n,0))})}).filter(Boolean)}
+const mbCutSel=(id,v,lbl)=>`<select aria-label="${lbl}" onchange="MB.${id}=this.value;mbDraw()"><option value="">${lbl}</option>${mbCuts().map(k=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(k.replace('|',' to '))}</option>`).join('')}</select>`;
+const mbMon=m=>new Date(m+'-01T00:00:00').toLocaleDateString('en-PH',{month:'long',year:'numeric'});
+/* ===== 13th Month net pay inside the MBTC total: HR picks WHICH cutoff it is paid with. Saved in the shared Department settings (PDS._mb13), so everyone sees the same choice. ===== */
+const mb13Cfg=()=>{try{const c=PDS&&PDS._mb13;return c&&c.cut&&c.y?{y:String(c.y),cut:String(c.cut)}:null}catch(e){return null}};
+async function mb13Load(){try{if(!Array.isArray(M13H)){M13H=await api('/rest/v1/hrd_m13?select=year,data,updated_by,updated_at&order=year.desc');M13OK=true}}catch(e){if(typeof m13Missing==='function'&&m13Missing(e))M13OK=false}}
+function mb13Rows(y){y=String(y);if(!Array.isArray(M13H))return[];const rec=M13H.find(r=>String(r.year)===y);if(!rec)return[];
+ const C=window.MB13C;if(C&&C.rec===rec&&C.u===rec.updated_at&&C.y===y)return C.L;
+ const cp=o=>JSON.parse(JSON.stringify(o)),x=rec.data||{},st={year:y,gen:cp(x.gen||{}),days:cp(x.days||{}),added:cp(x.added||[]),removed:(x.removed||[]).map(String),def:x.def==null?'':x.def,saved:true},
+  sv={S:M13S,Y:MY,D:MD,Q:MQ},hid=new Set(x.hid||[]),used=new Set(),L=[],
+  add=(dept,name,a,o,n)=>{a=String(a||'').trim();n=r2(pn(n));if(a&&n>0)L.push({dept:dept,name:String(name||''),a:a,o:String(o||'').trim(),n:n})};
+ M13NF++;try{
+  Object.values(st.gen).forEach(f=>{f.sv=1});gnSync(st);M13S=st;MY=y;MD='all';MQ='';
+  Object.keys(st.gen).forEach(d=>{const f=st.gen[d];if(!f||!Array.isArray(f.rows))return;used.add(d);m13AtmM(f).secs.forEach(sc=>sc.rows.forEach(r=>add(d,r.name,r.a,r.o,r.n)))});
+  m13Model().D.forEach(z=>{if(used.has(z.d)||hid.has(z.d))return;z.secs.forEach(sc=>sc.rows.forEach(r=>{if(r.has)add(z.d,r.s&&r.s.name,r.acct,'',r.net)}))})
+ }finally{M13NF--;M13S=sv.S;MY=sv.Y;MD=sv.D;MQ=sv.Q}
+ const out=L.filter(g=>m13OkD(g.dept)&&(!isMgt(g.dept)||can('mge')));window.MB13C={rec:rec,u:rec.updated_at,y:y,L:out};return out}
+function mb13Add(M,F){const c=mb13Cfg();if(!c)return;const to=String(c.cut.split('|')[1]||''),m=to.slice(0,7);if(!/^\d{4}-\d\d$/.test(m)||(F&&!F.includes(m)))return;
+ mb13Rows(c.y).forEach(x=>{const G=M[m]=M[m]||{},g=G[x.a]=G[x.a]||{a:x.a,h:'',names:new Set(),t:0,L:[]};if(x.o&&!g.h)g.h=x.o;g.names.add(x.name);g.t=r2(g.t+x.n);g.L.push({name:x.name,f:x.dept+' \u00B7 13th Month '+c.y,from:'',to:to,n:x.n,m13:1})})}
+function mb13Ui(){if(M13OK===false)return'';const c=mb13Cfg()||{y:'',cut:''},Y=[...new Set((Array.isArray(M13H)?M13H:[]).map(r=>String(r.year)))].sort().reverse(),P=[...new Set([...mbRuns().map(p=>p.data.from+'|'+p.data.to),...(c.cut?[c.cut]:[])])].sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1]));
+ return`<label class="mb-13">13th Month net pay: <select id="mb13c" aria-label="Cutoff that includes the 13th Month net pay" onchange="mb13Set()"><option value="">Not included</option>${P.map(k=>`<option value="${esc(k)}" ${k===c.cut?'selected':''}>${esc(k.replace('|',' to '))}</option>`).join('')}</select><select id="mb13y" aria-label="13th Month year" onchange="mb13Set(1)">${Y.length?Y.map(y=>`<option ${y===c.y?'selected':''}>${esc(y)}</option>`).join(''):'<option value="">no saved 13th Month</option>'}</select></label>`}
+function mb13Set(yr){const cut=($('mb13c')||{}).value||'';let y=($('mb13y')||{}).value||'';
+ if(!yr&&cut){const yy=cut.split('|')[1].slice(0,4);if([...document.querySelectorAll('#mb13y option')].some(o=>(o.value||o.textContent)===yy))y=yy}
+ if(cut&&!y)return toast('No saved 13th Month Pay yet. Save it first on the 13th Month Pay page.');
+ if(cut)PDS._mb13={y:y,cut:cut};else delete PDS._mb13;
+ try{pdSave()}catch(e){}
+ try{MBN.done=false}catch(e){}
+ mbBuild();mbDraw()}
+function mbBuild(F){const M={};mbRuns().filter(p=>!F||F.includes(String(p.data.to).slice(0,7))).forEach(p=>{const d=p.data,m=String(d.to).slice(0,7);mbRun(p).forEach(x=>{if(!x.a||!(x.n>0))return;const G=M[m]=M[m]||{},g=G[x.a]=G[x.a]||{a:x.a,h:'',names:new Set(),t:0,L:[]};if(x.o)g.h=x.o;g.names.add(x.name);g.t=r2(g.t+x.n);g.L.push({name:x.name,f:pFo(d),from:d.from,to:d.to,n:x.n})})});try{mb13Add(M,F)}catch(e){console.error('[MBTC 13th Month]',e)}try{atmApply(M)}catch(e){console.error('[ATM main owner]',e)}MB.M=M}
+async function mbOpen(){if(!can('pay')&&!mbRole())return toast('You do not have access to this page.');
+ let o=$('mbtc');if(!o){o=document.createElement('div');o.id='mbtc';o.setAttribute('style','position:fixed;inset:0;z-index:80');document.body.appendChild(o)}
+ o.innerHTML='<p style="padding:30px">Loading…</p>';
+ try{await mbData()}catch(e){console.error('[MBTC load]',e);o.remove();const st=e&&e.status,m=String((e&&e.message)||'');return toast(st===401||st===403?'No permission to read the saved payrolls ('+st+'). Log in again or ask the Creator to check access.':st===404||/does not exist|schema cache|relation/i.test(m)?'The hrd_payroll table is not set up yet.':!st&&/fetch|network|reach|too long|abort/i.test(m)?'Could not reach the server. Check your connection.':'Could not load the saved payrolls: '+(m||'unknown error')+(st?' (HTTP '+st+')':''))}
+ try{mbBuild()}catch(e){console.error('[MBTC build]',e);o.remove();return toast('The saved payrolls loaded, but one could not be read: '+String((e&&e.message)||e))}
+ const K=Object.keys(MB.M).sort().reverse(),now=new Date().toLocaleDateString('en-CA').slice(0,7);MB.m=K.includes(now)?now:K[0]||now;MB.all=false;MB.tier=0;MB.q='';MB.cf=MB.ct='';mbDraw()}
+const MBMIN=50000;/* accounts below this total are not shown at all */
+function mbDraw(){const o=$('mbtc');if(!o)return;const K=[...new Set([MB.m,...Object.keys(MB.M)])].sort().reverse(),A=mbView().filter(g=>g.t>=MBMIN),over=A.filter(g=>g.t>100000),high=A.filter(g=>g.t>=50000),tot=r2(A.reduce((t,g)=>t+g.t,0)),T=MB.tier|0;
+ o.innerHTML=`<div class="mb-w"><div class="mb-hd"><div><span class="mb-ey">Payroll monitoring</span><h1>MBTC Monitoring</h1><p>Total net pay per account in the saved cutoffs of ${esc(mbMon(MB.m))}. Only accounts at ${fm(MBMIN)} or more are listed, and every month starts at zero again.</p></div><span class="mb-ha">${SUPER?'<button class="mb-close" onclick="atmsOpen()">ATM Account Monitoring</button>':''}<button class="mb-close" onclick="$('mbtc').remove()">Close</button></span></div>
+ <div class="mb-st"><div class="mb-sc" style="--c:var(--g2)"><small>Accounts listed</small><b>${A.length}</b><span>${fm(MBMIN)} and up</span></div><div class="mb-sc" style="--c:#c9a24a"><small>Watch</small><b>${high.length-over.length}</b><span>${fm(50000)} to ${fm(100000)}</span></div><div class="mb-sc" style="--c:#b3392f"><small>Over limit</small><b>${over.length}</b><span>Above ${fm(100000)}</span></div><div class="mb-sc" style="--c:#2f8f78"><small>Total net pay</small><b>${fm(tot)}</b><span>of the listed accounts</span></div></div>
+ ${over.length?`<div class="mb-al">\u26A0 <b>${over.length} account${over.length>1?'s are':' is'} over ${fm(100000)} this month:</b> ${over.map(g=>esc(g.a+' ('+(g.h||[...g.names].join(' / '))+') '+fm(g.t))).join(' \u00B7 ')}</div>`:''}
+ <div class="mb-bar"><select aria-label="Month" onchange="MB.m=this.value;MB.cf=MB.ct='';mbDraw()">${K.map(k=>`<option value="${k}" ${k===MB.m?'selected':''}>${esc(mbMon(k))}</option>`).join('')}</select>
+ ${mbCutSel('cf',MB.cf,'From cutoff: all')}${mbCutSel('ct',MB.ct,'To cutoff: all')}
+ <select aria-label="Show" onchange="MB.tier=+this.value;mbList()"><option value="0">${fm(MBMIN)} and up</option><option value="2" ${T===2?'selected':''}>Over ${fm(100000)}</option></select>
+ <input type="search" placeholder="Search name or account" value="${esc(MB.q)}" oninput="MB.q=this.value;mbList()">${mb13Ui()}</div>
+ <div id="mbl"></div></div>`;mbList()}
+function mbList(){$('mbtc').removeAttribute('data-kbdirty');const q=MB.q.toLowerCase().trim(),T=MB.tier|0,L=mbView().filter(g=>(T===2?g.t>100000:g.t>=(T===1?50000:MBMIN))&&(!q||(g.a+' '+g.h+' '+[...g.names].join(' ')).toLowerCase().includes(q))).sort((a,b)=>b.t-a.t),
+ nm=g=>{const N=[...g.names].filter(Boolean);return g.h||(N.length<=2?N.join(' / '):N[0]+' +'+(N.length-1)+' more')};
+ $('mbl').innerHTML=L.map((g,i)=>{const c=g.t>100000?'over':g.t>=50000?'high':'',pc=Math.min(100,g.t/1000),N=g.names.size;
+  return`<details class="${c}"><summary><span class="mb-rk">${i+1}</span><span><span class="mb-nm">${esc(nm(g))}</span><span class="mb-sub"><span class="mb-ac">${esc(g.a)}</span><span>${N} employee${N>1?'s':''}</span><span class="mb-cut">Cutoff: ${esc([...new Set(g.L.slice().sort((a,b)=>String(a.to).localeCompare(String(b.to))).map(x=>x.m13?'13th Month (to '+x.to+')':x.from+' to '+x.to))].join(' \u00B7 '))}</span>${g.note?`<span class="mb-nt">${esc(g.note)}</span>`:''}${g.names.size>1&&!g.main?'<span class="mb-nt" title="Shared account: the Creator can set the real owner in ATM Accounts">no main owner set</span>':''}${c?`<span class="mb-bd ${c}">${c==='over'?'Over limit':'Watch'}</span>`:''}</span></span><span class="mb-am"><strong>${fm(g.t)}</strong><i class="mb-pg"><s style="width:${pc}%"></s></i></span></summary><div class="mb-dt"><table><tr><th>Employee</th><th>Department</th><th>Cutoff</th><th>Net pay</th></tr>${g.L.sort((a,b)=>String(a.to).localeCompare(String(b.to))).map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.f)}</td><td>${x.m13?'13th Month Pay (cutoff to '+esc(x.to)+')':esc(x.from)+' to '+esc(x.to)}</td><td>${fm(x.n)}</td></tr>`).join('')}</table></div></details>`}).join('')||`<p class="mb-none">${q||T?'No account matches.':'No account has reached '+fm(MBMIN)+' this month.'}</p>`}
+/* 13th month: pumili kung saang cutoff susundin ang ATM account */
+const m13AtmDraw0=m13AtmDraw;
+m13AtmDraw=function(){m13AtmDraw0();const d=$('m13atm');if(!d||!d.firstElementChild)return;const b=document.createElement('div');b.className='mb-src';
+ const P=[...new Set(mbRuns().map(p=>p.data.from+'|'+p.data.to))].sort((x,y)=>y.split('|')[1].localeCompare(x.split('|')[1]));
+ b.innerHTML=`<label>Follow ATM accounts from cutoff <select id="m13cut"><option value="">Select cutoff…</option>${P.map(k=>`<option value="${esc(k)}">${esc(k.replace('|',' to '))}</option>`).join('')}</select></label><button class="btn sm" onclick="m13UseCut()">Apply</button>`;
+ d.firstElementChild.insertBefore(b,d.firstElementChild.children[1]||null);
+ if(!Array.isArray(PH))mbData().then(()=>{if($('m13atm'))m13AtmDraw()}).catch(()=>{})};
+function m13UseCut(){const f=m13AF(),k=($('m13cut')||{}).value;if(!f)return;if(!k)return toast('Select a cutoff first.');
+ const A={};mbRuns().filter(p=>p.data.from+'|'+p.data.to===k).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))).forEach(p=>mbRun(p).forEach(x=>{if(ACCT13.test(x.a))A[x.id]=x}));
+ const C=f.rows.filter(r=>A[String(r.id)]&&A[String(r.id)].a!==String(r.acct||'').trim());
+ if(!C.length)return toast('No account is different in that cutoff.');
+ if(!confirm(C.length+' account(s) will change:\n\n'+C.slice(0,15).map(r=>r.name+': '+(r.acct||'none')+' → '+A[String(r.id)].a).join('\n')+(C.length>15?'\n…':'')))return;
+ C.forEach(r=>{const x=A[String(r.id)];r.acct=x.a;r.aown=x.o});m13Mark();m13AtmDraw();toast('Accounts updated. Press Save on the 13th Month page.')}
+</script>
+<style>#mbn{position:fixed;right:16px;bottom:96px;z-index:60;font:14px 'DM Sans','Segoe UI',sans-serif}#mbn button{width:auto;margin:0;cursor:pointer;font:inherit}
+#mbn .mbn-card{width:min(310px,calc(100vw - 32px));background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-left:5px solid #b3392f;border-radius:14px;padding:12px 14px;box-shadow:0 14px 34px -14px #0007}
+#mbn .mbn-h{display:flex;gap:8px;align-items:center}#mbn .mbn-h b{flex:1}#mbn .mbn-h button{background:none;border:0;color:var(--mu);font-size:22px;padding:0 6px}
+#mbn ul{list-style:none;margin:8px 0;padding:0;max-height:150px;overflow:auto}#mbn li{display:flex;gap:10px;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--ln)}#mbn small{display:block;color:var(--mu)}#mbn .over{color:#b3392f}
+#mbn .mbn-go,#mbn .mbn-pill{background:#b3392f;color:#fff;border:0;border-radius:99px;padding:8px 16px}@media print{#mbn{display:none}}</style>
+<script>
+/* ===== Dashboard warning: account na umabot ng 80k sa isang buwan (Creator, HR Head, Payroll Master) ===== */
+const MBW=80000,MBN={L:[],busy:false,done:false,min:false};
+const mbRole=()=>!!(SUPER||(MYA&&MYA.active&&['admin','hr','payroll'].includes(MYA.role)));
+const mbKey=()=>'mbseen_'+((ME&&(ME.id||ME.email))||'');
+const mbSeen=()=>{try{return JSON.parse(localStorage.getItem(mbKey()))||{}}catch(e){return{}}};
+/* kasalukuyan at nakaraang buwan */
+const mbNowMonths=()=>{const d=new Date(),f=x=>x.toLocaleDateString('en-CA').slice(0,7);return[f(d),f(new Date(d.getFullYear(),d.getMonth()-1,1))]};
+function mbNote(){let e=$('mbn');const S=mbSeen(),L=MBN.L.filter(g=>!(S[g.m+'|'+g.a]>=g.t));
+ if(PG!=='dash'||!mbRole()||!L.length){if(e)e.remove();return}
+ if(!e){e=document.createElement('div');e.id='mbn';e.setAttribute('role','status');document.body.appendChild(e)}
+ const n=L.length+' account'+(L.length>1?'s':'');
+ e.innerHTML=MBN.min?`<button class="mbn-pill" onclick="MBN.min=false;mbNote()">⚠ ${n} to check</button>`:`<div class="mbn-card"><div class="mbn-h"><b>⚠ ${n} at ${fm(MBW)} or more</b><button aria-label="Minimize" onclick="MBN.min=true;mbNote()">–</button></div><ul>${L.map(g=>`<li><span>${esc(g.h||[...g.names].join(' / '))}<small>${esc(g.a)} · ${esc(mbMon(g.m))}</small></span><b class="${g.t>100000?'over':''}">${fm(g.t)}</b></li>`).join('')}</ul><button class="mbn-go" onclick="mbCheck('${L[0].m}')">Open and check</button></div>`}
+async function mbCheck(m){await mbOpen();if($('mbtc')){MB.m=m;mbDraw()}}
+/* itatala na nabuksan na ang buwan na ipinakita; lalabas ulit kapag tumaas pa ang total */
+const mbDraw0=mbDraw;
+mbDraw=function(){mbDraw0();if(!mbRole()||!$('mbtc'))return;const S=mbSeen();Object.values(MB.M[MB.m]||{}).forEach(g=>{if(g.t>=MBW)S[MB.m+'|'+g.a]=g.t});try{localStorage.setItem(mbKey(),JSON.stringify(S))}catch(e){}mbNote()};
+async function mbScan(){MBN.busy=true;try{await mbData();const ms=mbNowMonths(),keep=MB.M;mbBuild(ms);MBN.L=ms.flatMap(m=>Object.values(MB.M[m]||{}).filter(g=>g.t>=MBW).map(g=>({...g,m}))).sort((a,b)=>b.t-a.t);if($('mbtc'))MB.M=keep;MBN.done=true}catch(e){}MBN.busy=false;mbNote()}
+setInterval(()=>{try{if(PG!=='dash'||!mbRole()){MBN.done=false;const e=$('mbn');if(e)e.remove();return}if(!MBN.done&&!MBN.busy&&!$('mbtc'))mbScan()}catch(e){}},2000);
+</script>
+<style>
+#atms{background:var(--bg);color:var(--ink);overflow:auto;font-family:'DM Sans','Segoe UI',Calibri,Arial,sans-serif;background-image:radial-gradient(900px 340px at 50% -120px,rgba(30,79,148,.10),transparent 70%)}
+#atms *{box-sizing:border-box}
+#atms .at-w{max-width:1040px;margin:0 auto;padding:44px 24px 80px}
+#atms .at-hd{display:flex;gap:16px;align-items:flex-start;padding-bottom:24px;border-bottom:1px solid var(--ln)}
+#atms .at-hd>div{flex:1}
+#atms .at-ey{display:block;margin-bottom:10px;font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#b8923a}
+#atms h1{margin:0;font:600 clamp(28px,4vw,40px)/1.12 'Playfair Display',Georgia,serif;letter-spacing:-.4px;color:var(--h)}
+#atms .at-hd p{margin:12px 0 0;max-width:660px;font-size:14.5px;line-height:1.65;color:var(--mu)}
+#atms button,#atms select,#atms input,#atms textarea{width:auto;margin:0;font:inherit;font-size:14px;color:var(--ink);background:var(--sf);border:1px solid var(--ln2);border-radius:10px;padding:0 14px;height:42px;transition:border-color .15s,box-shadow .15s}
+#atms textarea{width:100%;height:auto;min-height:64px;padding:10px 14px;resize:vertical;line-height:1.5}
+#atms button{cursor:pointer}
+#atms button:hover,#atms select:hover{border-color:var(--g2)}
+#atms input:focus,#atms select:focus,#atms textarea:focus,#atms button:focus-visible{outline:0;border-color:var(--g2);box-shadow:0 0 0 3px rgba(30,79,148,.16)}
+#atms .at-close{padding:0 22px;border-radius:99px;font-weight:600;color:var(--h)}
+#atms .at-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:26px 0 6px}
+#atms .at-sc{position:relative;overflow:hidden;padding:18px 20px 18px 24px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;box-shadow:0 14px 30px -26px rgba(18,48,92,.55)}
+#atms .at-sc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--g2))}
+#atms .at-sc small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+#atms .at-sc b{display:block;margin-top:8px;font:600 28px/1.1 'Playfair Display',Georgia,serif;color:var(--h)}
+#atms .at-sc span{display:block;margin-top:5px;font-size:13px;color:var(--mu)}
+#atms .at-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:24px 0 18px}
+#atms .at-bar input[type=search]{flex:1;min-width:210px}
+#atms details{--c:var(--g2);margin-bottom:10px;overflow:hidden;background:var(--sf);border:1px solid var(--ln);border-radius:16px;box-shadow:inset 5px 0 0 var(--c),0 14px 30px -28px rgba(18,48,92,.6)}
+#atms details.sh{--c:#c9a24a}
+#atms details[open]{box-shadow:inset 5px 0 0 var(--c),0 22px 40px -28px rgba(18,48,92,.55)}
+#atms summary{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:16px 22px 16px 24px;cursor:pointer;list-style:none}
+#atms summary::-webkit-details-marker{display:none}
+#atms .at-l{min-width:0}
+#atms .at-ac{display:inline-block;padding:3px 11px;border-radius:7px;background:var(--soft);color:var(--g);font:600 14px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em}
+#atms .at-sub{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px;font-size:13px;color:var(--mu)}
+#atms .at-bd{padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+#atms .at-bd.sh{background:rgba(184,146,58,.18);color:#8a6a17}
+#atms .at-bd.df{background:rgba(179,57,47,.12);color:#b3392f}
+[data-theme=dark] #atms .at-bd.sh{color:#e8c57a}
+#atms .at-mn b{color:var(--h)}
+#atms .at-n0{font-style:italic}
+#atms .at-n{font-size:13px;color:var(--mu);white-space:nowrap}
+#atms .at-dt{padding:2px 22px 22px 24px;overflow-x:auto}
+#atms table{width:100%;border-collapse:collapse;font-size:13.5px}
+#atms th{padding:9px 12px;border-bottom:1px solid var(--ln2);text-align:left;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mu)}
+#atms td{padding:10px 12px;border-bottom:1px solid var(--ln);text-align:left}
+#atms tr:last-child td{border-bottom:0}
+#atms .at-fm{margin-top:16px;padding:18px;background:var(--sf2);border:1px solid var(--ln);border-radius:14px;display:grid;gap:12px}
+#atms .at-fm label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);letter-spacing:.02em}
+#atms .at-fm label input{display:block;width:100%;margin-top:6px}
+#atms .at-fm label textarea{margin-top:6px}
+#atms .at-ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--mu)}
+#atms .at-ch button{height:30px;padding:0 12px;border-radius:99px;font-size:12.5px;background:var(--soft);color:var(--g);border-color:transparent}
+#atms .at-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#atms .at-save{background:var(--g);color:#fff;border-color:var(--g);font-weight:600;padding:0 22px}
+#atms .at-save:hover{background:var(--g2);border-color:var(--g2)}
+#atms .at-sv{font-size:12.5px;color:var(--mu)}
+#atms .at-none{margin:0;padding:46px 20px;text-align:center;color:var(--mu);background:var(--sf);border:1px dashed var(--ln2);border-radius:16px}
+@media(max-width:680px){#atms .at-w{padding:28px 14px 60px}#atms summary{padding:14px 16px 14px 20px}#atms .at-dt{padding:2px 14px 18px 18px}}
+</style>
+<script>
+/* ===== CREATOR SETTINGS: ATM Accounts. Taken from the latest saved cutoff of each department; shows who shares the same account and lets the Creator note who the real owner (main) is. Saved per account in the shared Department settings under "_am|<account>" = {m:main, n:note, by, at}. ===== */
+const ATMS={f:'shared',q:'',G:[]};
+const atmsM=a=>{try{const m=PDS['_am|'+a];return m&&typeof m==='object'?m:{}}catch(e){return{}}};
+function mbRefresh(){try{const o=$('mbtc');if(!o)return;const y=o.scrollTop;mbBuild();mbDraw();o.scrollTop=y}catch(e){console.error('[MBTC refresh]',e)}}
+function atmApply(M){Object.values(M).forEach(G=>Object.values(G).forEach(g=>{const m=atmsM(g.a);if(m.m){g.h=m.m;g.main=1}if(m.n)g.note=m.n}))}
+function atmsBuild(){const best={};
+ mbRuns().forEach(p=>{const d=p.data,k=pFo(d),b=best[k];if(!b||String(d.to).localeCompare(String(b.data.to))>0||(d.to===b.data.to&&String(p.created_at).localeCompare(String(b.created_at))>0))best[k]=p});
+ const G={};
+ Object.values(best).forEach(p=>{const d=p.data,f=pFo(d);mbRun(p).forEach(x=>{if(!x.a)return;const g=G[x.a]=G[x.a]||{a:x.a,L:[]},key=String(x.id)+'|'+f;if(g.L.some(y=>y.k===key))return;g.L.push({k:key,id:x.id,name:String(x.name||''),dept:f,from:d.from,to:d.to,o:String(x.o||'').trim()})})});
+ ATMS.G=Object.values(G).map(g=>{g.L.sort((a,b)=>a.name.localeCompare(b.name));g.n=new Set(g.L.map(x=>x.name.toLowerCase().trim()||x.k)).size;return g}).sort((a,b)=>b.n-a.n||a.a.localeCompare(b.a)).map((g,i)=>(g.i=i,g))}
+async function atmsOpen(){if(!SUPER)return toast('Only the Creator can open ATM Accounts.');
+ let o=$('atms');if(!o){o=document.createElement('div');o.id='atms';o.setAttribute('style','position:fixed;inset:0;z-index:90');document.body.appendChild(o)}
+ o.innerHTML='<p style="padding:30px">Loading\u2026</p>';
+ try{await mbData()}catch(e){console.error('[ATM load]',e);o.remove();return toast('Could not load the saved payrolls: '+String((e&&e.message)||'unknown error'))}
+ try{atmsBuild()}catch(e){console.error('[ATM build]',e);o.remove();return toast('The saved payrolls loaded, but one could not be read: '+String((e&&e.message)||e))}
+ ATMS.f='shared';ATMS.q='';atmsDraw()}
+function atmsStats(){const e=$('ats');if(!e)return;const G=ATMS.G,sh=G.filter(g=>g.n>1),st=sh.filter(g=>atmsM(g.a).m).length;
+ e.innerHTML=`<div class="at-sc" style="--c:var(--g2)"><small>Accounts</small><b>${G.length}</b><span>from the latest cutoffs</span></div><div class="at-sc" style="--c:#c9a24a"><small>Shared accounts</small><b>${sh.length}</b><span>2 or more employees</span></div><div class="at-sc" style="--c:#2f8f78"><small>Main owner set</small><b>${st}</b><span>of the shared accounts</span></div><div class="at-sc" style="--c:#b3392f"><small>Still to set</small><b>${sh.length-st}</b><span>shared, no main yet</span></div>`}
+function atmsDraw(){const o=$('atms');if(!o)return;
+ o.innerHTML=`<div class="at-w"><div class="at-hd"><div><span class="at-ey">Creator settings</span><h1>ATM Account Monitoring</h1><p>Accounts taken from the latest saved cutoff of each department. See who shares the same account and note who it really belongs to (the main owner). The Main owner you type here is the name shown for this account in MBTC Monitoring.</p></div><button class="at-close" onclick="$('atms').remove();mbRefresh()">Close</button></div>
+ <div class="at-st" id="ats"></div>
+ <div class="at-bar"><select aria-label="Show" onchange="ATMS.f=this.value;atmsList()"><option value="shared">Shared accounts</option><option value="nomain">Shared, no main yet</option><option value="all">All accounts</option></select><input type="search" placeholder="Search name or account" value="${esc(ATMS.q)}" oninput="ATMS.q=this.value;atmsList()"></div>
+ <div id="atl"></div></div>`;atmsStats();atmsList()}
+const atmsMain=g=>{const m=atmsM(g.a);return m.m?`<span class="at-mn">Main: <b>${esc(m.m)}</b></span>`:(g.n>1?'<span class="at-n0">No main set</span>':'')};
+function atmsList(){const q=ATMS.q.toLowerCase().trim(),f=ATMS.f,
+ L=ATMS.G.filter(g=>(f==='all'||g.n>1)&&(f!=='nomain'||!atmsM(g.a).m)&&(!q||(g.a+' '+g.L.map(x=>x.name+' '+x.o+' '+x.dept).join(' ')+' '+(atmsM(g.a).m||'')).toLowerCase().includes(q)));
+ $('atl').innerHTML=L.map(g=>{const m=atmsM(g.a),nm=[...new Set(g.L.map(x=>x.name).filter(Boolean))],ow=new Set(g.L.map(x=>x.o.toLowerCase()).filter(Boolean));
+  return`<details class="${g.n>1?'sh':''}"><summary><span class="at-l"><span class="at-ac">${esc(g.a)}</span><span class="at-sub">${g.n>1?`<span class="at-bd sh">Shared</span>`:''}${ow.size>1?'<span class="at-bd df">Owners differ</span>':''}<span id="acm-${g.i}">${atmsMain(g)}</span></span></span><span class="at-n">${g.n} employee${g.n>1?'s':''}</span></summary>
+  <div class="at-dt"><table><tr><th>Employee</th><th>Department</th><th>Latest cutoff</th><th>Owner on payroll</th></tr>${g.L.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.dept)}</td><td>${esc(x.from)} to ${esc(x.to)}</td><td>${esc(x.o||'\u2014')}</td></tr>`).join('')}</table>
+  <div class="at-fm"><label>Main owner (whose ATM is this really?)<input id="am-${g.i}" list="amd-${g.i}" autocomplete="off" value="${esc(m.m||'')}" placeholder="Type a name or pick one below"></label><datalist id="amd-${g.i}">${nm.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <div class="at-ch"><span>Pick:</span>${nm.map(n=>`<button type="button" data-i="${g.i}" data-n="${esc(n)}" onclick="atmsPick(this)">${esc(n)}</button>`).join('')}</div>
+  <label>Note<textarea id="an-${g.i}" rows="2" placeholder="Example: ATM of the spouse; relatives use it for the salary.">${esc(m.n||'')}</textarea></label>
+  <div class="at-act"><button class="at-save" onclick="atmsSave(${g.i})">Save</button><button onclick="atmsClear(${g.i})">Clear</button><span class="at-sv" id="asv-${g.i}">${m.by?'Saved by '+esc(m.by)+(m.at?' \u00B7 '+esc(new Date(m.at).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})):''):''}</span></div></div></div></details>`}).join('')||`<p class="at-none">${q?'No account matches.':f==='nomain'?'Every shared account has a main owner.':'No shared account found in the latest cutoffs.'}</p>`}
+function atmsPick(b){const el=$('am-'+b.dataset.i);if(el){el.value=b.dataset.n;el.focus()}}
+function atmsSave(i){const g=ATMS.G[i];if(!g||!SUPER)return;const m=($('am-'+i).value||'').trim(),n=($('an-'+i).value||'').trim(),k='_am|'+g.a;
+ let by='Creator';try{by=m13Who()||by}catch(e){}
+ if(!m&&!n)delete PDS[k];else PDS[k]={m:m,n:n,by:by,at:new Date().toISOString()};
+ try{pdSave()}catch(e){console.error('[ATM save]',e);return toast('Could not save.')}
+ try{logAct('ATM account main owner','Payroll',g.a+' \u2192 '+(m||'(cleared)'))}catch(e){}
+ const c=$('acm-'+i);if(c)c.innerHTML=atmsMain(g);const v=$('asv-'+i);if(v)v.textContent=(m||n)?'Saved by '+by+' \u00B7 '+new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'';
+ atmsStats();mbRefresh();toast((m||n)?'Saved \u2714':'Cleared \u2714')}
+function atmsClear(i){const a=$('am-'+i),n=$('an-'+i);if(a)a.value='';if(n)n.value='';atmsSave(i)}
 </script>
 </body></html>
