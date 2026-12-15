@@ -17357,7 +17357,7 @@ const mbRole=()=>!!(SUPER||(MYA&&MYA.active&&['admin','hr','payroll'].includes(M
 const mbKey=()=>'mbseen_'+((ME&&(ME.id||ME.email))||'');
 const mbSeen=()=>{try{return JSON.parse(localStorage.getItem(mbKey()))||{}}catch(e){return{}}};
 /* kasalukuyan at nakaraang buwan */
-const mbNowMonths=()=>{const d=new Date(),f=x=>x.toLocaleDateString('en-CA').slice(0,7);return[f(d),f(new Date(d.getFullYear(),d.getMonth()-1,1))]};
+const mbNowMonths=()=>[new Date().toLocaleDateString('en-CA').slice(0,7)];
 function mbNote(){let e=$('mbn');const S=mbSeen(),L=MBN.force?MBN.L.slice():MBN.L.filter(g=>!(S[g.m+'|'+g.a]>=g.t));
  if(MBN.t0===undefined)MBN.t0=document.title.replace(/^⚠ \(\d+\) /,'');
  if(!mbRole()||!L.length){if(e)e.remove();MBN.sig='';MBN.pop=false;if(MBN.t0!==undefined)document.title=MBN.t0;return}
@@ -17378,6 +17378,7 @@ async function mbAfterSave(from,to){
  try{
   await mbData();
   const m=String(to).slice(0,7),keep=MB.M;
+  if(m!==mbNowMonths()[0])return;/* tapos na ang buwan: walang notif */
   mbBuild([m]);
   const over=Object.values((MB.M||{})[m]||{}).filter(g=>g.t>MBOVER&&g.L.some(x=>x.from===from&&x.to===to)).sort((a,b)=>b.t-a.t);
   if($('mbtc'))MB.M=keep;
