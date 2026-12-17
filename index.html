@@ -17273,6 +17273,31 @@ function pmFind(v){PM.q=v;const o=document.getElementById('m13pm');o.removeAttri
 #mbtc .mb-hs tr.on td:first-child{font-weight:700;color:var(--h)}
 #mbtc .mb-none{margin:0;padding:46px 20px;text-align:center;color:var(--mu);background:var(--sf);border:1px dashed var(--ln2);border-radius:16px}
 #mbtc .mb-ha{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#mbtc .mb-nt{font-style:italic;color:var(--ink2)}#mbtc .mb-cut{color:var(--ink2);font-size:12.5px}
+#mbtc .mb-ha .mbx-main,#mbx .mbx-go{background:#12305c;border-color:#12305c;color:#fff}
+#mbtc .mbx-chip{padding:2px 10px;border-radius:99px;background:rgba(47,143,120,.14);color:#1f7a64;font-size:12px;font-weight:700}
+[data-theme=dark] #mbtc .mbx-chip{color:#7fd6bf}
+#mbtc .mbx-add{margin-top:12px;height:36px;border-style:dashed;font-weight:600;color:var(--h)}
+#mbtc .mbx-x{height:26px;margin-left:8px;padding:0 10px;border-radius:99px;font-size:12px;color:#b3392f}
+#mbtc .mbx-by{display:block;color:var(--mu)}
+#mbx{position:fixed;inset:0;z-index:320;display:flex;overflow:auto;padding:16px;background:rgba(10,17,31,.6);backdrop-filter:blur(4px);font-family:'DM Sans','Segoe UI',Calibri,Arial,sans-serif}
+#mbx *{box-sizing:border-box}
+#mbx .mbx-c{width:min(440px,100%);margin:auto;padding:28px;background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-top:4px solid #b8923a;border-radius:18px;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)}
+#mbx h2{margin:0;font:600 24px 'Playfair Display',Georgia,serif;color:var(--h)}
+#mbx p{margin:8px 0 18px;font-size:13.5px;line-height:1.55;color:var(--mu)}
+#mbx label{display:block;margin:0 0 14px;font-size:13px;font-weight:600;color:var(--ink2)}
+#mbx input,#mbx button{width:100%;height:44px;margin:0;padding:0 14px;font:inherit;font-size:14.5px;color:var(--ink);background:var(--sf);border:1px solid var(--ln2);border-radius:10px}
+#mbx label input{display:block;margin-top:6px}#mbx input[readonly]{background:var(--sf2)}
+#mbx input:focus,#mbx button:focus-visible{outline:0;border-color:var(--g2);box-shadow:0 0 0 3px rgba(30,79,148,.18)}
+#mbx .mbx-amt span{display:flex;align-items:center;gap:10px;margin-top:6px}
+#mbx .mbx-amt i{font:600 24px 'Playfair Display',Georgia,serif;color:#b8923a}
+#mbx .mbx-amt input{margin:0;height:54px;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+#mbx .mbx-q{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 16px}
+#mbx .mbx-q button,#mbx .mbx-bt button{width:auto;cursor:pointer}
+#mbx .mbx-q button{height:30px;padding:0 12px;border-radius:99px;font-size:12.5px}
+#mbx #mbxE{min-height:18px;margin-bottom:8px;color:#b3392f;font-size:13px}
+#mbx .mbx-bt{display:flex;justify-content:flex-end;gap:10px}
+#mbx .mbx-bt button{padding:0 22px;border-radius:99px;font-weight:600}
+#mbx .mbx-bt .mbx-go{color:#fff;background:#12305c;border-color:#12305c}
 .mb-src{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}.mb-src select{width:auto;margin:0}
 @media(max-width:680px){#mbtc .mb-w{padding:28px 14px 60px}#mbtc summary{grid-template-columns:minmax(0,1fr) auto;padding:15px 16px 15px 20px}#mbtc .mb-rk{display:none}#mbtc .mb-dt{padding:2px 14px 16px}#mbtc .mb-pg{width:90px}#mbtc .mb-13{margin-left:0;width:100%}}
 </style>
@@ -17287,7 +17312,8 @@ const MB={m:'',all:false,tier:0,q:'',M:{},cf:'',ct:''};
 const mbCuts=()=>{const S=new Set();Object.values(MB.M[MB.m]||{}).forEach(g=>g.L.forEach(x=>{if(!x.m13&&x.from&&x.to)S.add(x.from+'|'+x.to)}));return[...S].sort((a,b)=>a.split('|')[1].localeCompare(b.split('|')[1])||a.localeCompare(b))};
 function mbView(){const G=Object.values(MB.M[MB.m]||{});let F=MB.cf,T=MB.ct;if(!F&&!T)return G;const C=mbCuts();if(F&&!C.includes(F))F='';if(T&&!C.includes(T))T='';if(!F&&!T)return G;
  let lo=F?F.split('|')[1]:'',hi=T?T.split('|')[1]:'';if(lo&&hi&&lo>hi){const z=lo;lo=hi;hi=z}
- return G.map(g=>{const L=g.L.filter(x=>(!lo||String(x.to)>=lo)&&(!hi||String(x.to)<=hi));if(!L.length)return null;return Object.assign({},g,{L:L,names:new Set(L.map(x=>x.name)),t:r2(L.reduce((t,x)=>t+x.n,0))})}).filter(Boolean)}
+ const st=[F,T].filter(Boolean).map(k=>k.split('|')[0]).sort(),lf=F&&T?st[0]:F?F.split('|')[0]:'';
+ return G.map(g=>{const L=g.L.filter(x=>x.man?(!lf||x.to>=lf)&&(!hi||x.to<=hi):(!lo||String(x.to)>=lo)&&(!hi||String(x.to)<=hi));if(!L.length)return null;return Object.assign({},g,{L:L,names:new Set(L.map(x=>x.name)),t:r2(L.reduce((t,x)=>t+x.n,0))})}).filter(Boolean)}
 const mbCutSel=(id,v,lbl)=>`<select aria-label="${lbl}" onchange="MB.${id}=this.value;mbDraw()"><option value="">${lbl}</option>${mbCuts().map(k=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(k.replace('|',' to '))}</option>`).join('')}</select>`;
 const mbMon=m=>new Date(m+'-01T00:00:00').toLocaleDateString('en-PH',{month:'long',year:'numeric'});
 /* ===== 13th Month net pay inside the MBTC total: HR picks WHICH cutoff it is paid with. Saved in the shared Department settings (PDS._mb13), so everyone sees the same choice. ===== */
@@ -17315,27 +17341,68 @@ function mb13Set(yr){const cut=($('mb13c')||{}).value||'';let y=($('mb13y')||{})
  try{pdSave()}catch(e){}
  try{MBN.done=false}catch(e){}
  mbBuild();mbDraw()}
-function mbBuild(F){const M={};mbRuns().filter(p=>!F||F.includes(String(p.data.to).slice(0,7))).forEach(p=>{const d=p.data,m=String(d.to).slice(0,7);mbRun(p).forEach(x=>{if(!x.a||!(x.n>0))return;const G=M[m]=M[m]||{},g=G[x.a]=G[x.a]||{a:x.a,h:'',names:new Set(),t:0,L:[]};if(x.o)g.h=x.o;g.names.add(x.name);g.t=r2(g.t+x.n);g.L.push({name:x.name,f:pFo(d),from:d.from,to:d.to,n:x.n})})});try{mb13Add(M,F)}catch(e){console.error('[MBTC 13th Month]',e)}try{atmApply(M)}catch(e){console.error('[ATM main owner]',e)}MB.M=M}
+function mbBuild(F){const M={};mbRuns().filter(p=>!F||F.includes(String(p.data.to).slice(0,7))).forEach(p=>{const d=p.data,m=String(d.to).slice(0,7);mbRun(p).forEach(x=>{if(!x.a||!(x.n>0))return;const G=M[m]=M[m]||{},g=G[x.a]=G[x.a]||{a:x.a,h:'',names:new Set(),t:0,L:[]};if(x.o)g.h=x.o;g.names.add(x.name);g.t=r2(g.t+x.n);g.L.push({name:x.name,f:pFo(d),from:d.from,to:d.to,n:x.n})})});try{mb13Add(M,F)}catch(e){console.error('[MBTC 13th Month]',e)}try{mbxAdd(M,F)}catch(e){console.error('[MBTC manual]',e)}try{atmApply(M)}catch(e){console.error('[ATM main owner]',e)}MB.M=M}
 async function mbOpen(){if(!can('pay')&&!mbRole())return toast('You do not have access to this page.');
  let o=$('mbtc');if(!o){o=document.createElement('div');o.id='mbtc';o.setAttribute('style','position:fixed;inset:0;z-index:80');document.body.appendChild(o)}
  o.innerHTML='<p style="padding:30px">Loading…</p>';
+ try{if(PDOK===true)await pdLoad()}catch(e){}
  try{await mbData()}catch(e){console.error('[MBTC load]',e);o.remove();const st=e&&e.status,m=String((e&&e.message)||'');return toast(st===401||st===403?'No permission to read the saved payrolls ('+st+'). Log in again or ask the Creator to check access.':st===404||/does not exist|schema cache|relation/i.test(m)?'The hrd_payroll table is not set up yet.':!st&&/fetch|network|reach|too long|abort/i.test(m)?'Could not reach the server. Check your connection.':'Could not load the saved payrolls: '+(m||'unknown error')+(st?' (HTTP '+st+')':''))}
  try{mbBuild()}catch(e){console.error('[MBTC build]',e);o.remove();return toast('The saved payrolls loaded, but one could not be read: '+String((e&&e.message)||e))}
  const K=Object.keys(MB.M).sort().reverse(),now=new Date().toLocaleDateString('en-CA').slice(0,7);MB.m=K.includes(now)?now:K[0]||now;MB.all=false;MB.tier=0;MB.q='';MB.cf=MB.ct='';mbDraw()}
+/* ===== MBTC manual amounts: one settings row per entry (_mbx_<id>), so two users adding at once do not overwrite each other ===== */
+const mbxCan=()=>can('pay');
+const mbxList=()=>Object.keys(PDS||{}).filter(k=>k.startsWith('_mbx_')&&PDS[k]&&PDS[k].a).map(k=>({...PDS[k],id:k}));
+function mbxAdd(M,F){mbxList().forEach(e=>{const m=String(e.d).slice(0,7);if(F&&!F.includes(m))return;const G=M[m]=M[m]||{},g=G[e.a]=G[e.a]||{a:e.a,h:'',names:new Set(),t:0,L:[]};
+ if(!g.h&&!g.names.size)g.h=e.h||'';g.t=r2(g.t+e.n);g.L.push({man:e.id,name:e.label,f:'Added manually',from:'',to:e.d,n:e.n,by:e.by})})}
+const mbxDel=id=>mbxCan()?`<button class="mbx-x" data-id="${esc(id)}" onclick="mbxRemove(this.dataset.id)">Remove</button>`:'';
+const mbxRow=x=>`<tr><td>${esc(x.name)} ${mbxDel(x.man)}</td><td>Added manually${x.by?'<small class="mbx-by">'+esc(x.by)+'</small>':''}</td><td>${esc(x.to)}</td><td>${fm(x.n)}</td></tr>`;
+function mbxPanel(){const L=mbxList().filter(e=>String(e.d).slice(0,7)===MB.m).sort((a,b)=>String(b.d).localeCompare(String(a.d)));if(!L.length)return'';
+ return`<h2>Manual amounts</h2><div class="mb-hs"><table><tr><th>Description</th><th>Account</th><th>Date</th><th style="text-align:right">Amount</th></tr>${L.map(e=>`<tr><td>${esc(e.label)} ${mbxDel(e.id)}</td><td>${esc(e.h?e.h+' · ':'')}${esc(e.a)}</td><td>${esc(e.d)}</td><td style="text-align:right">${fm(e.n)}</td></tr>`).join('')}</table></div>`}
+function mbxAccounts(){const A={};Object.keys(MB.M).sort().forEach(m=>Object.values(MB.M[m]).forEach(g=>{A[g.a]=g.h||[...g.names].filter(Boolean).slice(0,2).join(' / ')||A[g.a]||''}));return A}
+function mbxClose(){const d=$('mbx');if(d)d.remove()}
+function mbxOpen(acct){if(!mbxCan())return toast('You do not have permission to add amounts.');mbxClose();
+ const A=mbxAccounts(),today=new Date().toLocaleDateString('en-CA'),date=today.slice(0,7)===MB.m?today:MB.m+'-01',d=document.createElement('div');
+ d.id='mbx';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','mbxT');
+ d.onkeydown=e=>{if(e.key==='Escape')mbxClose()};
+ d.innerHTML=`<div class="mbx-c"><h2 id="mbxT">Add amount</h2><p>It is added to the account’s total for the month of the date you choose.</p>
+ <label>Account number<input id="mbxA" list="mbxL" inputmode="numeric" autocomplete="off" placeholder="Type or pick an account" oninput="mbxWho()"></label><datalist id="mbxL">${Object.keys(A).map(a=>`<option value="${esc(a)}">${esc(A[a])}</option>`).join('')}</datalist>
+ <label>Account name<input id="mbxH" autocomplete="off" placeholder="Name of the account owner"></label>
+ <label class="mbx-amt">Amount<span><i>₱</i><input id="mbxN" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"></span></label>
+ <label>What is it for?<input id="mbxD" maxlength="80" autocomplete="off" placeholder="e.g. Incentive, allowance, reimbursement"></label>
+ <div class="mbx-q">${['Incentive','Allowance','Bonus','Commission','Reimbursement','Cash advance'].map(t=>`<button type="button" onclick="$('mbxD').value=this.textContent">${t}</button>`).join('')}</div>
+ <label>Date<input id="mbxDt" type="date" value="${date}"></label>
+ <div id="mbxE" role="alert"></div>
+ <div class="mbx-bt"><button type="button" onclick="mbxClose()">Cancel</button><button type="button" id="mbxS" class="mbx-go" onclick="mbxSave()">Add amount</button></div></div>`;
+ document.body.appendChild(d);if(acct){$('mbxA').value=acct;mbxWho();$('mbxN').focus()}else $('mbxA').focus()}
+function mbxWho(){const h=$('mbxH'),n=mbxAccounts()[$('mbxA').value.trim()]||'';h.value=n;h.readOnly=!!n}
+async function mbxSave(){const a=$('mbxA').value.trim(),h=$('mbxH').value.trim(),n=r2(Number($('mbxN').value)),label=$('mbxD').value.trim(),date=$('mbxDt').value,err=t=>{$('mbxE').textContent=t};
+ if(!/^\d[\d\s-]{5,}$/.test(a))return err('Enter a valid account number.');
+ if(!h)return err('Enter the account name.');
+ if(!(n>0))return err('Enter an amount greater than zero.');
+ if(!label)return err('Say what the amount is for.');
+ if(!date)return err('Choose a date.');
+ $('mbxS').disabled=true;try{await pdLoad()}catch(e){}
+ PDS['_mbx_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)]={a:a,h:h,n:n,label:label,d:date,by:(ME&&ME.email)||'',at:nowISO()};
+ pdSave();try{logAct('Added MBTC manual amount','Payroll',a+' · '+label+' · '+fm(n))}catch(e){}
+ mbxClose();mbxRefresh(date.slice(0,7));
+ const g=(MB.M[MB.m]||{})[a];toast('Added '+fm(n)+'. Month total: '+fm(g?g.t:n)+(g&&g.t<MBMIN?' (listed once it reaches '+fm(MBMIN)+')':''))}
+async function mbxRemove(id){const e=PDS[id];if(!e||!mbxCan()||!confirm('Remove '+e.label+' ('+fm(e.n)+') from account '+e.a+'?'))return;
+ try{await pdLoad()}catch(x){}delete PDS[id];pdSave();try{logAct('Removed MBTC manual amount','Payroll',e.a+' · '+e.label+' · '+fm(e.n))}catch(x){}mbxRefresh(MB.m);toast('Removed.')}
+function mbxRefresh(m){mbBuild();MB.m=m;MB.cf=MB.ct='';MBN.done=false;if($('mbtc'))mbDraw()}
 const MBMIN=50000;/* accounts below this total are not shown at all */
 function mbDraw(){const o=$('mbtc');if(!o)return;const K=[...new Set([MB.m,...Object.keys(MB.M)])].sort().reverse(),A=mbView().filter(g=>g.t>=MBMIN),over=A.filter(g=>g.t>100000),high=A.filter(g=>g.t>=50000),tot=r2(A.reduce((t,g)=>t+g.t,0)),T=MB.tier|0;
- o.innerHTML=`<div class="mb-w"><div class="mb-hd"><div><span class="mb-ey">Payroll monitoring</span><h1>MBTC Monitoring</h1><p>Total net pay per account in the saved cutoffs of ${esc(mbMon(MB.m))}. Accounts at ${fm(MBMIN)} or more are listed (use the dropdown to see ${fm(30000)} to ${fm(50000)}), and every month starts at zero again.</p></div><span class="mb-ha">${mbRole()?'<button class="mb-close" onclick="atmsOpen()">ATM Account Monitoring</button>':''}<button class="mb-close" onclick="$('mbtc').remove()">Close</button></span></div>
+ o.innerHTML=`<div class="mb-w"><div class="mb-hd"><div><span class="mb-ey">Payroll monitoring</span><h1>MBTC Monitoring</h1><p>Total net pay per account in the saved cutoffs of ${esc(mbMon(MB.m))}. Accounts at ${fm(MBMIN)} or more are listed (use the dropdown to see ${fm(30000)} to ${fm(50000)}), and every month starts at zero again.</p></div><span class="mb-ha">${mbxCan()?'<button class="mb-close mbx-main" onclick="mbxOpen()">+ Add amount</button>':''}${mbRole()?'<button class="mb-close" onclick="atmsOpen()">ATM Account Monitoring</button>':''}<button class="mb-close" onclick="$('mbtc').remove()">Close</button></span></div>
  <div class="mb-st"><div class="mb-sc" style="--c:var(--g2)"><small>Accounts listed</small><b>${A.length}</b><span>${fm(MBMIN)} and up</span></div><div class="mb-sc" style="--c:#c9a24a"><small>Watch</small><b>${high.length-over.length}</b><span>${fm(50000)} to ${fm(100000)}</span></div><div class="mb-sc" style="--c:#b3392f"><small>Over limit</small><b>${over.length}</b><span>Above ${fm(100000)}</span></div><div class="mb-sc" style="--c:#2f8f78"><small>Total net pay</small><b>${fm(tot)}</b><span>of the listed accounts</span></div></div>
  ${over.length?`<div class="mb-al">\u26A0 <b>${over.length} account${over.length>1?'s are':' is'} over ${fm(100000)} this month:</b> ${over.map(g=>esc(g.a+' ('+(g.h||[...g.names].join(' / '))+') '+fm(g.t))).join(' \u00B7 ')}</div>`:''}
  <div class="mb-bar"><select aria-label="Month" onchange="MB.m=this.value;MB.cf=MB.ct='';mbDraw()">${K.map(k=>`<option value="${k}" ${k===MB.m?'selected':''}>${esc(mbMon(k))}</option>`).join('')}</select>
  ${mbCutSel('cf',MB.cf,'From cutoff: all')}${mbCutSel('ct',MB.ct,'To cutoff: all')}
  <select aria-label="Show" onchange="MB.tier=+this.value;mbList()"><option value="0">${fm(MBMIN)} and up</option><option value="3" ${T===3?'selected':''}>${fm(30000)} to ${fm(50000)}</option><option value="2" ${T===2?'selected':''}>Over ${fm(100000)}</option></select>
  <input type="search" placeholder="Search name or account" value="${esc(MB.q)}" oninput="MB.q=this.value;mbList()">${mb13Ui()}</div>
- <div id="mbl"></div></div>`;mbList()}
+ <div id="mbl"></div>${mbxPanel()}</div>`;mbList()}
 function mbList(){$('mbtc').removeAttribute('data-kbdirty');const q=MB.q.toLowerCase().trim(),T=MB.tier|0,L=mbView().filter(g=>(T===2?g.t>100000:T===3?(g.t>=30000&&g.t<50000):g.t>=(T===1?50000:MBMIN))&&(!q||(g.a+' '+g.h+' '+[...g.names].join(' ')).toLowerCase().includes(q))).sort((a,b)=>b.t-a.t),
  nm=g=>{const N=[...g.names].filter(Boolean);return g.h||(N.length<=2?N.join(' / '):N[0]+' +'+(N.length-1)+' more')};
  $('mbl').innerHTML=L.map((g,i)=>{const c=g.t>100000?'over':g.t>=50000?'high':'',pc=Math.min(100,g.t/1000),N=g.names.size;
-  return`<details class="${c}"><summary><span class="mb-rk">${i+1}</span><span><span class="mb-nm">${esc(nm(g))}</span><span class="mb-sub"><span class="mb-ac">${esc(g.a)}</span><span>${N} employee${N>1?'s':''}</span><span class="mb-cut">Cutoff: ${esc([...new Set(g.L.slice().sort((a,b)=>String(a.to).localeCompare(String(b.to))).map(x=>x.m13?'13th Month (to '+x.to+')':x.from+' to '+x.to))].join(' \u00B7 '))}</span>${g.note?`<span class="mb-nt">${esc(g.note)}</span>`:''}${g.names.size>1&&!g.main?'<span class="mb-nt" title="Shared account: the Creator can set the real owner in ATM Accounts">no main owner set</span>':''}${c?`<span class="mb-bd ${c}">${c==='over'?'Over limit':'Watch'}</span>`:''}</span></span><span class="mb-am"><strong>${fm(g.t)}</strong><i class="mb-pg"><s style="width:${pc}%"></s></i></span></summary><div class="mb-dt"><table><tr><th>Employee</th><th>Department</th><th>Cutoff</th><th>Net pay</th></tr>${g.L.sort((a,b)=>String(a.to).localeCompare(String(b.to))).map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.f)}</td><td>${x.m13?'13th Month Pay (cutoff to '+esc(x.to)+')':esc(x.from)+' to '+esc(x.to)}</td><td>${fm(x.n)}</td></tr>`).join('')}</table></div></details>`}).join('')||`<p class="mb-none">${q||T?'No account matches.':'No account has reached '+fm(MBMIN)+' this month.'}</p>`}
+  return`<details class="${c}"><summary><span class="mb-rk">${i+1}</span><span><span class="mb-nm">${esc(nm(g))}</span><span class="mb-sub"><span class="mb-ac">${esc(g.a)}</span><span>${N} employee${N>1?'s':''}</span>${g.L.some(x=>x.man)?`<span class="mbx-chip">Manual ${fm(r2(g.L.reduce((t,x)=>t+(x.man?x.n:0),0)))}</span>`:''}<span class="mb-cut"${g.L.every(x=>x.man)?' hidden':''}>Cutoff: ${esc([...new Set(g.L.filter(x=>!x.man).sort((a,b)=>String(a.to).localeCompare(String(b.to))).map(x=>x.m13?'13th Month (to '+x.to+')':x.from+' to '+x.to))].join(' \u00B7 '))}</span>${g.note?`<span class="mb-nt">${esc(g.note)}</span>`:''}${g.names.size>1&&!g.main?'<span class="mb-nt" title="Shared account: the Creator can set the real owner in ATM Accounts">no main owner set</span>':''}${c?`<span class="mb-bd ${c}">${c==='over'?'Over limit':'Watch'}</span>`:''}</span></span><span class="mb-am"><strong>${fm(g.t)}</strong><i class="mb-pg"><s style="width:${pc}%"></s></i></span></summary><div class="mb-dt"><table><tr><th>Employee</th><th>Department</th><th>Cutoff</th><th>Net pay</th></tr>${g.L.sort((a,b)=>String(a.to).localeCompare(String(b.to))).map(x=>x.man?mbxRow(x):`<tr><td>${esc(x.name)}</td><td>${esc(x.f)}</td><td>${x.m13?'13th Month Pay (cutoff to '+esc(x.to)+')':esc(x.from)+' to '+esc(x.to)}</td><td>${fm(x.n)}</td></tr>`).join('')}</table>${mbxCan()?`<button class="mbx-add" data-a="${esc(g.a)}" onclick="mbxOpen(this.dataset.a)">+ Add amount</button>`:''}</div></details>`}).join('')||`<p class="mb-none">${q||T?'No account matches.':'No account has reached '+fm(MBMIN)+' this month.'}</p>`}
 /* 13th month: pumili kung saang cutoff susundin ang ATM account */
 const m13AtmDraw0=m13AtmDraw;
 m13AtmDraw=function(){m13AtmDraw0();const d=$('m13atm');if(!d||!d.firstElementChild)return;const b=document.createElement('div');b.className='mb-src';
