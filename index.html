@@ -12970,7 +12970,7 @@ const cur=()=>(PH||[]).find(p=>String(p.id)===String(PS.r));
 /* Only people who actually have a payslip in that cutoff (not on hold, with actual pay for days worked (pay > 0) and a net pay above zero; people no longer in payroll only if that cutoff has pay entries for them). Computed from the saved payroll by briefly loading it into PP/PF, then restoring them. */
 const PAYC=new WeakMap(),PAYI=new WeakMap();
 /* exported so MBTC Monitoring (mbRun) outside this wrapper can use them */
-window.PAYC=PAYC;window.psmPaid=psmPaid;
+window.PAYC=PAYC;window.psmPaid=psmPaid;window.psmAt=psmAt;
 const psmHasRow=r=>!!r&&Object.keys(r).some(k=>!['rem','remD','remA','ssp','hold','hl'].includes(k)&&r[k]!==''&&r[k]!=null&&r[k]!==0&&r[k]!=='0');
 function psmPaid(p){const d=p&&p.data;if(!d||!d.rows||!d.rates)return null;let c=PAYC.get(d);if(c)return c;
  const oP=PP,oF=PF,ids=new Set();let okc=true;
@@ -17764,12 +17764,21 @@ function atmsClear(i){const a=$('am-'+i),n=$('an-'+i);if(a)a.value='';if(n)n.val
 const saCan=()=>mbRole()||!!(MYA&&MYA.active&&(MYA.pages||[]).some(k=>k==='atmv'||k==='payx:atmv'));
 const SAC=new WeakMap();
 const saRows=p=>{let L=SAC.get(p.data);if(!L){L=mbRun(p);SAC.set(p.data,L)}return L};
-/* Shared ATM only: an Admin also sees just the departments ticked for them ('attd:'). Creator, HR Head and Payroll Master see all. None ticked = all. */
-const saDeptOk=d=>{if(SUPER||!MYA||MYA.role==='hr'||MYA.role==='payroll')return true;const a=(MYA.pages||[]).filter(x=>String(x).indexOf('attd:')===0).map(x=>String(x).slice(5).trim().toUpperCase());return!a.length||a.includes(String(d||'').trim().toUpperCase())};
+/* Shared ATM only: an Admin can open just the departments ticked for them ('attd:'). Creator, HR Head and Payroll Master see all. An Admin with none ticked sees nothing. */
+const saTicks=()=>{if(SUPER||!MYA||MYA.role==='hr'||MYA.role==='payroll')return null;const a=(MYA.pages||[]).filter(x=>String(x).indexOf('attd:')===0).map(x=>String(x).slice(5).trim().toUpperCase());return a.length||MYA.role==='admin'?a:null};
+const saDeptOk=d=>{const a=saTicks();return!a||a.includes(String(d||'').trim().toUpperCase())};
+/* Extra Payroll groups (EXTRA HAULING, EXTRA LAYERS ...) show only if that real department is ticked too */
+const saGrpOk=l=>{const a=saTicks(),p=String(l||'').toUpperCase().split(' · ');if(!a||p[0]!=='EXTRA PAYROLL')return true;const G=p.slice(1).join(' ');return a.filter(x=>x!=='EXTRA PAYROLL'&&x!=='EXTRA BREEDER').some(x=>(PXA[x]||[x]).some(y=>G.includes(y)))};
+/* Extra Payroll / Extra Breeder also show each person's class, as saved in that cutoff */
+function saLbl(q,id){const f=pFo(q.data);if(!['EXTRA PAYROLL','EXTRA BREEDER'].includes(String(f).toUpperCase()))return f;let g='';
+ try{const G=q.data.grp;g=G&&Object.prototype.hasOwnProperty.call(G,id)?G[id]:psmAt(id,q,(STF||[]).find(y=>String(y.id)===String(id))).g}catch(e){}
+ return g?f+' · '+g:f}
 /* shared = 2 or more different employees on one account, within this cutoff (all departments the user can see) */
 function saFind(p){const me=p.data,G={};
- (PH||[]).filter(q=>q.data&&q.data.from===me.from&&q.data.to===me.to&&pOk(q.data)&&saDeptOk(pFo(q.data))).forEach(q=>saRows(q).forEach(x=>{const k=String(x.a||'').replace(/[\s-]/g,'');if(!k)return;const g=G[k]=G[k]||{a:x.a,L:[]};g.L.push({name:x.name,o:x.o,n:x.n,dept:pFo(q.data),here:q===p})}));
- return Object.values(G).filter(g=>g.L.some(x=>x.here)&&new Set(g.L.map(x=>x.name.toLowerCase().trim())).size>1)}
+ (PH||[]).filter(q=>q.data&&q.data.from===me.from&&q.data.to===me.to&&pOk(q.data)).forEach(q=>saRows(q).forEach(x=>{const k=String(x.a||'').replace(/[\s-]/g,'');if(!k)return;const g=G[k]=G[k]||{a:x.a,L:[]};g.L.push({name:x.name,o:x.o,n:x.n,dept:saLbl(q,x.id),here:q===p})}));
+ /* list ONLY the people inside this payroll; others on the same account are not shown */
+  if(!saDeptOk(pFo(me)))return[];
+  return Object.values(G).filter(g=>g.L.some(x=>x.here)&&new Set(g.L.map(x=>x.name.toLowerCase().trim())).size>1).map(g=>{const o=[...new Set(g.L.map(x=>x.o).filter(Boolean))].join(' / ');return{a:g.a,L:g.L.filter(x=>x.here&&Number(x.n)>0&&saGrpOk(x.dept)).map(x=>({...x,o}))}}).filter(g=>g.L.length)}
 function saBtn(p){try{if(!saCan()||!STF||!p.data.to)return'';const n=saFind(p).length;return n?`<button type="button" class="btn o sm sa-btn" title="Shared ATM accounts in this cutoff" onclick="saOpen('${esc(String(p.id))}')">ATM Account <b>${n}</b></button>`:''}catch(e){console.error('[Shared ATM]',e);return''}}
 const saClose=()=>{const o=$('saov');if(o)o.remove()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')saClose()});
