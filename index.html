@@ -17764,9 +17764,11 @@ function atmsClear(i){const a=$('am-'+i),n=$('an-'+i);if(a)a.value='';if(n)n.val
 const saCan=()=>mbRole()||!!(MYA&&MYA.active&&(MYA.pages||[]).some(k=>k==='atmv'||k==='payx:atmv'));
 const SAC=new WeakMap();
 const saRows=p=>{let L=SAC.get(p.data);if(!L){L=mbRun(p);SAC.set(p.data,L)}return L};
+/* Shared ATM only: an Admin also sees just the departments ticked for them ('attd:'). Creator, HR Head and Payroll Master see all. None ticked = all. */
+const saDeptOk=d=>{if(SUPER||!MYA||MYA.role==='hr'||MYA.role==='payroll')return true;const a=(MYA.pages||[]).filter(x=>String(x).indexOf('attd:')===0).map(x=>String(x).slice(5).trim().toUpperCase());return!a.length||a.includes(String(d||'').trim().toUpperCase())};
 /* shared = 2 or more different employees on one account, within this cutoff (all departments the user can see) */
 function saFind(p){const me=p.data,G={};
- (PH||[]).filter(q=>q.data&&q.data.from===me.from&&q.data.to===me.to&&pOk(q.data)).forEach(q=>saRows(q).forEach(x=>{const k=String(x.a||'').replace(/[\s-]/g,'');if(!k)return;const g=G[k]=G[k]||{a:x.a,L:[]};g.L.push({name:x.name,o:x.o,n:x.n,dept:pFo(q.data),here:q===p})}));
+ (PH||[]).filter(q=>q.data&&q.data.from===me.from&&q.data.to===me.to&&pOk(q.data)&&saDeptOk(pFo(q.data))).forEach(q=>saRows(q).forEach(x=>{const k=String(x.a||'').replace(/[\s-]/g,'');if(!k)return;const g=G[k]=G[k]||{a:x.a,L:[]};g.L.push({name:x.name,o:x.o,n:x.n,dept:pFo(q.data),here:q===p})}));
  return Object.values(G).filter(g=>g.L.some(x=>x.here)&&new Set(g.L.map(x=>x.name.toLowerCase().trim())).size>1)}
 function saBtn(p){try{if(!saCan()||!STF||!p.data.to)return'';const n=saFind(p).length;return n?`<button type="button" class="btn o sm sa-btn" title="Shared ATM accounts in this cutoff" onclick="saOpen('${esc(String(p.id))}')">ATM Account <b>${n}</b></button>`:''}catch(e){console.error('[Shared ATM]',e);return''}}
 const saClose=()=>{const o=$('saov');if(o)o.remove()};
