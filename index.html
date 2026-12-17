@@ -17785,12 +17785,29 @@ async function saOpen(id){if(!saCan())return pxNo();const p=(PH||[]).find(q=>Str
  document.body.appendChild(o);o.querySelector('button').focus()}
 </script>
 <style>
-/* PC screens: pages use the full width instead of a narrow left column */
-@media screen and (min-width:900px){
-#main .ux-wrap,#main .req-wrap,#main .cx-wrap,#main .psm,#main .panel,#main .rqp{max-width:none}
-#main .cx-wrap.cvx{max-width:none!important}
-#main>div[style^="max-width:"]{max-width:none!important}
-#main>:is(div,section):not(.paper,.slip,.xbw,.bar,.rqh){max-width:none!important}
-}
+#main .erow,#main tr.hlo{cursor:pointer;scroll-margin:90px 0}
+#main .erow.kbsel,#main tr.hlo.kbsel>td{background:color-mix(in srgb,var(--g2) 15%,var(--sf))!important}
+#main .erow.kbsel,#main tr.hlo.kbsel>td:first-child{box-shadow:inset 5px 0 0 var(--au)!important}
+</style>
+<script>
+/* ===== Row highlight: click to select, Up / Down to move, Enter to open ===== */
+(function(){const SEL='#main .erow,#main tr.hlo';let key='';
+ const rows=()=>[...document.querySelectorAll(SEL)].filter(r=>r.getClientRects().length);
+ const id=r=>r.textContent.replace(/\s+/g,' ').trim();
+ const pick=r=>{rows().forEach(x=>x.classList.toggle('kbsel',x===r));key=id(r)};
+ document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest(SEL);if(r)pick(r)},true);
+ document.addEventListener('keydown',e=>{if(!/^(ArrowUp|ArrowDown|Enter)$/.test(e.key)||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
+  const t=e.target;if(t!==document.body&&!(t.closest&&t.closest(SEL)))return;
+  if(t.closest&&t.closest('button,a,input,select,textarea'))return;
+  const L=rows();if(!L.length)return;let i=L.findIndex(r=>r.classList.contains('kbsel'));
+  if(e.key==='Enter'){if(i>=0){e.preventDefault();L[i].dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))}return}
+  e.preventDefault();i=i<0?0:Math.max(0,Math.min(L.length-1,i+(e.key==='ArrowDown'?1:-1)));pick(L[i]);L[i].scrollIntoView({block:'nearest'})});
+ /* keep the highlight when the list is redrawn (search, filter, coming back) */
+ const m=document.getElementById('main');if(m)new MutationObserver(()=>{if(!key)return;const L=rows();if(L.some(r=>r.classList.contains('kbsel')))return;const r=L.find(x=>id(x)===key);if(r)r.classList.add('kbsel')}).observe(m,{childList:true,subtree:true});
+})();
+</script>
+<style>
+/* 201 Files: space on both sides on PC */
+@media screen and (min-width:900px){html body main#main:has(.erow){padding-left:clamp(60px,8vw,170px)!important;padding-right:clamp(60px,8vw,170px)!important}}
 </style>
 </body></html>
