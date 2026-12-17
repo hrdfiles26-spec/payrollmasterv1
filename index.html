@@ -4591,7 +4591,7 @@ function atmOwnRm(V){const W=t=>String(t||'').toUpperCase().replace(/[^A-ZÑ0-9]
  same=(a,b)=>{let x=W(a),y=W(b);if(x.length>y.length){const z=x;x=y;y=z}return x.length>1&&x.every(w=>y.includes(w))||x.join(' ')===y.join(' ')};
  V.forEach(q=>{let t='';if(q.a){let m='';try{m=String(atmsM(q.a).m||'').trim()}catch(e){}const o=m||q.o,others=[...new Set(V.filter(z=>z!==q&&z.a===q.a).map(z=>z.name))];
    if(o){if(!same(o,q.name))t='ATM owner: '+o}else if(others.length)t='Shared ATM with '+others.join(' / ')+' (owner not set)'}
-  q.red=t;q.oo=[t,q.m].filter(Boolean).join(' · ')})}
+  q.red=t;q.oo=t})}
 function atmModel(){const S=[].concat(...pGroups().map(g=>g[1])).filter(s=>!pHeld(s)),V=S.map(s=>{const v=pVals(s);return{name:s.name,o:String(pAown(s)||'').trim(),a:String(pAcctV(s)||'').trim(),n:pn(v.net),c:pn(v.coop),d:pn(v.ded),m:String(pArem(s)||'').trim(),oo:[String(pAown(s)||'').trim(),String(pArem(s)||'').trim()].filter(Boolean).join(' · ')}}),own={};S.forEach(s=>{const a=String(pAcctV(s)||'').trim();if(a)own[a]=(own[a]?own[a]+' / ':'')+s.name});
  atmOwnRm(V);
  const G={};V.forEach(x=>(G[x.a||'—']=G[x.a||'—']||[]).push(x));
