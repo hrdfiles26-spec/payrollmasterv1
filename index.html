@@ -2764,18 +2764,19 @@ function actVis(a){
    keeps a hidden copy of what it looked like BEFORE. An admin can press Undo on the Activity entry to bring it back.
    Pressing Undo is itself recorded, so it can be Redone. */
 let UNDOR=[];
-const UNDO_PK={hrd_employees:'id',hrd_pay_staff:'id',hrd_payroll:'id',hrd_requests:'id',hrd_pay_depts:'name'};
-const UTB={hrd_employees:'201 Files',hrd_pay_staff:'Payroll staff & rates',hrd_payroll:'Saved payroll runs',hrd_requests:'Requests',hrd_pay_depts:'Payroll department settings (COOP / Vale / Deductions)'};
+const UNDO_PK={hrd_employees:'id',hrd_pay_staff:'id',hrd_payroll:'id',hrd_requests:'id',hrd_pay_depts:'name',hrd_attendance:'name'};
+const UTB={hrd_attendance:'Attendance',hrd_employees:'201 Files',hrd_pay_staff:'Payroll staff & rates',hrd_payroll:'Saved payroll runs',hrd_requests:'Requests',hrd_pay_depts:'Payroll department settings (COOP / Vale / Deductions)'};
 const actActor=()=>(((MYA&&MYA.full_name)||(ME.user_metadata||{}).full_name||'').trim()?(((MYA&&MYA.full_name)||(ME.user_metadata||{}).full_name).trim()+' <'+(ME.email||'?')+'>'):(ME.email||'?'));
 async function undoGet(t,qs){const ps=String(qs||'').replace(/^\?/,'').split('&').filter(p=>p&&!/^(select|order|limit|offset|columns|on_conflict)=/.test(p));if(!ps.length)return null;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),10000);try{const r=await fetch(SB_URL+'/rest/v1/'+t+'?select=*&'+ps.join('&'),{headers:{apikey:SB_KEY,...(SES.tok?{Authorization:'Bearer '+SES.tok}:{})},signal:ac.signal});if(!r.ok)return null;const j=await r.json();return Array.isArray(j)&&j.length<=300?j:null}finally{clearTimeout(tm)}}
-async function undoPre(method,path,o){const m=String(path).match(/^\/rest\/v1\/(hrd_employees|hrd_pay_staff|hrd_payroll|hrd_requests|hrd_pay_depts)(\?.*)?$/);if(!m)return null;const t=m[1],qs=m[2]||'',pk=UNDO_PK[t];
+async function undoPre(method,path,o){const m=String(path).match(/^\/rest\/v1\/(hrd_employees|hrd_pay_staff|hrd_payroll|hrd_requests|hrd_pay_depts|hrd_attendance)(\?.*)?$/);if(!m||(m[1]==='hrd_attendance'&&method!=='DELETE'))return null;const t=m[1],qs=m[2]||'',pk=UNDO_PK[t];
  if(method==='PATCH'){let b={};try{b=JSON.parse(o.body||'{}')}catch(e){return null}const keys=Object.keys(b);if(!keys.length)return null;const rows=await undoGet(t,qs);if(!rows||!rows.length)return null;return{op:'patch',t,pk,keys,rows:rows.map(r=>{const x={};keys.forEach(k=>{x[k]=r[k]===undefined?null:r[k]});return{k:r[pk],b:x}})}}
  if(method==='DELETE'){const rows=await undoGet(t,qs);return rows&&rows.length?{op:'del',t,pk,rows}:null}
  if(method==='POST'){if(/on_conflict/.test(qs)){if(t!=='hrd_pay_depts')return null;let b=[];try{b=JSON.parse(o.body||'[]')}catch(e){return null}if(!Array.isArray(b)||!b.length)return null;const names=b.map(x=>x&&x.name).filter(x=>x!=null);if(!names.length)return null;const prev=await undoGet(t,'?name=in.('+names.map(encodeURIComponent).join(',')+')');if(!prev)return null;return{op:'ups',t,pk,names,prev}}
   return{op:'ins',t,pk}}
  return null}
-function undoPost(UR,j){try{let rec=UR;if(UR.op==='ins'){if(!Array.isArray(j)||!j.length||!j.every(x=>x&&x.id!=null))return;rec={op:'ins',t:UR.t,pk:'id',ids:j.map(x=>x.id)}}const s=JSON.stringify(rec);if(s.length>4e5)return;api('/rest/v1/hrd_activity',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({actor:actActor(),action:'__undo__',target:rec.t,detail:s}),_noUndo:true}).catch(()=>{})}catch(e){}}
+function undoPost(UR,j){try{let rec=UR;if(UR.op==='ins'){if(!Array.isArray(j)||!j.length||!j.every(x=>x&&x.id!=null))return;rec={op:'ins',t:UR.t,pk:'id',ids:j.map(x=>x.id)}}const s=JSON.stringify(rec);if(s.length>(UR.t==='hrd_attendance'?3e6:4e5))return;api('/rest/v1/hrd_activity',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({actor:actActor(),action:'__undo__',target:rec.t,detail:s}),_noUndo:true}).catch(()=>{})}catch(e){}}
 function actAttach(){ACT.forEach(a=>{a._u=[]});UNDOR.slice().sort((x,y)=>String(x.at).localeCompare(String(y.at))).forEach(u=>{const ut=+new Date(u.at);let best=null,bd=30001;ACT.forEach(a=>{if(a.actor!==u.actor)return;const d=Math.abs(+new Date(a.at)-ut);if(d<bd){bd=d;best=a}});if(best)best._u.push(u)})}
+async function actRestoreAt(id){if(!isAdm())return;const a=ACT.find(x=>x.id===id);if(a&&window.atDevRestore)await window.atDevRestore(a.detail)}
 async function actUndo(id){if(!isAdm())return;const a=ACT.find(x=>x.id===id);if(!a||!a._u||!a._u.length)return toast('Nothing to undo for this entry.');
  const P=[];a._u.forEach(u=>{try{P.push({u,r:JSON.parse(u.detail)})}catch(e){}});if(!P.length)return toast('The undo data of this entry is damaged.');
  const redo=a.action==='Undo',sm=P.map(({r})=>'• '+(UTB[r.t]||r.t)+': '+(r.op==='patch'?r.rows.length+' record(s) changed back'+(r.keys?' ('+r.keys.filter(k=>!/^updated_/.test(k)).slice(0,6).join(', ')+')':''):r.op==='del'?r.rows.length+' deleted record(s) brought back':r.op==='ups'?r.names.length+' setting(s) changed back':(r.ids||[]).length+' added record(s) removed')).join('\n');
@@ -2790,7 +2791,7 @@ async function actUndo(id){if(!isAdm())return;const a=ACT.find(x=>x.id===id);if(
  }catch(e){bad++;msgs.push(e.message||String(e))}}
  if(ok&&!bad){try{await api('/rest/v1/hrd_activity?id=in.('+P.map(p=>p.u.id).join(',')+')',{method:'DELETE',headers:{Prefer:'return=minimal'},_noUndo:true})}catch(e){}}
  if(ok)logAct(redo?'Redo':'Undo',a.target||'','Restored: '+a.action+(a.detail?' — '+a.detail:''));
- try{if(P.some(p=>p.r.t==='hrd_pay_depts')&&typeof pdLoad==='function')await pdLoad();if(P.some(p=>p.r.t==='hrd_employees')&&typeof loadE==='function'&&can('emp'))await loadE(true);if(P.some(p=>p.r.t==='hrd_pay_staff'||p.r.t==='hrd_payroll')&&typeof loadS==='function'&&typeof loadH==='function'){await loadS();await loadH(1);try{MBN.done=false}catch(e){}}}catch(e){}
+ try{if(P.some(p=>p.r.t==='hrd_attendance')&&window.atReload)await window.atReload();if(P.some(p=>p.r.t==='hrd_pay_depts')&&typeof pdLoad==='function')await pdLoad();if(P.some(p=>p.r.t==='hrd_employees')&&typeof loadE==='function'&&can('emp'))await loadE(true);if(P.some(p=>p.r.t==='hrd_pay_staff'||p.r.t==='hrd_payroll')&&typeof loadS==='function'&&typeof loadH==='function'){await loadS();await loadH(1);try{MBN.done=false}catch(e){}}}catch(e){}
  if(bad)alert((ok?'Partly restored: '+ok+' record(s). ':'Nothing was restored. ')+bad+' item(s) could not be restored (the record may have been changed or deleted since).'+(msgs.length?'\n\n'+msgs[0]:'')+'\n\nThe Undo button stays so you can try again.');else toast((redo?'Redone':'Restored')+' ✔ ('+ok+' record'+(ok===1?'':'s')+'). Reload the page if you do not see the change yet.');
  setTimeout(actPoll,700)}
 async function actPoll(){try{ACT=await api('/rest/v1/hrd_activity?select=*&order=at.desc&limit=600')}catch(e){actOn=false;if(PG==='act')drawAct();return}actOn=true;UNDOR=ACT.filter(a=>a&&a.action==='__undo__');ACT=ACT.filter(a=>!(a&&a.action==='__undo__'));
@@ -2829,7 +2830,7 @@ function actList(){const q=AF.q.toLowerCase(),inq=a=>!q||[a.action,a.target,a.de
  const day=d=>{const x=new Date(d),z=new Date(x);z.setHours(0,0,0,0);const df=Math.round((T0d-z)/864e5);return df===0?'Today':df===1?'Yesterday':x.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})};
  $('acttabs').innerHTML=[['all','All']].concat(Object.entries(AK).filter(([k])=>k!=='acc'||isAdm()).map(([k,v])=>[k,v[3]])).map(([k,l])=>`<button class="${AF.t===k?'on':''}" onclick="AF.t='${k}';actList()">${l}<i>${k==='all'?B.length:B.filter(a=>actKind(a)===k).length}</i></button>`).join('');
  let last='',h='';L.forEach(a=>{const d=day(a.at);if(d!==last){last=d;h+=`<div class="axd">${esc(d)}</div>`}const k=AK[actKind(a)],w=actWho(a),em=w.nm;
-  h+=`<div class="axi" style="--k:${k[2]}"><div class="axic" style="background:${k[1]};color:${k[2]}">${k[0]}</div><div class="axb"><div class="axt"><b>${esc(a.action)}</b>${a.target?`<span class="axg">${esc(a.target)}</span>`:''}</div>${a.detail?`<div class="axdt">${esc(a.detail)}</div>`:''}<div class="axw" title="${esc(w.em)}"><span class="axav">${esc(em[0].toUpperCase())}</span>${esc(em)}</div></div><time class="axtm">${new Date(a.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</time><div class="axa">${isAdm()&&a._u&&a._u.length?`<button class="axu" title="Restore what was changed by this entry" onclick="actUndo('${a.id}')">${a.action==='Undo'?'↷ Redo':'↶ Undo'}</button>`:''}${isAdm()?`<button class="axx" title="Delete this entry" onclick="actDel('${a.id}')">✕</button>`:''}</div></div>`});
+  h+=`<div class="axi" style="--k:${k[2]}"><div class="axic" style="background:${k[1]};color:${k[2]}">${k[0]}</div><div class="axb"><div class="axt"><b>${esc(a.action)}</b>${a.target?`<span class="axg">${esc(a.target)}</span>`:''}</div>${a.detail?`<div class="axdt">${esc(a.detail)}</div>`:''}<div class="axw" title="${esc(w.em)}"><span class="axav">${esc(em[0].toUpperCase())}</span>${esc(em)}</div></div><time class="axtm">${new Date(a.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</time><div class="axa">${isAdm()&&a.action==='Deleted attendance'&&!(a._u&&a._u.length)?`<button class="axu" title="Restore from a copy kept on this device" onclick="actRestoreAt('${a.id}')">↶ Restore</button>`:''}${isAdm()&&a._u&&a._u.length?`<button class="axu" title="Restore what was changed by this entry" onclick="actUndo('${a.id}')">${a.action==='Undo'?'↷ Redo':a.action==='Deleted attendance'?'↶ Restore':'↶ Undo'}</button>`:''}${isAdm()?`<button class="axx" title="Delete this entry" onclick="actDel('${a.id}')">✕</button>`:''}</div></div>`});
  $('actlist').innerHTML=h||'<p class="empty">No matching activity.</p>';$('actn').textContent=L.length+' of '+ACT.length+' shown'}
 
 // ===== ADMIN: BACKUP & RESTORE =====
@@ -11477,11 +11478,22 @@ let T=0,DIRTY=false,PUSHING=false,SNAP={};
 const ATD=window.ATD={};const sj=o=>JSON.stringify(o);
 try{const o=JSON.parse(localStorage.getItem('hrd_att')||'{}');if(o&&typeof o==='object')Object.assign(ATD,o)}catch(e){}
 const cache=()=>{try{localStorage.setItem('hrd_att',sj(ATD))}catch(e){}};
+window.atReload=()=>load();
+window.atDevRestore=async detail=>{if(!isAdm())return;const c=[];
+ const add=(k,d)=>{if(k&&d&&Array.isArray(d.emps)&&d.dept+' — '+lab(d.from,d.to)===detail)c.push([k,d])};
+ try{Object.entries(JSON.parse(localStorage.getItem('hrd_att_gone')||'{}')).forEach(([k,d])=>add(k,d))}catch(e){}
+ try{Object.entries(JSON.parse(localStorage.getItem('hrd_att')||'{}')).forEach(([k,d])=>add(k,d))}catch(e){}
+ Object.keys(localStorage).filter(k=>k.startsWith('hrd_draft_att|')).forEach(k=>{try{add(k.slice(14),JSON.parse(localStorage.getItem(k)).w)}catch(e){}});
+ if(!c.length)return alert('No copy of “'+detail+'” was found on this device.\n\nTry Restore on another PC or phone that opened this attendance before it was deleted.');
+ const [k,d]=c[0];
+ if(!confirm('A copy of “'+detail+'” was found on this device ('+d.emps.length+' employees). It may not include the last changes. Restore it?'))return;
+ try{await api('/rest/v1/hrd_attendance',{method:'POST',headers:{Prefer:'return=minimal'},body:sj({name:k,data:d,updated_at:nowISO()})});await load();logAct('Restored attendance','Attendance',detail);toast('Attendance restored ✔')}catch(e){alert('Could not restore (it may already exist): '+e.message)}};
 async function load(){if(!SES.tok)return;
  try{const rows=await api('/rest/v1/hrd_attendance?select=name,data');if(!Array.isArray(rows))throw new Error('bad response');
   const R={};rows.forEach(r=>{if(r&&r.name&&r.data&&Array.isArray(r.data.emps))R[r.name]=r.data});
   let dirty=false;try{dirty=localStorage.getItem('hrd_att_dirty')==='1'}catch(e){}
-  const keep=dirty?Object.assign({},ATD):{};Object.keys(ATD).forEach(k=>delete ATD[k]);Object.assign(ATD,R);if(dirty)Object.assign(ATD,keep);
+  const keep=dirty?Object.assign({},ATD):{};
+  if(!dirty)try{const g=JSON.parse(localStorage.getItem('hrd_att_gone')||'{}'),x=Object.keys(ATD).filter(k=>!(k in R));if(x.length){x.forEach(k=>{g[k]=ATD[k]});Object.keys(g).slice(0,-10).forEach(k=>delete g[k]);localStorage.setItem('hrd_att_gone',sj(g))}}catch(e){}Object.keys(ATD).forEach(k=>delete ATD[k]);Object.assign(ATD,R);if(dirty)Object.assign(ATD,keep);
   SNAP=Object.fromEntries(Object.keys(R).map(k=>[k,sj(R[k])]));cache();if(dirty)await push();try{rvNav()}catch(e){}}
  catch(e){if(navigator.onLine===false||/failed to fetch|networkerror|load failed|took too long|network request failed/i.test(String(e&&e.message||'')))toast('📴 No internet — Attendance is showing the copy saved on this device. It refreshes by itself when the internet is back.');else toast('Attendance could not load from Supabase ('+(e.message||'error')+'). Run the attendance SQL, then reload. Showing the copy saved on this device.')}}
 async function push(){const up=Object.keys(ATD).filter(k=>sj(ATD[k])!==SNAP[k]),del=Object.keys(SNAP).filter(k=>!(k in ATD));
