@@ -17401,8 +17401,8 @@ function mb13Rows(y){y=String(y);if(!Array.isArray(M13H))return[];const rec=M13H
 function mb13Add(M,F){const c=mb13Cfg();if(!c)return;const to=String(c.cut.split('|')[1]||''),m=to.slice(0,7);if(!/^\d{4}-\d\d$/.test(m)||(F&&!F.includes(m)))return;
  mb13Rows(c.y).forEach(x=>{const G=M[m]=M[m]||{},g=G[x.a]=G[x.a]||{a:x.a,h:'',names:new Set(),t:0,L:[]};if(x.o&&!g.h)g.h=x.o;g.names.add(x.name);g.t=r2(g.t+x.n);g.L.push({name:x.name,f:x.dept+' \u00B7 13th Month '+c.y,from:'',to:to,n:x.n,m13:1})})}
 function mb13Ui(){if(M13OK===false)return'';const c=mb13Cfg()||{y:'',cut:''},Y=[...new Set((Array.isArray(M13H)?M13H:[]).map(r=>String(r.year)))].sort().reverse(),P=[...new Set([...mbRuns().map(p=>p.data.from+'|'+p.data.to),...(c.cut?[c.cut]:[])])].sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1]));
- return`<label class="mb-13">13th Month net pay: <select id="mb13c" aria-label="Cutoff that includes the 13th Month net pay" onchange="mb13Set()"><option value="">Not included</option>${P.map(k=>`<option value="${esc(k)}" ${k===c.cut?'selected':''}>${esc(k.replace('|',' to '))}</option>`).join('')}</select><select id="mb13y" aria-label="13th Month year" onchange="mb13Set(1)">${Y.length?Y.map(y=>`<option ${y===c.y?'selected':''}>${esc(y)}</option>`).join(''):'<option value="">no saved 13th Month</option>'}</select></label>`}
-function mb13Set(yr){const cut=($('mb13c')||{}).value||'';let y=($('mb13y')||{}).value||'';
+ return`<label class="mb-13">13th Month net pay: <select id="mb13c" ${mbRole()?'':'disabled'} aria-label="Cutoff that includes the 13th Month net pay" onchange="mb13Set()"><option value="">Not included</option>${P.map(k=>`<option value="${esc(k)}" ${k===c.cut?'selected':''}>${esc(k.replace('|',' to '))}</option>`).join('')}</select><select id="mb13y" ${mbRole()?'':'disabled'} aria-label="13th Month year" onchange="mb13Set(1)">${Y.length?Y.map(y=>`<option ${y===c.y?'selected':''}>${esc(y)}</option>`).join(''):'<option value="">no saved 13th Month</option>'}</select></label>`}
+function mb13Set(yr){if(!mbRole()){toast('View only: you cannot change this.');return mbDraw()}const cut=($('mb13c')||{}).value||'';let y=($('mb13y')||{}).value||'';
  if(!yr&&cut){const yy=cut.split('|')[1].slice(0,4);if([...document.querySelectorAll('#mb13y option')].some(o=>(o.value||o.textContent)===yy))y=yy}
  if(cut&&!y)return toast('No saved 13th Month Pay yet. Save it first on the 13th Month Pay page.');
  if(cut)PDS._mb13={y:y,cut:cut};else delete PDS._mb13;
@@ -17418,7 +17418,7 @@ async function mbOpen(){if(!can('pay')&&!mbRole())return toast('You do not have 
  try{mbBuild()}catch(e){console.error('[MBTC build]',e);o.remove();return toast('The saved payrolls loaded, but one could not be read: '+String((e&&e.message)||e))}
  const K=Object.keys(MB.M).sort().reverse(),now=new Date().toLocaleDateString('en-CA').slice(0,7);MB.m=K.includes(now)?now:K[0]||now;MB.all=false;MB.tier=0;MB.q='';MB.cf=MB.ct='';mbDraw()}
 /* ===== MBTC manual amounts: one settings row per entry (_mbx_<id>), so two users adding at once do not overwrite each other ===== */
-const mbxCan=()=>can('pay');
+const mbxCan=()=>mbRole(); /* add / edit: Creator, HR Head, Payroll Master only; Admin is view only */
 const mbxList=()=>Object.keys(PDS||{}).filter(k=>k.startsWith('_mbx_')&&PDS[k]&&PDS[k].a).map(k=>({...PDS[k],id:k}));
 function mbxAdd(M,F){mbxList().forEach(e=>{const m=String(e.d).slice(0,7);if(F&&!F.includes(m))return;const G=M[m]=M[m]||{},g=G[e.a]=G[e.a]||{a:e.a,h:'',names:new Set(),t:0,L:[]};
  if(!g.h&&!g.names.size)g.h=e.h||'';g.t=r2(g.t+e.n);g.L.push({man:e.id,name:e.label,f:'Added manually',from:'',to:e.d,n:e.n,by:e.by})})}
@@ -17443,7 +17443,7 @@ function mbxOpen(acct){if(!mbxCan())return toast('You do not have permission to 
  <div class="mbx-bt"><button type="button" onclick="mbxClose()">Cancel</button><button type="button" id="mbxS" class="mbx-go" onclick="mbxSave()">Add amount</button></div></div>`;
  document.body.appendChild(d);if(acct){$('mbxA').value=acct;mbxWho();$('mbxN').focus()}else $('mbxA').focus()}
 function mbxWho(){const h=$('mbxH'),n=mbxAccounts()[$('mbxA').value.trim()]||'';h.value=n;h.readOnly=!!n}
-async function mbxSave(){const a=$('mbxA').value.trim(),h=$('mbxH').value.trim(),n=r2(Number($('mbxN').value)),label=$('mbxD').value.trim(),date=$('mbxDt').value,err=t=>{$('mbxE').textContent=t};
+async function mbxSave(){if(!mbxCan())return toast('View only.');const a=$('mbxA').value.trim(),h=$('mbxH').value.trim(),n=r2(Number($('mbxN').value)),label=$('mbxD').value.trim(),date=$('mbxDt').value,err=t=>{$('mbxE').textContent=t};
  if(!/^\d[\d\s-]{5,}$/.test(a))return err('Enter a valid account number.');
  if(!h)return err('Enter the account name.');
  if(!(n>0))return err('Enter an amount greater than zero.');
