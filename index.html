@@ -2720,7 +2720,7 @@ async function submit(){
 
 // ===== ACTIVITY LOG / NOTIFICATIONS =====
 const ASQL='create table if not exists public.hrd_activity(\n  id uuid primary key default gen_random_uuid(),\n  at timestamptz not null default now(),\n  actor text not null,\n  action text not null,\n  target text,\n  detail text);\nalter table public.hrd_activity enable row level security;\ncreate policy "log own actions" on public.hrd_activity for insert to authenticated\n  with check (actor = (auth.jwt()->>\'email\'));\ncreate policy "admin reads" on public.hrd_activity for select to authenticated\n  using ((auth.jwt()->\'app_metadata\'->>\'role\')=\'admin\');\ncreate policy "admin deletes" on public.hrd_activity for delete to authenticated\n  using ((auth.jwt()->\'app_metadata\'->>\'role\')=\'admin\');\nalter table public.hrd_employees\n  add column if not exists updated_by text,\n  add column if not exists updated_at timestamptz;';
-let ACT=[],ACTM=[],actOn=true,actPrev=0,PG='';
+let ACTD=[],ACT=[],ACTM=[],actOn=true,actPrev=0,PG='';
 const LSK=()=>'hrd_act_seen_'+(ME.email||'');
 const actSeen=()=>{try{return localStorage[LSK()]||''}catch{return''}};
 const setSeen=v=>{try{localStorage[LSK()]=v}catch{}};
@@ -2776,7 +2776,7 @@ async function undoPre(method,path,o){const m=String(path).match(/^\/rest\/v1\/(
  return null}
 function undoPost(UR,j){try{let rec=UR;if(UR.op==='ins'){if(!Array.isArray(j)||!j.length||!j.every(x=>x&&x.id!=null))return;rec={op:'ins',t:UR.t,pk:'id',ids:j.map(x=>x.id)}}const s=JSON.stringify(rec);if(s.length>(UR.t==='hrd_attendance'?3e6:4e5))return;api('/rest/v1/hrd_activity',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({actor:actActor(),action:'__undo__',target:rec.t,detail:s}),_noUndo:true}).catch(()=>{})}catch(e){}}
 function actAttach(){ACT.forEach(a=>{a._u=[]});UNDOR.slice().sort((x,y)=>String(x.at).localeCompare(String(y.at))).forEach(u=>{const ut=+new Date(u.at);let best=null,bd=30001;ACT.forEach(a=>{if(a.actor!==u.actor)return;const d=Math.abs(+new Date(a.at)-ut);if(d<bd){bd=d;best=a}});if(best)best._u.push(u)})}
-async function actRestoreAt(id){if(!isAdm())return;const a=ACT.find(x=>x.id===id);if(a&&window.atDevRestore)await window.atDevRestore(a.detail)}
+async function actRestoreAt(id){const a=[...ACT,...ACTM,...ACTD].find(x=>x.id===id);if(a&&window.atDevRestore)await window.atDevRestore(a.detail)}
 async function actUndo(id){if(!isAdm())return;const a=ACT.find(x=>x.id===id);if(!a||!a._u||!a._u.length)return toast('Nothing to undo for this entry.');
  const P=[];a._u.forEach(u=>{try{P.push({u,r:JSON.parse(u.detail)})}catch(e){}});if(!P.length)return toast('The undo data of this entry is damaged.');
  const redo=a.action==='Undo',sm=P.map(({r})=>'• '+(UTB[r.t]||r.t)+': '+(r.op==='patch'?r.rows.length+' record(s) changed back'+(r.keys?' ('+r.keys.filter(k=>!/^updated_/.test(k)).slice(0,6).join(', ')+')':''):r.op==='del'?r.rows.length+' deleted record(s) brought back':r.op==='ups'?r.names.length+' setting(s) changed back':(r.ids||[]).length+' added record(s) removed')).join('\n');
@@ -2806,7 +2806,11 @@ async function actPoll(){try{ACT=await api('/rest/v1/hrd_activity?select=*&order
  $('b5').textContent=n||'';if(n>actPrev){toast('🔔 '+(n-actPrev)+' new activity — see Activity');ping()}actPrev=n;
  if(PG==='act')drawAct()}
 /* Dashboard "Recent activity": Admin sees everyone's activity (ACT); every other user sees ONLY their own. Needs the "own act read" policy (see USQL). */
-async function actMine(){const em=String(ME.email||'').trim().toLowerCase();if(!em){ACTM=[];return}
+/* deleted attendance of the departments this user handles (none ticked = all), whoever deleted it */
+const actOwn=a=>String(actWho(a).em||'').toLowerCase()===String(ME.email||'').toLowerCase();
+const delMine=a=>!!a&&a.action==='Deleted attendance'&&(isAdm()||actOwn(a));
+async function actDeleted(){try{const cut=new Date(Date.now()-7*864e5).toISOString(),r=await api('/rest/v1/hrd_activity?select=*&action=eq.Deleted%20attendance&order=at.desc&limit=50&at=gte.'+encodeURIComponent(cut));ACTD=(Array.isArray(r)?r:[]).filter(delMine)}catch(e){ACTD=[]}}
+async function actMine(){await actDeleted();const em=String(ME.email||'').trim().toLowerCase();if(!em){ACTM=[];return}
  try{const cut=new Date(Date.now()-7*864e5).toISOString(),f=encodeURIComponent('actor.ilike."'+em+'",actor.ilike."*<'+em+'>"');
   const r=await api('/rest/v1/hrd_activity?select=*&order=at.desc&limit=300&at=gte.'+encodeURIComponent(cut)+'&or=('+f+')');
   ACTM=(Array.isArray(r)?r:[]).filter(a=>a&&a.action!=='__undo__'&&actKind(a)!=='acc'&&String(actWho(a).em||'').toLowerCase()===em)}catch(e){ACTM=[]}}
@@ -2826,11 +2830,11 @@ async function actDel(id){if(!isAdm())return;if(!confirm('Delete this activity e
 async function actClear(){if(!isAdm())return;if(!ACT.length)return toast('No history to clear.');
  if(!confirm('Clear ALL activity history ('+ACT.length+' entries)?\nThis cannot be undone, and the Undo data of every entry is removed too.'))return;
  try{const j=await api('/rest/v1/hrd_activity?id=not.is.null',{method:'DELETE',headers:{Prefer:'return=representation'}});if(!j||!j.length)return toast('Not cleared — admins only.');ACT=[];actList();logAct('Cleared activity history','Activity',j.length+' entries removed');toast('History cleared ✔');setTimeout(actPoll,600)}catch(x){alert('Could not clear: '+x.message)}}
-function actList(){const q=AF.q.toLowerCase(),inq=a=>!q||[a.action,a.target,a.detail,a.actor,actWho(a).nm].join(' ').toLowerCase().includes(q),B=ACT.filter(inq),L=B.filter(a=>AF.t==='all'||actKind(a)===AF.t),T0d=new Date();T0d.setHours(0,0,0,0);
+function actList(){const q=AF.q.toLowerCase(),inq=a=>!q||[a.action,a.target,a.detail,a.actor,actWho(a).nm].join(' ').toLowerCase().includes(q),B=ACT.filter(a=>(!MYA||MYA.role!=='staff'||isAdm()||actOwn(a))&&inq(a)),L=B.filter(a=>AF.t==='all'||actKind(a)===AF.t),T0d=new Date();T0d.setHours(0,0,0,0);
  const day=d=>{const x=new Date(d),z=new Date(x);z.setHours(0,0,0,0);const df=Math.round((T0d-z)/864e5);return df===0?'Today':df===1?'Yesterday':x.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})};
  $('acttabs').innerHTML=[['all','All']].concat(Object.entries(AK).filter(([k])=>k!=='acc'||isAdm()).map(([k,v])=>[k,v[3]])).map(([k,l])=>`<button class="${AF.t===k?'on':''}" onclick="AF.t='${k}';actList()">${l}<i>${k==='all'?B.length:B.filter(a=>actKind(a)===k).length}</i></button>`).join('');
  let last='',h='';L.forEach(a=>{const d=day(a.at);if(d!==last){last=d;h+=`<div class="axd">${esc(d)}</div>`}const k=AK[actKind(a)],w=actWho(a),em=w.nm;
-  h+=`<div class="axi" style="--k:${k[2]}"><div class="axic" style="background:${k[1]};color:${k[2]}">${k[0]}</div><div class="axb"><div class="axt"><b>${esc(a.action)}</b>${a.target?`<span class="axg">${esc(a.target)}</span>`:''}</div>${a.detail?`<div class="axdt">${esc(a.detail)}</div>`:''}<div class="axw" title="${esc(w.em)}"><span class="axav">${esc(em[0].toUpperCase())}</span>${esc(em)}</div></div><time class="axtm">${new Date(a.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</time><div class="axa">${isAdm()&&a.action==='Deleted attendance'&&!(a._u&&a._u.length)?`<button class="axu" title="Restore from a copy kept on this device" onclick="actRestoreAt('${a.id}')">↶ Restore</button>`:''}${isAdm()&&a._u&&a._u.length?`<button class="axu" title="Restore what was changed by this entry" onclick="actUndo('${a.id}')">${a.action==='Undo'?'↷ Redo':a.action==='Deleted attendance'?'↶ Restore':'↶ Undo'}</button>`:''}${isAdm()?`<button class="axx" title="Delete this entry" onclick="actDel('${a.id}')">✕</button>`:''}</div></div>`});
+  h+=`<div class="axi" style="--k:${k[2]}"><div class="axic" style="background:${k[1]};color:${k[2]}">${k[0]}</div><div class="axb"><div class="axt"><b>${esc(a.action)}</b>${a.target?`<span class="axg">${esc(a.target)}</span>`:''}</div>${a.detail?`<div class="axdt">${esc(a.detail)}</div>`:''}<div class="axw" title="${esc(w.em)}"><span class="axav">${esc(em[0].toUpperCase())}</span>${esc(em)}</div></div><time class="axtm">${new Date(a.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</time><div class="axa">${a.action==='Deleted attendance'&&(isAdm()?!(a._u&&a._u.length):delMine(a))?`<button class="axu" title="Restore from a copy kept on this device" onclick="actRestoreAt('${a.id}')">↶ Restore</button>`:''}${isAdm()&&a._u&&a._u.length?`<button class="axu" title="Restore what was changed by this entry" onclick="actUndo('${a.id}')">${a.action==='Undo'?'↷ Redo':a.action==='Deleted attendance'?'↶ Restore':'↶ Undo'}</button>`:''}${isAdm()?`<button class="axx" title="Delete this entry" onclick="actDel('${a.id}')">✕</button>`:''}</div></div>`});
  $('actlist').innerHTML=h||'<p class="empty">No matching activity.</p>';$('actn').textContent=L.length+' of '+ACT.length+' shown'}
 
 // ===== ADMIN: BACKUP & RESTORE =====
@@ -3303,7 +3307,7 @@ ${vA>0?tl(can('pay')&&!!NA,'al al-r',"dTog('atm')",HI.inc,'No ATM account',vA,'l
  if(ce){const g=(t,l)=>{const a=A.filter(x=>x.t===t);return a.length?`<div style="margin-bottom:12px"><b>${l}</b> <small>(${a.length})</small><br>${a.map(x=>`<span class="pn" style="cursor:pointer;margin:4px 6px 0 0;${x.od?'background:#fbe9e6;color:#a3302a;':''}" onclick="ntf(${x.i},'${x.t}')">${esc(x.e.name)} — ${x.m}</span>`).join('')}</div>`:''};
   nb+=g('d','⚠️ Duplicate name and surname')+g('r','📅 Probationary ending soon (30 days)')}
 if(DB.ntf)h+=`<div class="panel dp" id="ntfp"><h3>Notifications</h3>${nb||'<p class="empty" style="padding:6px 0">No new notifications ✅</p>'}</div>`;
- const RACT=isAdm()?ACT:ACTM;if(RACT.length)h+=`<div class="panel dp ra-panel"><div class="rh"><h3>Recent activity${isAdm()?'':' <small style="font-weight:400;color:var(--mu);font-size:14px">(yours only)</small>'}</h3>${can('act')?'<a tabindex="0" onclick="go(\'act\')">View all &rarr;</a>':''}</div>${RACT.slice(0,6).map(a=>{const w=actWho(a).nm||'?',k=actKind(a),t=new Date(a.at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});return `<div class="ra k-${k}"><span class="rav">${esc(String(w).trim().charAt(0).toUpperCase())}</span><div class="rt"><div class="rl"><b>${esc(w)}</b><span class="rk">${esc(a.action)}</span></div>${a.target||a.detail?`<div class="rd">${esc(a.target||'')}${a.detail?(a.target?' &mdash; ':'')+esc(a.detail):''}</div>`:''}</div><time>${esc(t)}</time></div>`}).join('')}</div>`;
+ const RACT=isAdm()?ACT:ACTM;if(RACT.length||ACTD.length)h+=`<div class="panel dp ra-panel"><div class="rh"><h3>Recent activity${isAdm()?'':' <small style="font-weight:400;color:var(--mu);font-size:14px">(yours only)</small>'}</h3>${can('act')?'<a tabindex="0" onclick="go(\'act\')">View all &rarr;</a>':''}</div>${(isAdm()?RACT.filter(delMine):ACTD).slice(0,5).map(a=>`<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 8px"><span>Deleted attendance: <b>${esc(a.detail||'')}</b> · ${esc(actWho(a).nm||'?')}</span><button class="btn o sm" onclick="actRestoreAt('${a.id}')">↶ Restore</button></div>`).join('')}${RACT.slice(0,6).map(a=>{const w=actWho(a).nm||'?',k=actKind(a),t=new Date(a.at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});return `<div class="ra k-${k}"><span class="rav">${esc(String(w).trim().charAt(0).toUpperCase())}</span><div class="rt"><div class="rl"><b>${esc(w)}</b><span class="rk">${esc(a.action)}</span></div>${a.target||a.detail?`<div class="rd">${esc(a.target||'')}${a.detail?(a.target?' &mdash; ':'')+esc(a.detail):''}</div>`:''}</div><time>${esc(t)}</time></div>`}).join('')}</div>`;
  $('main').innerHTML=h}
 // ===== 201 FILES (ADMIN ONLY) =====
 let EV='list',E=[],ei=null,ef={d:'all',s:'name',q:'',f:'all'};
@@ -8147,7 +8151,7 @@ let MYA=null,ACC=false,UL=null;
 /* Admin (role 'staff'): Payroll is view only, and only for the departments ticked for them */
 const pxStaff=()=>!SUPER&&!!MYA&&MYA.role==='staff'&&!(MYA.pages||[]).includes('pay'); /* Payroll ticked by the Creator = keep that access */
 const pxView=()=>pxStaff()&&!!MYA.active&&(MYA.pages||[]).some(x=>String(x).indexOf('attd:')===0);
-const can0=k=>SUPER||(MYA&&MYA.active&&(MYA.role==='admin'||(k!=='usr'&&(MYA.pages||[]).includes(k))||((MYA.role==='hr'||MYA.role==='payroll')&&(k==='att'||k==='psm'||k==='m13'||k==='addc'||k==='mg'||k==='pay'||k==='emp'||k==='req'))))||(!MYA&&k==='req');const can=k=>k==='prp'?(can0('prp')||can0('prpm')||can0('prpu')):k==='pay'?pxStaff()?pxView():(can0('pay')||!!(MYA&&MYA.active&&(MYA.role==='hr'||MYA.role==='payroll'))):k==='psm'?(can0('psm')||(can0('pay')&&pxCan('slip'))):k==='mg'?(can0('mg')||(!pxStaff()&&can0('pay')&&pxCan('open')&&(!MYA||MYA.role!=='staff'||!(MYA.pages||[]).some(x=>String(x).indexOf('payx:')===0)||MYA.pages.includes('payx:open')))):k==='ben'?can0('emp'):can0(k);
+const can0=k=>SUPER||(MYA&&MYA.active&&(MYA.role==='admin'||(k!=='usr'&&(MYA.pages||[]).includes(k))||((MYA.role==='hr'||MYA.role==='payroll')&&(k==='att'||k==='psm'||k==='m13'||k==='addc'||k==='mg'||k==='pay'||k==='emp'||k==='req'))))||(!MYA&&k==='req');const can=k=>k==='act'&&!!MYA&&MYA.active&&MYA.role==='staff'?true:k==='prp'?(can0('prp')||can0('prpm')||can0('prpu')):k==='pay'?pxStaff()?pxView():(can0('pay')||!!(MYA&&MYA.active&&(MYA.role==='hr'||MYA.role==='payroll'))):k==='psm'?(can0('psm')||(can0('pay')&&pxCan('slip'))):k==='mg'?(can0('mg')||(!pxStaff()&&can0('pay')&&pxCan('open')&&(!MYA||MYA.role!=='staff'||!(MYA.pages||[]).some(x=>String(x).indexOf('payx:')===0)||MYA.pages.includes('payx:open')))):k==='ben'?can0('emp'):can0(k);
 /* ===== Payroll sub-permissions (stored in hrd_access.pages as 'payx:<key>'). None ticked = everything in Payroll (so existing users keep their access). Admin and HR are never restricted. ===== */
 const PXS=[['open','Open the payroll form (amounts &amp; totals)'],['slip','Payslips (view / print / export / email)'],['atm','ATM Accounts'],['hist','Payroll History list only (no opening or payslips)'],['exp','Print &amp; Export payroll (Excel, signature sheet)'],['edit','Edit payroll (New, Save, Delete, unlock, settings)']];
 const pxSet=()=>{if(pxStaff())return['open','slip'];if(SUPER||!MYA||MYA.role==='admin'||MYA.role==='hr'||MYA.role==='payroll')return null;const a=(MYA.pages||[]).filter(x=>String(x).indexOf('payx:')===0).map(x=>String(x).slice(5));if(!a.length)return null;/* Admin with Payroll can always open (view) the payroll of their departments */if(!a.includes('open'))a.push('open');return a};
@@ -11479,13 +11483,15 @@ const ATD=window.ATD={};const sj=o=>JSON.stringify(o);
 try{const o=JSON.parse(localStorage.getItem('hrd_att')||'{}');if(o&&typeof o==='object')Object.assign(ATD,o)}catch(e){}
 const cache=()=>{try{localStorage.setItem('hrd_att',sj(ATD))}catch(e){}};
 window.atReload=()=>load();
-window.atDevRestore=async detail=>{if(!isAdm())return;const c=[];
+window.atDevRestore=async detail=>{const c=[];
  const add=(k,d)=>{if(k&&d&&Array.isArray(d.emps)&&d.dept+' — '+lab(d.from,d.to)===detail)c.push([k,d])};
+ try{const r=await api('/rest/v1/hrd_activity?select=detail&action=eq.__undo__&target=eq.hrd_attendance&order=at.desc&limit=50');(r||[]).forEach(u=>{try{JSON.parse(u.detail).rows.forEach(x=>add(x.name,x.data))}catch(e){}})}catch(e){}
  try{Object.entries(JSON.parse(localStorage.getItem('hrd_att_gone')||'{}')).forEach(([k,d])=>add(k,d))}catch(e){}
  try{Object.entries(JSON.parse(localStorage.getItem('hrd_att')||'{}')).forEach(([k,d])=>add(k,d))}catch(e){}
  Object.keys(localStorage).filter(k=>k.startsWith('hrd_draft_att|')).forEach(k=>{try{add(k.slice(14),JSON.parse(localStorage.getItem(k)).w)}catch(e){}});
  if(!c.length)return alert('No copy of “'+detail+'” was found on this device.\n\nTry Restore on another PC or phone that opened this attendance before it was deleted.');
  const [k,d]=c[0];
+ if(!isAdm()&&!okD(d.dept))return alert('You do not have access to the '+d.dept+' attendance.');
  if(!confirm('A copy of “'+detail+'” was found on this device ('+d.emps.length+' employees). It may not include the last changes. Restore it?'))return;
  try{await api('/rest/v1/hrd_attendance',{method:'POST',headers:{Prefer:'return=minimal'},body:sj({name:k,data:d,updated_at:nowISO()})});await load();logAct('Restored attendance','Attendance',detail);toast('Attendance restored ✔')}catch(e){alert('Could not restore (it may already exist): '+e.message)}};
 async function load(){if(!SES.tok)return;
@@ -17877,5 +17883,10 @@ async function saOpen(id){if(!saCan())return pxNo();const p=(PH||[]).find(q=>Str
 #main table.hl tr.cutdv b{font:600 18px 'Playfair Display',Georgia,serif;color:var(--h);white-space:nowrap}
 #main table.hl tr.cutdv span{font-size:12px;color:var(--mu);border:1px solid var(--ln2);border-radius:99px;padding:3px 11px;white-space:nowrap}
 @media(max-width:600px){#main table.hl tr.cutdv div{flex-wrap:wrap;gap:8px}#main table.hl tr.cutdv div::before,#main table.hl tr.cutdv div::after{display:none}}
+</style>
+<style>/* bigger chat typing box */
+:has(>#cin){flex-wrap:wrap!important}
+#cin{order:-1;flex:1 0 100%!important;width:100%!important;box-sizing:border-box;min-height:72px!important;max-height:180px!important;font-size:15px!important;line-height:1.4!important;field-sizing:content;overflow-y:auto!important;border-radius:16px!important;padding:10px 14px!important}
+:has(>#cin)>button:last-child{margin-left:auto}
 </style>
 </body></html>
