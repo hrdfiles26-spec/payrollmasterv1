@@ -18125,4 +18125,15 @@ function vblUse(id,c){const s=STF.find(x=>String(x.id)===id);if(!s)return;PP.ope
 #svcov .ft{padding:14px 24px 18px;border-top:1px solid #8883}
 #svcov .ft .ac{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
 </style>
+<script id="creatorOnline">
+/* users and admins see whether the Creator is online (hidden from the Creator) */
+(function(){const el=document.createElement('div');el.id='crpill';el.className='no-print';el.setAttribute('role','status');
+el.style.cssText='position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:900;display:none;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:var(--sf,#fff);border:1px solid #c9a44c88;box-shadow:0 8px 24px #0003;font-size:12.5px;font-weight:600;pointer-events:none';
+function draw(){try{
+ if(!SES||!SES.tok||!ME||!ME.sub||!presReady||roleLbl()==='Creator'){el.style.display='none';return}
+ let st='';Object.entries(PRES).forEach(([k,v])=>{const ms=v.metas||[],m=ms[ms.length-1]||{};if(k!==ME.sub&&(m.rk==='admin'||RMAP[k]==='admin'))st=m.st==='busy'?'busy':'online'});
+ const h='<span style="width:9px;height:9px;border-radius:50%;background:'+(st==='busy'?'#d9962b':st?'#22a35a':'#9aa3b2')+'"></span>Creator is '+(st||'offline');
+ if(el.innerHTML!==h)el.innerHTML=h;el.style.display='flex'}catch(e){el.style.display='none'}}
+document.body.appendChild(el);setInterval(draw,2000);draw()})();
+</script>
 </body></html>
