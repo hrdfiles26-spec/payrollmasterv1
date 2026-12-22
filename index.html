@@ -177,7 +177,7 @@ input.pi.pdp{color:#7a1f8a;font-weight:700;font-size:15px;width:260px;text-align
 .gh:before{content:'';width:4px;height:20px;border-radius:2px;background:var(--au)}
 .gh i{font-style:normal;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;font-weight:600;background:#f6efdc;color:#8a6a1c;border:1px solid #ead9a8;border-radius:999px;padding:2px 11px}
 .erow{display:flex;align-items:center;gap:16px;padding:14px 24px;border-top:1px solid #eceff5;cursor:pointer;transition:background .15s}
-.erow:first-of-type{border-top:0}
+.erow:first-of-type{border-top:0}html[data-theme=dark] .erow{border-top-color:var(--ln)}
 .erow:hover{background:#f8f9fc}
 .av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif;font-weight:600;font-size:15px;letter-spacing:.5px;color:var(--h);background:linear-gradient(135deg,#f6efdc,#e4ecf8);box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ring,#d3d9e6)}
 .en{flex:1;min-width:0}
@@ -3854,9 +3854,26 @@ async function empXlsxExport(){
  finally{window.EXRUN=0;bx.remove()}}
 
 /* 201 Files: by length of service (oldest to newest), Regular and 1 Year Below on separate sheets */
-function empServiceExport(){
+/* 201 Export by Service: pick the groups first. VetMed + Feedmill share a sheet; BROILER-*, BREEDER-* etc. share one too */
+const svcFam=d=>/^(VETMED|FEEDMILL)$/i.test(d)?'VETMED + FEEDMILL':String(d).split('-')[0].trim();
+const svcOrd=d=>/^VETMED$/i.test(d)?di('FEEDMILL')-.5:di(d);
+function empServicePick(){
+ const dep=e=>nd(e.dept||'No Department'),C={};
+ E.filter(e=>!SEP.includes(e.emp_status)).sort((a,b)=>svcOrd(dep(a))-svcOrd(dep(b))).forEach(e=>{const g=svcFam(dep(e));C[g]=(C[g]||0)+1});
+ const G=Object.keys(C);if(!G.length)return toast('No employees to export.');
+ const cur=ef.d==='all'?null:svcFam(ef.d),o=document.createElement('div');o.id='svcov';
+ const ck=(v,t,x,on)=>`<label><input type="checkbox" ${x} value="${esc(v)}"${on?' checked':''}>${t}</label>`;
+ o.innerHTML=`<div class="bx"><div class="hd"><h3>Export by Service</h3><p>Piliin ang department na isasama sa Excel</p></div>
+ <div class="tl"><button data-a="1">Select all</button><button data-a="0">Clear</button></div>
+ <div class="ls">${G.map(g=>ck(g,`<span>${esc(g)}</span><small>${C[g]}</small>`,'data-g',!cur||g===cur)).join('')}</div>
+ <div class="ft">${ck('1','Include the combined sheet (pangkalahatan)','data-all',true)}<div class="ac"><button class="btn o" data-x>Cancel</button><button class="btn on" data-go>⬇ Export Excel</button></div></div></div>`;
+ o.onclick=ev=>{const t=ev.target;if(t===o||t.hasAttribute('data-x'))return o.remove();
+  if(t.dataset.a!==undefined)o.querySelectorAll('[data-g]').forEach(c=>c.checked=t.dataset.a==='1');
+  if(t.hasAttribute('data-go')){const sel=[...o.querySelectorAll('[data-g]:checked')].map(c=>c.value);if(!sel.length)return toast('Pumili muna ng department.');const all=o.querySelector('[data-all]').checked;o.remove();empServiceExport(sel,all)}};
+ document.body.appendChild(o)}
+function empServiceExport(sel,withAll){
  const t=T0(),cut=new Date(t.getFullYear()-1,t.getMonth(),t.getDate()),dep=e=>nd(e.dept||'No Department');
- const L=E.filter(e=>!SEP.includes(e.emp_status)&&(ef.d==='all'||dep(e)===ef.d));
+ const L=E.filter(e=>!SEP.includes(e.emp_status)&&sel.includes(svcFam(dep(e))));
  if(!L.length)return toast('No employees to export.');
  const below=e=>e.hired?dd(e.hired)>cut:catOf(e)!=='Regular';
  const rem=e=>!e.hired?'No date hired':below(e)?'1 Year Below'+(stage(e)==='Regular'?' · Regular':''):stage(e)==='Regular'?'Regular':lb(catOf(e)==='—'?'No status':catOf(e));
@@ -3865,22 +3882,25 @@ function empServiceExport(){
  const NV='FF12305C',GD='FFB8923A',ln='FFD3D9E6',bd={bl:'thin:'+ln,br:'thin:'+ln,bt:'thin:'+ln,bb:'thin:'+ln};
  const today=new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}),used={};
  const sn=(d,x)=>{const b=String(d).replace(/[\[\]:*?\/\\']/g,' ').trim().slice(0,31-x.length);let n=b+x,i=2;while(used[n.toLowerCase()])n=b.slice(0,28-x.length)+' '+(i++)+x;used[n.toLowerCase()]=1;return n};
- const mk=(name,title,A,withDept)=>{const H=['No.','Date Started','Employee Name','Designation',...(withDept?['Department']:[]),'Length of Service','Remarks'],W=[6,17,36,28,...(withDept?[24]:[]),18,24],n=H.length,S=xgSheet(name);
+ const mk=(name,title,A,withDept,parts)=>{const H=['No.','Date Started','Employee Name','Designation',...(withDept?['Department']:[]),'Length of Service','Remarks'],W=[6,17,36,28,...(withDept?[24]:[]),18,24],n=H.length,S=xgSheet(name);
   S.freeze=4;S.cols=W;S.paper=9;S.orient='landscape';S.fit=1;
   S.put(1,1,n,'Rayanton Farms & Livestock Corp.',{sz:16,b:1,col:NV,fn:'Georgia',h:'left'});S.hts[1]=26;
   S.put(2,1,n,title+' · '+A.length+' employee'+(A.length===1?'':'s')+' · as of '+today,{sz:11,col:'FF66738A',h:'left'});S.hts[2]=18;S.hts[3]=6;
   H.forEach((h,j)=>S.put(4,j+1,j+1,h,{b:1,col:'FFFFFFFF',fill:NV,h:'center',wrap:1,...bd,bb:'medium:'+GD}));S.hts[4]=30;
-  A.forEach((e,k)=>{const r=5+k,z=k%2?'FFF6F8FC':null,R=rem(e);S.hts[r]=22;
+  let r=4;(parts||[['',A]]).forEach(([lab,P])=>{if(lab){r++;S.put(r,1,n,lab+'  ('+P.length+')',{b:1,sz:11,col:'FF7A5A12',fill:'FFF3ECE0',h:'left',...bd,bt:'medium:'+GD});S.hts[r]=24}
+  P.forEach((e,k)=>{r++;const z=k%2?'FFF6F8FC':null,R=rem(e);S.hts[r]=22;
    [k+1,e.hired?fdS(e.hired):'—',e.name,e.position||'',...(withDept?[dep(e)]:[]),svc(e),R].forEach((v,j)=>{const o={...bd,sz:10,fill:z,wrap:1,h:(j===2||j===3||(withDept&&j===4))?'left':'center'};
     if(j===2)o.b=1;if(j===n-1){o.b=1;o.fill=below(e)?'FFFFF3D6':R==='Regular'?'FFE2F4E8':z;o.col=below(e)?'FF8A5A00':R==='Regular'?'FF1E6B3A':'FF66738A'}
-    S.put(r,j+1,j+1,v,o)})});
-  S.af='A4:'+pColL(n)+(4+A.length);return S};
- const ds=[...new Set(L.map(dep))].sort(dsort),one=ds.length===1;
- const sheets=[mk(sn(one?'Combined':'All Departments',''),one?ds[0]+' · All':'All Departments',L,true)];
- ds.forEach(d=>[[' - Regular','Regular',e=>!below(e)],[' - 1Yr Below','1 Year Below',e=>below(e)]].forEach(([x,lab,f])=>{const A=L.filter(e=>dep(e)===d&&f(e));if(A.length)sheets.push(mk(sn(d,x),d+' · '+lab,A,false))}));
+    S.put(r,j+1,j+1,v,o)})})});
+  if(!parts)S.af='A4:'+pColL(n)+(4+A.length);return S};
+ const gs=[...new Set(L.map(e=>svcFam(dep(e))))].sort((a,b)=>svcOrd(dep(L.find(e=>svcFam(dep(e))===a)))-svcOrd(dep(L.find(e=>svcFam(dep(e))===b)))),one=gs.length===1;
+ const sheets=withAll?[mk(sn(one?'Combined':'All Departments',''),one?gs[0]+' · All':'All Selected Departments',L,true)]:[];
+ gs.forEach(g=>{const M=L.filter(e=>svcFam(dep(e))===g),parts=[];
+  [...new Set(M.map(dep))].sort((a,b)=>svcOrd(a)-svcOrd(b)).forEach(d=>[['Regular',e=>!below(e)],['1 Year Below',e=>below(e)]].forEach(([lab,f])=>{const P=M.filter(e=>dep(e)===d&&f(e));if(P.length)parts.push([d+' · '+lab,P])}));
+  sheets.push(mk(sn(g,''),g,M,false,parts))});
  sheets.media=[];
- const a=document.createElement('a');a.href=URL.createObjectURL(xgBuild(sheets));a.download='201-by-Service'+(one?'-'+ds[0].replace(/[^\w-]+/g,'-'):'')+'-'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000);
- try{logAct('Exported 201 by length of service','201 Files',L.length+' employee(s), '+ds.length+' department(s)')}catch(x){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(xgBuild(sheets));a.download='201-by-Service'+(one?'-'+gs[0].replace(/[^\w-]+/g,'-'):'')+'-'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000);
+ try{logAct('Exported 201 by length of service','201 Files',L.length+' employee(s), '+gs.length+' group(s)')}catch(x){}
  toast('Exported ✔ '+L.length+' employees')}
 
 function empNamesExport(){const ks=Object.keys(EXG||{}).sort(dsort);if(!ks.length)return toast('No employees to export.');
@@ -3909,11 +3929,11 @@ function drawE(){EV='list';if(EPEND){EPEND=false;setTimeout(()=>{try{liveSync('h
  /* typing in the search box: only swap the list (and the status counts); the toolbar, banners and search box stay untouched = fast typing / backspace */
  if(TY&&$('elist')&&$('ecat')){$('ecat').innerHTML=CO;$('elist').innerHTML=LH;loadPhotosLazy();return}
  $('main').innerHTML=`<h1>201 Files</h1><p class="sub">Employee records — Creator access only.</p>${BN}
-<div class="tabs tb"><input id="q" class="fi" placeholder="Search name…" value="${esc(ef.q)}" oninput="ef.q=this.value;eqGo()">
+<div class="tabs tb tb201"><input id="q" class="fi" placeholder="Search name…" value="${esc(ef.q)}" oninput="ef.q=this.value;eqGo()">
 <select id="ecat" onchange="ef.f=this.value;drawE()">${CO}</select>
 <select onchange="ef.d=this.value;drawE()"><option value="all">All Departments</option>${depts.map(d=>`<option${ef.d===d?' selected':''}>${esc(d)}</option>`).join('')}</select>
 <select onchange="ef.s=this.value;drawE()">${[['name','Name: A–Z'],['new','Newest hired'],['stage','Status']].map(([v,t])=>`<option value="${v}"${ef.s===v?' selected':''}>${t}</option>`).join('')}</select>
-<button class="btn o" onclick="empXlsxExport()" title="Download ALL 201 details to Excel with photos: one sheet per status (Regular, Returnee, Probationary, End of Contract, Resigned, AWOL ...)">⬇ Export Excel (All)</button><button class="btn o" onclick="empServiceExport()" title="Excel: all departments combined, then Regular and 1 Year Below sheets per department (follows the Department filter)">⬇ Export by Service</button><button class="btn o" onclick="empNamesExport()" title="Download the employee names per department (follows the Status / Department / Search filters on screen)">⬇ Export Names</button><button class="btn on" onclick="formE(null)">+ Add Employee</button></div>
+<span class="xg"><button class="btn o" onclick="empXlsxExport()" title="Download ALL 201 details to Excel with photos: one sheet per status (Regular, Returnee, Probationary, End of Contract, Resigned, AWOL ...)">⬇ Export Excel (All)</button><button class="btn o" onclick="empServicePick()" title="Choose departments: one sheet each, Regular and 1 Year Below separated by dividers">⬇ Export by Service</button><button class="btn o" onclick="empNamesExport()" title="Download the employee names per department (follows the Status / Department / Search filters on screen)">⬇ Export Names</button></span><button class="btn on" onclick="formE(null)">+ Add Employee</button></div>
 <div id="elist">${LH}</div>`;loadPhotosLazy()}
 // ===== Employee fields = columns of fm.xlsx (extra ones are stored as "Label: value" lines in notes) =====
 const XL={rate:'Rate',startsal:'Starting Salary',cutoff:'Cut off',pend:'Probationary End',extst:'Extension Start',ext:'Probation Extension',birth:'Birthdate',civil:'Civil Status',addr:'Address',contact:'Contact No.',emerg:'Emergency Contact Name',emergno:'Emergency Contact No.',email:'Email Address',remarks:'Remarks',rsstat:'Clearance Status',rsground:'Dismissal Grounds',rscash:'Total Cash',rslast:'Last Pay',rsoth:'Others/Tax',rsfh:'FH',rscoop:'Coop & Bond',rsint:'Interest',rsrate:'Interest Rate %',rs13:'13th/AC',rsrem:'Resignation Remarks',rsrel:'Release Remarks',rsvale:'Deduction - Vale',rsrfc:'Deduction - RFC Savings',rsar:'Deduction - A/R',rsdo:'Deduction - Others',rsdon:'Deduction - Others (specify)',hist:'Employment History',xfer:'Transfer History',lastwork:'Last Day of Work'};
@@ -18073,13 +18093,28 @@ return `<tr><td>${esc(s.name)}</td><td>${L.length?line(L[0])+(L.length>1?`<detai
 function vblGo(id,sg){const s=STF.find(x=>String(x.id)===id),el=$('i_'+id+'_bal'),n=r2(Math.abs(pn($('vbla_'+id).value)));if(!s||!el)return;if(!n)return toast('Enter the amount first.');const q=pRow(s);el._raw=q.bal;el.dataset.p=String(q.bfx&&vbCalc(q.bfx,'')===String(pn(q.bal))?q.bfx:(q.bal!=null&&q.bal!==''?q.bal:pVals(s,1).bal||0));el.value=sg+n;vbDone(el,s.id);vbShow(s.id);pDirty();pCalc();vblDraw()}
 function vblUse(id,c){const s=STF.find(x=>String(x.id)===id);if(!s)return;PP.open={...(PP.open||{}),[s.id]:{...((PP.open||{})[s.id]||{}),vale:c}};const q=pRow(s);delete q.bal;delete q.bfx;pDirty();pCalc();vbShow(s.id);vblDraw()}
 </script>
-<style id="lines201">
-/* 201 Files: visible lines between employees and around each department card */
-#main .erow{border-top:1.5px solid #8793ab!important}
-#main .erow:first-of-type{border-top:0!important}
-#main .grp.eg{border:1px solid #8793ab!important}
-#main .grp.eg .gh{border-bottom-color:#8793ab!important}
-html[data-theme=dark] #main .erow,html[data-theme=dark] #main .grp.eg .gh{border-top-color:#46587d!important;border-bottom-color:#46587d!important}
-html[data-theme=dark] #main .grp.eg{border-color:#46587d!important}
+<style id="ui201">
+/* 201 Files toolbar + Export by Service window */
+#main .tb201{background:var(--sf,#fff);border:1px solid #e6eaf2;border-radius:18px;padding:12px;gap:10px;align-items:center;box-shadow:0 8px 28px #12305c0f}
+#main .tb201 input,#main .tb201 select{height:40px;border-radius:11px;box-shadow:none}
+#main .tb201 .xg{display:inline-flex;border:1px solid #dfe5ee;border-radius:12px;overflow:hidden}
+#main .tb201 .xg .btn{border:0!important;border-radius:0!important;box-shadow:none!important;height:38px;margin:0;font-weight:600}
+#main .tb201 .xg .btn+.btn{border-left:1px solid #dfe5ee!important}
+#main .tb201 .xg .btn:hover{background:#eef6f2!important}
+#main .tb201>.btn.on{margin-left:auto;height:40px;border-radius:12px}
+#svcov{position:fixed;inset:0;z-index:99998;background:#0b1a2e99;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+#svcov .bx{width:min(520px,100%);max-height:88vh;display:flex;flex-direction:column;background:var(--sf,#fff);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px #0007}
+#svcov .hd{padding:20px 24px;background:linear-gradient(135deg,#1d4a34,#2b6b4b);color:#fff;border-bottom:3px solid #c9a44c}
+#svcov .hd h3{margin:0;font:600 21px Georgia,serif;color:#fff}
+#svcov .hd p{margin:4px 0 0;font-size:12.5px;opacity:.8}
+#svcov .tl{display:flex;gap:16px;padding:12px 24px 4px}
+#svcov .tl button{border:0;background:none;padding:0;cursor:pointer;font:600 12.5px inherit;color:var(--g,#245a3e)}
+#svcov .ls{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:10px 24px 16px}
+#svcov label{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #8883;border-radius:12px;cursor:pointer;font-size:13px}
+#svcov label:has(:checked){border-color:#2b6b4b;background:#2b6b4b14}
+#svcov input{width:16px;height:16px;accent-color:#245a3e;flex:none}
+#svcov small{margin-left:auto;padding:1px 9px;border-radius:99px;background:#f6efdc;color:#8a6a1c;font-weight:700;border:1px solid #ead9a8}
+#svcov .ft{padding:14px 24px 18px;border-top:1px solid #8883}
+#svcov .ft .ac{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
 </style>
 </body></html>
