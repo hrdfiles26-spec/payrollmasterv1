@@ -12286,19 +12286,22 @@ window.atRvAll=()=>{const sh=S();if(!sh||!hrx()||noEd())return;const n=rvPend(sh
 const PRE={};
 const rvCap=(sh,e,dt)=>{if(!hrx())return;const k=e.k+'|'+dt;if(PRE[k])return;const c=(sh.d[e.k]||{})[dt]||{};PRE[k]={t:c.t||'',v:c.v==null?'':c.v,u:c.u||'',ts:c.ts||0,rv:c.rv?clone(c.rv):null}};
 function rvAsk(i,dt){const sh=S(),e=sh&&sh.emps[i];if(!e)return;const k=e.k+'|'+dt,p=PRE[k];if(!p)return;
- const c=(sh.d[e.k]||{})[dt]||{},nt=c.t||'',nv=c.v==null?'':c.v;
- if(nt===p.t&&String(nv)===String(p.v)){delete PRE[k];return}
- const had=!!(p.t||p.v!=='');
- if(!had||!p.u||p.u===who()||!(rvNeeds({t:p.t,v:p.v})||rvNeeds({t:nt,v:nv}))){delete PRE[k];return}
- rvDlg(i,dt,p)}
-const RVR=['Wrong leave type (VL / SL)','No leave credits left (no pay)','No filed / approved leave form','Employee was present','Employee was absent'];
+ const c=(sh.d[e.k]||{})[dt]||{},nt=c.t||'',nv=c.v==null?'':c.v,same=x=>nt===(x.t||'')&&String(nv)===String(x.v==null?'':x.v);
+ /* no real change: put back the earlier stamp and HR note */
+ if(same(p)){if(p.u||p.rv){const q=getC(sh,e.k,dt,1);q.u=p.u;q.ts=p.ts;if(p.rv)q.rv=p.rv;upCell(i,dt)}delete PRE[k];return}
+ /* if HR already changed it once, compare with what the Admin first entered */
+ const o=p.rv&&p.rv.s==='chg'&&p.rv.f?p.rv.f:p;
+ if(o!==p&&same(o)){const q=getC(sh,e.k,dt,1);q.u=o.u;delete q.rv;delete PRE[k];upCell(i,dt);return}
+ if(!(o.t||(o.v!==''&&o.v!=null))||!o.u||o.u===who()){delete PRE[k];return}
+ p.o=o;rvDlg(i,dt,p)}
+const RVR=['Wrong leave type (VL / SL)','No leave credits left (no pay)','No filed / approved leave form','Employee was present','Employee was absent','Wrong number of days'];
 function rvDlg(i,dt,p){const sh=S(),e=sh.emps[i],c=(sh.d[e.k]||{})[dt]||{},d=ovl('atrv');d.onclick=null;
- d.innerHTML=`<div class="atbox"><h3 style="margin:0 0 2px">You changed an entry made by staff</h3><div class="sub" style="margin:0;font-size:13px">${esc(e.n)} · ${esc(rvDate(dt))}</div>
-<div style="margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px;line-height:1.8">Staff entered${p.u?' ('+esc(p.u)+')':''}: <b>${esc(rvLb(p.t,p.v))}</b><br>You changed it to: <b style="color:#b3392f">${esc(rvLb(c.t,c.v))}</b></div>
+ d.innerHTML=`<div class="atbox"><h3 style="margin:0 0 2px">You changed an entry made by Admin</h3><div class="sub" style="margin:0;font-size:13px">${esc(e.n)} · ${esc(rvDate(dt))}</div>
+<div style="margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px;line-height:1.8">Admin entered${p.o.u?' ('+esc(p.o.u)+')':''}: <b>${esc(rvLb(p.o.t,p.o.v))}</b><br>You changed it to: <b style="color:#b3392f">${esc(rvLb(c.t,c.v))}</b></div>
 <label style="font-size:13px;font-weight:600">Why did you change it? <span style="color:#b3392f">*</span></label>
 <select id="atrvs" class="fi" style="width:100%;margin-top:4px" onchange="atRvPick(this)"><option value="">— Pick a reason, or type your own below —</option>${RVR.map(x=>`<option>${esc(x)}</option>`).join('')}</select>
 <textarea id="atrvt" class="fi" rows="3" style="width:100%;margin-top:8px" placeholder="Reason (the department staff will see this)"></textarea>
-<div class="atsm" style="margin-top:6px">The staff of ${esc(sh.dept)} will be notified of this change and your reason.</div>
+<div class="atsm" style="margin-top:6px">The Admin of ${esc(sh.dept)} will be notified of this change and your reason.</div>
 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button class="btn o sm" onclick="atRvCancel(${i},'${dt}')">Cancel · undo my change</button><button class="btn ok sm" onclick="atRvSave(${i},'${dt}')">Save change</button></div></div>`;
  const t=$('atrvt');if(t)t.focus()}
 window.atRvPick=s=>{const t=$('atrvt');if(t&&s.value){t.value=s.value;t.focus()}};
@@ -12307,9 +12310,9 @@ window.atRvCancel=(i,dt)=>{const sh=S(),e=sh&&sh.emps[i],k=e&&(e.k+'|'+dt),p=k&&
  const o=$('atrv');if(o)o.remove();drawSheet()};
 window.atRvSave=async(i,dt)=>{const sh=S(),e=sh&&sh.emps[i],k=e&&(e.k+'|'+dt),p=k&&PRE[k],w=(($('atrvt')||{}).value||'').trim();if(!p)return;
  if(w.length<3){const t=$('atrvt');if(t){t.focus();t.style.borderColor='#b3392f'}return toast('Please type the reason for the change.')}
- const c=getC(sh,e.k,dt,1);c.rv={s:'chg',by:who(),at:nowISO(),f:{t:p.t,v:p.v,u:p.u},why:w};delete PRE[k];
+ const c=getC(sh,e.k,dt,1);c.rv={s:'chg',by:who(),at:nowISO(),f:{t:p.o.t,v:p.o.v,u:p.o.u},why:w};delete PRE[k];
  const o=$('atrv');if(o)o.remove();drawSheet();svk();
- const ok=await commit();if(ok)toast('Saved ✔ — the staff of '+sh.dept+' will be notified of this change.')};
+ const ok=await commit();if(ok)toast('Saved ✔ — the Admin of '+sh.dept+' will be notified of this change.')};
 /* --- what the department staff see --- */
 function rvPanelH(sh){/* newest change first (latest changed is at the top) */const L=rvChg(sh).slice().sort((a,b)=>String((b.c.rv&&b.c.rv.at)||'').localeCompare(String((a.c.rv&&a.c.rv.at)||'')));if(!L.length)return'';const hr=hrx(),un=hr?0:L.filter(x=>!isSeen(A.key,x.e.k,x.dt,x.c.rv)).length;
  return`<div class="atrvp no-print" id="atrvp"><div class="atrvph"><b>${hr?'✎ Changes made to staff entries':'🔔 HR changed some entries in this attendance'}</b><span class="atsm">${L.length} change${L.length>1?'s':''}</span><span style="flex:1"></span>${un?`<button class="btn ok sm" onclick="atRvSeenAll()">✔ Got it · mark all as read</button>`:''}</div>${L.map(x=>{const r=x.c.rv,nw=!hr&&!isSeen(A.key,x.e.k,x.dt,r);
