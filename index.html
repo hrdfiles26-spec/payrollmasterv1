@@ -3179,9 +3179,9 @@ function onlineUsers(){const L=[];Object.entries(PRES).forEach(([k,v])=>{const m
  L.forEach(u=>u.nick=nickOf(u.k));L.sort((a,b)=>(b.k===ME.sub)-(a.k===ME.sub)||isCr(b.k)-isCr(a.k)||(a.nick||a.name||a.email).localeCompare(b.nick||b.name||b.email));return L}
 const dn=(name,email)=>String(name||'').trim()||String(email||'').split('@')[0]||'user';
 const myName=()=>dn(MYA&&MYA.full_name,ME.email);
-function onlineHtml(){const L=onlineUsers();return L.map((u,i)=>`<div class="onr${u.k===ME.sub?' me':''}"><span class="ona"${cavSty(cavOf(u.k))}>${cavOf(u.k)?'':esc(String(u.nick||dn(u.name,u.email)).charAt(0).toUpperCase())}<span class="on-dot"${(u.k===ME.sub?stat():u.st)==='busy'?' style="background:#d9962b"':''}></span></span><div style="flex:1;min-width:0"><b title="${esc(dn(u.name,u.email))}">${esc(u.nick||dn(u.name,u.email))}</b>${isCr(u.k)?CR_TAG:''}${u.k===ME.sub?' <em class="pn" style="margin:0 0 0 6px">You</em>':''}<br><small style="color:var(--mu)">${esc(u.role||'')}${(u.k===ME.sub?stat():u.st)==='busy'?' · Busy':''}</small></div><small style="color:var(--mu);white-space:nowrap">${u.at?'since '+new Date(u.at).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):''}${u.n>1?' · '+u.n+' tabs':''}</small></div>`).join('')||'<p class="empty" style="padding:10px 0">Nobody is online.</p>'}
+function onlineHtml(){const L=onlineUsers();return L.map((u,i)=>`<div class="onr${u.k===ME.sub?' me':''}"${u.k===ME.sub?'':` data-id="${esc(u.k)}" title="Double-click para mag-chat"`}><span class="ona"${cavSty(cavOf(u.k))}>${cavOf(u.k)?'':esc(String(u.nick||dn(u.name,u.email)).charAt(0).toUpperCase())}<span class="on-dot"${(u.k===ME.sub?stat():u.st)==='busy'?' style="background:#d9962b"':''}></span></span><div style="flex:1;min-width:0"><b title="${esc(dn(u.name,u.email))}">${esc(u.nick||dn(u.name,u.email))}</b>${isCr(u.k)?CR_TAG:''}${u.k===ME.sub?' <em class="pn" style="margin:0 0 0 6px">You</em>':''}<br><small style="color:var(--mu)">${esc(u.role||'')}${(u.k===ME.sub?stat():u.st)==='busy'?' · Busy':''}</small></div><small style="color:var(--mu);white-space:nowrap">${u.at?'since '+new Date(u.at).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):''}${u.n>1?' · '+u.n+' tabs':''}</small>${u.k===ME.sub?'':'<button type="button" class="onc-go" title="Chat" aria-label="Chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg></button>'}</div>`).join('')||'<p class="empty" style="padding:10px 0">Nobody is online.</p>'}
 function onlineOpen(){if($('onov'))return;RMT=Date.now();rolesRefresh();const o=document.createElement('div');o.className='ov no-print';o.id='onov';cavLoad().then(()=>{const a=$('onl');if(a)a.innerHTML=onlineHtml()}).catch(()=>{});o.onclick=e=>{if(e.target===o)o.remove()};
- o.innerHTML=`<div style="min-width:min(420px,92vw)"><div style="display:flex;align-items:center;gap:10px;margin:0 0 6px"><h3 style="margin:0;flex:1;font-family:Georgia,serif;color:var(--h)">Online now <span id="onn" class="pn" style="margin:0 0 0 6px">${onlineUsers().length}</span></h3><button class="btn o sm" onclick="$('onov').remove()">Close</button></div><p class="sub" style="margin:0 0 6px;font-size:13px">Users currently signed in.</p><div id="onl">${onlineHtml()}</div></div>`;document.body.appendChild(o)}
+ o.innerHTML=`<div style="min-width:min(420px,92vw)"><div style="display:flex;align-items:center;gap:10px;margin:0 0 6px"><h3 style="margin:0;flex:1;font-family:Georgia,serif;color:var(--h)">Online now <span id="onn" class="pn" style="margin:0 0 0 6px">${onlineUsers().length}</span></h3><button class="btn o sm" onclick="$('onov').remove()">Close</button></div><p class="sub" style="margin:0 0 6px;font-size:13px">Double-click a name to chat.</p><div id="onl">${onlineHtml()}</div></div>`;document.body.appendChild(o)}
 function refreshOnline(){if(Date.now()-RMT>60000){RMT=Date.now();rolesRefresh()}if(CW){drawList();drawHead()}if(PG!=='dash')return;const a=$('onl'),c=$('onc'),n=$('onn');if(a)a.innerHTML=onlineHtml();if(c)c.textContent=onlineUsers().length;if(n)n.textContent=onlineUsers().length}
 function dGo(t,v){if(t==='d'){ef.d=v;ef.f='all'}else{ef.f=v;ef.d='all'}ef.q='';go('emp')}
 function dReq(k){pendF=k;go('sub')}
@@ -18144,5 +18144,18 @@ function vblUse(id,c){const s=STF.find(x=>String(x.id)===id);if(!s)return;PP.ope
 #onov .onr.me{border:1px solid #c9a44c;background:linear-gradient(90deg,#c9a44c2b,#c9a44c08);box-shadow:0 4px 16px #c9a44c26}
 #onov .ona{box-shadow:0 0 0 2px var(--sf,#fff),0 0 0 3px #c9a44c99}
 #onov .onr.me em.pn{background:#245a3e;color:#fff;border:0;font-style:normal;font-weight:700}
+</style>
+<script id="onlineToChat">
+/* Online now: double-click a person (or tap the chat icon) to open the conversation */
+(function(){async function open(id){const o=document.getElementById('onov');if(o)o.remove();if(!CW)await chatOpen();chatPick(id)}
+document.addEventListener('dblclick',e=>{const r=e.target.closest&&e.target.closest('#onov .onr[data-id]');if(r){e.preventDefault();open(r.dataset.id)}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#onov .onc-go');if(b)open(b.closest('.onr').dataset.id)});})();
+</script>
+<style>
+#onov .onr[data-id]{cursor:pointer;user-select:none;transition:transform .15s,box-shadow .15s}
+#onov .onr[data-id]:hover{transform:translateY(-1px);box-shadow:0 6px 18px #12305c1f}
+#onov .onc-go{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #2b6b4b55;background:transparent;cursor:pointer;display:grid;place-items:center;color:#2b6b4b}
+#onov .onc-go:hover{background:#245a3e;color:#fff}
+#onov #onl>p{margin:0 0 10px;text-align:center;font-size:12px;opacity:.65}
 </style>
 </body></html>
