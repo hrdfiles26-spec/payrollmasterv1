@@ -8225,7 +8225,7 @@ const pxView=()=>pxStaff()&&!!MYA.active&&(MYA.pages||[]).some(x=>String(x).inde
 const can0=k=>SUPER||(MYA&&MYA.active&&(MYA.role==='admin'||(k!=='usr'&&(MYA.pages||[]).includes(k))||((MYA.role==='hr'||MYA.role==='payroll')&&(k==='att'||k==='psm'||k==='m13'||k==='addc'||k==='mg'||k==='pay'||k==='emp'||k==='req'))))||(!MYA&&k==='req');const can=k=>k==='act'&&!!MYA&&MYA.active&&MYA.role==='staff'?true:k==='prp'?(can0('prp')||can0('prpm')||can0('prpu')):k==='pay'?pxStaff()?pxView():(can0('pay')||!!(MYA&&MYA.active&&(MYA.role==='hr'||MYA.role==='payroll'))):k==='psm'?(!!(MYA&&MYA.active&&MYA.role==='staff')||can0('psm')||(can0('pay')&&pxCan('slip'))):k==='mg'?(can0('mg')||(!pxStaff()&&can0('pay')&&pxCan('open')&&(!MYA||MYA.role!=='staff'||!(MYA.pages||[]).some(x=>String(x).indexOf('payx:')===0)||MYA.pages.includes('payx:open')))):k==='ben'?can0('emp'):can0(k);
 /* ===== Payroll sub-permissions (stored in hrd_access.pages as 'payx:<key>'). None ticked = everything in Payroll (so existing users keep their access). Admin and HR are never restricted. ===== */
 const PXS=[['open','Open the payroll form (amounts &amp; totals)'],['slip','Payslips (view / print / export / email)'],['atm','ATM Accounts'],['hist','Payroll History list only (no opening or payslips)'],['exp','Print &amp; Export payroll (Excel, signature sheet)'],['edit','Edit payroll (New, Save, Delete, unlock, settings)']];
-const pxSet=()=>{if(pxStaff())return['open','slip'];if(SUPER||!MYA||MYA.role==='admin'||MYA.role==='hr'||MYA.role==='payroll')return null;const a=(MYA.pages||[]).filter(x=>String(x).indexOf('payx:')===0).map(x=>String(x).slice(5));if(!a.length)return null;/* Admin with Payroll can always open (view) the payroll of their departments */if(!a.includes('open'))a.push('open');return a};
+const pxSet=()=>{if(pxStaff())return['open','slip','exp'];if(SUPER||!MYA||MYA.role==='admin'||MYA.role==='hr'||MYA.role==='payroll')return null;const a=(MYA.pages||[]).filter(x=>String(x).indexOf('payx:')===0).map(x=>String(x).slice(5));/* Admin (role 'staff') without 'Edit payroll' ticked = view and export only */if(MYA.role==='staff'){if(!a.length)a.push('slip');if(!a.includes('exp'))a.push('exp')}else if(!a.length)return null;/* Admin with Payroll can always open (view) the payroll of their departments */if(!a.includes('open'))a.push('open');return a};
 const pxCan=k=>{const a=pxSet();return !a||a.includes(k)};
 /* Payroll / Payslip departments = the Attendance departments ('attd:<DEPARTMENT>') ticked for the user. None ticked = all departments. Admin and HR are never restricted. */
 const pxDepts=()=>{if(SUPER||!MYA||MYA.role==='admin'||MYA.role==='hr'||MYA.role==='payroll')return null;const a=(MYA.pages||[]).filter(x=>String(x).indexOf('attd:')===0).map(x=>String(x).slice(5).trim().toUpperCase());return a.length?a:null};
@@ -18043,4 +18043,13 @@ return `<tr><td>${esc(s.name)}</td><td>${L.length?line(L[0])+(L.length>1?`<detai
 function vblGo(id,sg){const s=STF.find(x=>String(x.id)===id),el=$('i_'+id+'_bal'),n=r2(Math.abs(pn($('vbla_'+id).value)));if(!s||!el)return;if(!n)return toast('Enter the amount first.');const q=pRow(s);el._raw=q.bal;el.dataset.p=String(q.bfx&&vbCalc(q.bfx,'')===String(pn(q.bal))?q.bfx:(q.bal!=null&&q.bal!==''?q.bal:pVals(s,1).bal||0));el.value=sg+n;vbDone(el,s.id);vbShow(s.id);pDirty();pCalc();vblDraw()}
 function vblUse(id,c){const s=STF.find(x=>String(x.id)===id);if(!s)return;PP.open={...(PP.open||{}),[s.id]:{...((PP.open||{})[s.id]||{}),vale:c}};const q=pRow(s);delete q.bal;delete q.bfx;pDirty();pCalc();vbShow(s.id);vblDraw()}
 </script>
+<style id="lines201">
+/* 201 Files: visible lines between employees and around each department card */
+#main .erow{border-top:1.5px solid #8793ab!important}
+#main .erow:first-of-type{border-top:0!important}
+#main .grp.eg{border:1px solid #8793ab!important}
+#main .grp.eg .gh{border-bottom-color:#8793ab!important}
+html[data-theme=dark] #main .erow,html[data-theme=dark] #main .grp.eg .gh{border-top-color:#46587d!important;border-bottom-color:#46587d!important}
+html[data-theme=dark] #main .grp.eg{border-color:#46587d!important}
+</style>
 </body></html>
