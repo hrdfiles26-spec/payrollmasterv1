@@ -11556,10 +11556,10 @@ const upBy=()=>{const sh=S(),e=$('atbys');if(sh&&e)e.innerHTML=byHtml(sh)};
 const eqj=(a,b)=>sj(a)===sj(b);
 function mergeSh(base,mine,theirs){
  base=base||{emps:[],d:{},rm:{}};const pick=(b,m,t)=>eqj(m,b)?t:m,out={};
- new Set([...Object.keys(theirs),...Object.keys(mine),...Object.keys(base)]).forEach(k=>{if(k==='emps'||k==='d'||k==='rm'||k==='adj'||k==='dadj'||k==='dlg')return;const v=pick(base[k],mine[k],theirs[k]);if(v!==undefined)out[k]=v});
- ['d','rm','adj','dadj','dlg'].forEach(f=>{const B=base[f]||{},M=mine[f]||{},T=theirs[f]||{},o={};
+ new Set([...Object.keys(theirs),...Object.keys(mine),...Object.keys(base)]).forEach(k=>{if(k==='emps'||k==='d'||k==='rm'||k==='adj'||k==='dadj'||k==='dlg'||k==='lg')return;const v=pick(base[k],mine[k],theirs[k]);if(v!==undefined)out[k]=v});
+ ['d','rm','adj','dadj','dlg','lg'].forEach(f=>{const B=base[f]||{},M=mine[f]||{},T=theirs[f]||{},o={};
   new Set([...Object.keys(B),...Object.keys(M),...Object.keys(T)]).forEach(k=>{
-   if(f==='rm'||f==='adj'||f==='dadj'||f==='dlg'){const v=pick(B[k],M[k],T[k]);if(v!==undefined)o[k]=v;return}
+   if(f==='rm'||f==='adj'||f==='dadj'||f==='dlg'||f==='lg'){const v=pick(B[k],M[k],T[k]);if(v!==undefined)o[k]=v;return}
    const b=B[k]||{},m=M[k]||{},t=T[k]||{},r={};
    new Set([...Object.keys(b),...Object.keys(m),...Object.keys(t)]).forEach(dt=>{const v=pick(b[dt],m[dt],t[dt]);if(v!==undefined)r[dt]=v});
    if(Object.keys(r).length)o[k]=r});
@@ -11625,7 +11625,7 @@ async function commit(){const w=W;if(!w)return false;carryCls(w);if(w.pb==null)w
   const r=await mergeSave(key,snap),m=r.m;
   if(r.o&&(!BASE||r.o.upd!==BASE.upd))other=(r.o.by&&r.o.by!==w.by)?r.o.by:'another user';
   ATD[key]=clone(m);SNAP[key]=sj(m);cache();try{localStorage.removeItem('hrd_att_dirty')}catch(x){}
-  if(A.key===key&&W){if(SVN!==n0){W=mergeSh(snap,W,m);UNS=true}else{W=clone(m);UNS=false}BASE=clone(m);if(other)drawSheet()}
+  if(A.key===key&&W){if(SVN!==n0){W=mergeSh(snap,W,m);UNS=true}else{W=clone(m);UNS=false}BASE=clone(m);if(other)drawSheet();else atSame()}
   ok=true;try{xnFlush()}catch(x){}if(other)toast('Saved and merged with the changes of '+other+'.')
  }catch(e){
   if(e&&e.conflict){toast(e.message);stat('● Unsaved changes');return false}
@@ -11909,7 +11909,13 @@ table.at .sj{min-width:104px;text-align:right;white-space:nowrap}table.at .sj .a
 .atrvb{border:1px dashed #b8923a;background:#fff8e6;color:#8a6410;border-radius:6px;font-size:10px;font-weight:700;padding:0 5px;cursor:pointer;margin-top:1px;line-height:1.5}
 .atrvs{display:inline-block;font-size:10px;font-weight:700;border-radius:6px;padding:0 5px;margin-top:1px;line-height:1.5;border:0;cursor:default}
 button.atrvs{cursor:pointer}.atrvs.ok{background:#dff3e6;color:#1d6b49}.atrvs.chg{background:#fde4cc;color:#9a4a05;cursor:help}.atrvs.chg.new{background:#d93a3a;color:#fff}
-.atrvp{max-height:280px;overflow:auto;border:1px solid #f0c38a;background:#fff8ee;border-radius:12px;padding:10px 14px;margin:0 0 12px;color:var(--ink)}
+.atrvph{display:flex;align-items:center;gap:10px}.atrvic{width:36px;height:36px;border-radius:10px;background:#12305c;display:grid;place-items:center;flex:none}
+.atrvp .atrvl{max-height:300px;overflow:auto;margin-top:10px}.atrvp .atrvi{display:flex;gap:12px;align-items:flex-start;background:var(--sf,#fff);color:var(--ink);border:1px solid var(--ln,#e3e7ef);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.atrvp .atrvi.new{border-left:4px solid #d93a3a}.atrvav{width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--h);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}.atrvm{flex:1;min-width:0}
+.atrvt1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.atrvd{font-size:12px;color:var(--mu)}.atrvlt{font-size:10.5px;font-weight:700;background:#b8923a;color:#fff;border-radius:999px;padding:1px 8px}
+.atrvch{display:flex;gap:8px;align-items:center;margin:5px 0}.atrvch .atrvf,.atrvch .atrvt{padding:1px 10px;border-radius:999px;font-size:12.5px;font-weight:700}.atrvch .atrvf{background:var(--soft);color:var(--mu);text-decoration:line-through}.atrvch .atrvt{background:#dff3e6;color:#1d6b49}
+.atrvp .atrvy{font-size:13px;margin:0 0 3px}
+.atrvp{border:1px solid #f0c38a;background:#fff8ee;border-radius:12px;padding:10px 14px;margin:0 0 12px;color:var(--ink)}
 .atrvph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
 .atrvi{border-top:1px solid #f3dcc0;padding:8px 6px;font-size:13.5px;line-height:1.5}.atrvi.new{background:#fff1f0;border-radius:8px}
 .atrvf{color:#66738a;text-decoration:none}.atrvt{color:#b3392f;font-weight:700}.atrvy{color:var(--ink)}
@@ -11976,7 +11982,7 @@ window.att=async function(){$('main').innerHTML='<h1>Attendance</h1><p class="su
  await load();if(PG!=='att')return;
  if(!Array.isArray(STF))await loadS();if(PG!=='att')return;
  try{await loadH(1)}catch(e){}if(PG!=='att')return;
- if(A.v==='sheet'&&!UNS)W=ATD[A.key]?clone(ATD[A.key]):null;
+ if(A.v==='sheet'&&!UNS){W=ATD[A.key]?clone(ATD[A.key]):null;atSame()}
  if(A.v==='sheet'&&!S())A.v='list';draw()};
 function draw(){if(A.v==='sheet'&&S()&&!okD(S().dept))A.v='list';A.v==='sheet'&&S()?drawSheet():A.v==='setup'?drawSetup():drawList()}
 
@@ -12032,7 +12038,7 @@ window.atLock=async(k,on)=>{if(!hrx())return toast('Only a Creator, HR head or P
    if(!row||!row.data)throw new Error('This attendance is not saved on the server yet. Save it first.');
    const d=clone(row.data);if(on){d.lk={by:who(),at:nowISO()};delete d.ulk}else{delete d.lk;d.ulk={by:who(),at:nowISO()}}
    const res=await api('/rest/v1/hrd_attendance?name=eq.'+enc+'&updated_at=eq.'+encodeURIComponent(row.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:sj({data:d,updated_at:nowISO()})});
-   if((res&&res.queued_locally)||(Array.isArray(res)&&res.length)){ATD[k]=d;SNAP[k]=sj(d);cache();if(A.key===k){W=clone(d);BASE=clone(d);UNS=false}
+   if((res&&res.queued_locally)||(Array.isArray(res)&&res.length)){ATD[k]=d;SNAP[k]=sj(d);cache();if(A.key===k){W=clone(d);BASE=clone(d);UNS=false;atSame()}
     try{logAct(on?'Locked attendance':'Unlocked attendance','Attendance',lbl)}catch(e){}toast(on?'🔒 Locked ✔':'🔓 Unlocked ✔');draw();return}}
   throw new Error('Someone else is saving this attendance right now. Please try again.')}
  catch(e){alert('Could not '+(on?'lock':'unlock')+': '+(e.message||e))}};
@@ -12066,7 +12072,7 @@ window.atLvApply=async(k,items)=>{
   d.lvs={at:nowISO(),by:who()};
   d.upd=nowISO();d.by=who();
   const res=await api('/rest/v1/hrd_attendance?name=eq.'+enc+'&updated_at=eq.'+encodeURIComponent(row.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:sj({data:d,updated_at:nowISO()})});
-  if((res&&res.queued_locally)||(Array.isArray(res)&&res.length)){ATD[k]=d;SNAP[k]=sj(d);cache();if(A.key===k&&!UNS){W=clone(d);BASE=clone(d)}return ch}}
+  if((res&&res.queued_locally)||(Array.isArray(res)&&res.length)){ATD[k]=d;SNAP[k]=sj(d);cache();if(A.key===k&&!UNS){W=clone(d);BASE=clone(d);atSame()}return ch}}
  throw new Error('Someone else is saving this attendance right now. Please try again.')};
 window.atDelSheet=async k=>{const s=ATD[k];if(!s||!okD(s.dept))return;if(s.lk)return toast('🔒 This attendance is locked. Unlock it first to delete it.');if(!confirm('Delete the attendance of '+s.dept+' for '+lab(s.from,s.to)+'?\n\nThis removes it from the attendance history for everyone. This cannot be undone.'))return;
  delete ATD[k];if(A.key===k){A.key='';W=null;UNS=false}cache();try{localStorage.setItem('hrd_att_dirty','1')}catch(e){}await push();try{logAct('Deleted attendance','Attendance',s.dept+' — '+lab(s.from,s.to))}catch(e){}drawList()};
@@ -12087,7 +12093,7 @@ window.atOkSet=async(k,on)=>{if(!hrx())return toast('Only HR head, Payroll Maste
    if(on&&row.data.st!=='done')throw new Error('This attendance is no longer marked Done.');
    const d=clone(row.data);if(on)d.ok={by:who(),at:nowISO()};else delete d.ok;
    const res=await api('/rest/v1/hrd_attendance?name=eq.'+enc+'&updated_at=eq.'+encodeURIComponent(row.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:sj({data:d,updated_at:nowISO()})});
-   if((res&&res.queued_locally)||(Array.isArray(res)&&res.length)){ATD[k]=d;SNAP[k]=sj(d);cache();if(A.key===k){W=clone(d);BASE=clone(d);UNS=false}
+   if((res&&res.queued_locally)||(Array.isArray(res)&&res.length)){ATD[k]=d;SNAP[k]=sj(d);cache();if(A.key===k){W=clone(d);BASE=clone(d);UNS=false;atSame()}
     try{logAct(on?'OK attendance':'Returned attendance to Attendance','Attendance',lbl)}catch(e){}toast(on?'\u2714 OK \u2014 moved to Attendance History.':'Returned to Attendance.');draw();try{SEPCACHE=null;if(on)setTimeout(()=>{try{atSepAuto()}catch(x){}},500)}catch(x){}return}}
   throw new Error('Someone else is saving this attendance right now. Please try again.')}
  catch(e){alert('Could not update: '+(e.message||e))}};
@@ -12216,16 +12222,23 @@ function atHlK(){return 'hrd_athl|'+(A&&A.key||'')}
 function atHlMap(){try{return JSON.parse(localStorage.getItem(atHlK())||'{}')||{}}catch(x){return {}}}
 function atHlC(e){return e&&e.k!=null?(atHlMap()[e.k]||0):0}
 window.atHl=function(i,btn){const sh=S(),e=sh&&sh.emps[i];if(!e)return;const m=atHlMap(),n=((m[e.k]||0)+1)%4;if(n)m[e.k]=n;else delete m[e.k];try{localStorage.setItem(atHlK(),JSON.stringify(m))}catch(x){toast('Could not save the highlight on this device.')}const tr=btn&&btn.closest('tr');if(tr){tr.classList.remove('ahl','ahl1','ahl2','ahl3');if(n)tr.classList.add('ahl','ahl'+n)}if(btn)btn.textContent=n?'\uD83D\uDD8D Highlighted':'\uD83D\uDD8D Highlight'};
+let DRAWN='';
+const atSortE=sh=>{sh.emps.sort((a,b)=>String(a.n||'').trim().localeCompare(String(b.n||'').trim(),'es',{sensitivity:'base'})||String(a.k).localeCompare(String(b.k)))};
+const atSig=sh=>sh.emps.map(e=>e.k).join('|');
+/* call after the sheet data is replaced (save / sync): the rows on screen must still point to the same people */
+function atSame(){if(!W||!W.emps||A.v!=='sheet'||!$('atw'))return;atSortE(W);if(atSig(W)!==DRAWN)drawSheet()}
+/* safety net: never let a box write to a different person than the row it is in */
+['input','change','click'].forEach(t=>document.addEventListener(t,ev=>{const tr=ev.target&&ev.target.closest&&ev.target.closest('tr.atrw');if(!tr||!W||!ev.target.closest('input,select,button'))return;const c=tr.querySelector('[id^="atd_"]'),e=c&&W.emps[+c.id.slice(4)];if(e&&String(e.k)===tr.dataset.k)return;ev.stopImmediatePropagation();ev.preventDefault();drawSheet();toast('The list was updated. Please check the name and enter it again.')},true));
 function drawSheet(){const sh=S();if(!sh){return drawList()}Object.keys(sh.d||{}).forEach(k=>{Object.keys(sh.d[k]||{}).forEach(dt=>{const c=sh.d[k]&&sh.d[k][dt];if(c&&c.t==='HLD'){c.t='';if(c.v===0||c.v==='0')c.v='';tidy(sh,k,dt)}})});A.v='sheet';const D=dayList(sh),w=$('atw'),sl=w?w.scrollLeft:0,st=w?w.scrollTop:0,wx=window.scrollX,wy=window.scrollY;
  /* A–Z by name: inside every class the employees are always in alphabetical order (after add / remove / move / rename / sync) */
- sh.emps.sort((a,b)=>String(a.n||'').trim().localeCompare(String(b.n||'').trim(),'es',{sensitivity:'base'}));
+ atSortE(sh);DRAWN=atSig(sh);
  const ord=[];const G={};sh.emps.forEach((e,i)=>{(G[e.c]=G[e.c]||[]).push(i)});
  const gk=Object.keys(G),ix=(typeof PGO!=='undefined'&&PGO[sh.dept])||[];gk.sort((a,b)=>{const x=ix.indexOf(a),y=ix.indexOf(b);return(x<0?99:x)-(y<0?99:y)});if(/broiler/i.test(String(sh.dept||''))){const rk=((g)=>{g=String(g==null?'':g);const m=/^\s*B\s*(\d+)/i.exec(g);return m?+m[1]:(/common/i.test(g)?100000:5000)});gk.sort((a,b)=>rk(a)-rk(b)||String(a).localeCompare(String(b),'es',{numeric:true,sensitivity:'base'}))};
  const br=isBr(sh),colN=D.length+7+(br?1:0);if(!sh.rm)sh.rm={};
  A.gs=[];const subR=(id,lbl,idx,cls,gg)=>{A.gs.push({id,idx,g:gg});const z=gsumG(sh,idx,gg);return`<tr class="atsub ${cls||''}"><td class="sn" colspan="${br?3:2}"><b>${esc(lbl)}</b><div class="atsm" id="atgb_${id}" style="font-weight:400;font-size:11.5px;white-space:normal;color:var(--mu)">${gnote(sh,idx,gg,id)}</div></td><td colspan="${D.length}"></td><td class="sd" id="atgd_${id}"><b>${z[0]?nd3(z[0]):'-'}</b></td><td class="sj" id="atgx_${id}"><b>${z[3]?nd3(z[3]):'-'}</b></td><td class="sj" id="atgj_${id}"><b>${z[2]?fm(z[2]):'-'}</b></td><td class="sa" id="atga_${id}"><b>${z[1]?fm(z[1]):'-'}</b></td><td></td></tr>`};
  let body='';gk.forEach((g,gi)=>{body+=`<tr class="atg"><td colspan="${colN}"><div><span>${esc(g)}</span><button class="btn o sm" data-c="${esc(g)}" onclick="atAdd(this.dataset.c)">+ Add employee</button> <button class="btn o sm no-print" data-c="${esc(g)}" onclick="atGrpRen(this.dataset.c)" title="Change the name of this class / group">✎ Rename class</button></div></td></tr>`;
   G[g].forEach(i=>{const e=sh.emps[i],s=sumH(sh,i);
-   body+=`<tr class="atrw${atHlC(e)?' ahl ahl'+atHlC(e):''}" data-n="${esc(e.n)}"><td class="sn"><b class="atnm">${atNmH(e.n)}</b><br><button class="atq" onclick="atFillRow(${i})" title="Put 1 on every empty day. Click again to remove the 1s">✓ all days</button> <button class="atq atrm" onclick="atRemove(${i})" title="Remove this employee from this attendance">🗑 Remove</button> <button class="atq atmv no-print" onclick="atMv(${i})" title="Move this employee to another class / group (or type a new one)">⇄ Move</button> <button class="atq atrn no-print" onclick="atRnm(${i})" title="Rename this employee in this attendance">✎ Rename</button><button class="atq athl no-print" onclick="atHl(${i},this)" title="Highlight this row so you can find it fast. Click again to change the color; after the last color it clears. Only you see it, on this device.">${atHlC(e)?'🖍 Highlighted':'🖍 Highlight'}</button>${isBl(sh)&&atSpOk(sh,e)?` <button class="atq atsp no-print" onclick="atSp(${i})" title="Split this person's pay into another class">✂ Split</button>`:''}</td>
+   body+=`<tr class="atrw${atHlC(e)?' ahl ahl'+atHlC(e):''}" data-n="${esc(e.n)}" data-k="${esc(e.k)}"><td class="sn"><b class="atnm">${atNmH(e.n)}</b><br><button class="atq" onclick="atFillRow(${i})" title="Put 1 on every empty day. Click again to remove the 1s">✓ all days</button> <button class="atq atrm" onclick="atRemove(${i})" title="Remove this employee from this attendance">🗑 Remove</button> <button class="atq atmv no-print" onclick="atMv(${i})" title="Move this employee to another class / group (or type a new one)">⇄ Move</button> <button class="atq atrn no-print" onclick="atRnm(${i})" title="Rename this employee in this attendance">✎ Rename</button><button class="atq athl no-print" onclick="atHl(${i},this)" title="Highlight this row so you can find it fast. Click again to change the color; after the last color it clears. Only you see it, on this device.">${atHlC(e)?'🖍 Highlighted':'🖍 Highlight'}</button>${isBl(sh)&&atSpOk(sh,e)?` <button class="atq atsp no-print" onclick="atSp(${i})" title="Split this person's pay into another class">✂ Split</button>`:''}</td>
 <td class="sr"><input class="atv" style="width:86px" type="number" step="any" min="0" value="${rLast(e)||''}" oninput="atR(${i},this)" aria-label="Rate"><span class="atsm"><select class="atv atpdsel" style="width:auto;padding:2px" onchange="atPd(${i},this.value)" aria-label="Pay basis" title="Pay basis: per day, or gross (weekly)"><option value="1"${e.pd?' selected':''}>per day</option><option value="0"${e.pd?'':' selected'}>gross</option></select>${e.pd?'':` ÷ <input class="atv" id="atfd_${i}" style="width:44px;padding:2px" type="number" step="any" min="1" value="${e.fd>0?e.fd:7}" oninput="atFd(${i},this)" title="Fixed days (same as Fixed Days in the payroll)" aria-label="Fixed days">`}</span>${rcH(e,i)}</td>${br?`<td class="sc"><input class="fi atcli" list="atcll" value="${esc(clOf(e))}" oninput="atCl(${i},this)" onchange="this.value=this.value.trim().toUpperCase();atCl(${i},this)" placeholder="Class" aria-label="Class"><span class="atcp">${esc(clOf(e))}</span><button class="atq" onclick="atSp(${i})" title="Split the pay into another class">✂ Split</button>${spList(e).map(z=>`<div class="atsm">↳ ${esc(z.c)} · ${nf(pn(z.d))} days</div>`).join('')}</td>`:''}${D.map(dt=>cellH(sh,i,dt)).join('')}<td class="sd" id="atd_${i}"><b>${s[0]}</b></td><td class="sj"><input class="atv atadj" type="number" step="any" value="${(sh.dadj&&sh.dadj[e.k])||''}" placeholder="0" oninput="atDadj(${i},this)" onchange="atDadjAsk(${i})" aria-label="Days adjustment" title="Add (+) or deduct (−) days. It is included in the Total days, Total amount and Sync to Payroll."></td><td class="sj"><input class="atv atadj" type="number" step="any" value="${(sh.adj&&sh.adj[e.k])||''}" placeholder="0" oninput="atAdj(${i},this)" aria-label="Adjustment" title="Add (+) or deduct (−) an amount. It is included in the Total amount."></td><td class="sa" id="ata_${i}"><b>${s[1]}</b></td><td class="rm"><div class="atrmw no-print"><input style="margin:0;flex:1;min-width:90px" value="${esc(sh.rm[e.k]||'')}" class="fi atrmi" oninput="atRm(${i},this)" placeholder="Remarks (type or pick)" aria-label="Remarks"><select class="fi atrms" onchange="atRmPick(${i},this)" aria-label="Quick remarks" title="Pick a remark (or just type your own)"><option value="">▾</option>${RM_OPTS.map(o=>`<option value="${o}">${o}</option>`).join('')}</select></div><div class="atpr" style="font-weight:400" id="atrp_${i}">${esc(sh.rm[e.k]||'')}</div>${isBl(sh)?spSumH(sh,e):''}</td></tr>`});body+=subR('g'+gi,'Total · '+g,G[g],'',g)});
  if(gk.length)body+=subR('all','GRAND TOTAL',sh.emps.map((_,i)=>i),'atgt');
  const mg=sh.m==='g';
@@ -12263,7 +12276,11 @@ const uidx=()=>{try{return String((ME&&ME.sub)||who()||'x')}catch(e){return'x'}}
 const sKey=(key,k,dt,r)=>key+'|'+k+'|'+dt+'|'+(r&&r.at||'');
 const isSeen=(key,k,dt,r)=>!!((seenGet()[uidx()]||{})[sKey(key,k,dt,r)]);
 const markSeen=L=>{const o=seenGet(),u=o[uidx()]=o[uidx()]||{};L.forEach(x=>{u[x]=1});try{localStorage.setItem(SEENK,sj(o))}catch(e){}};
-const rvChg=sh=>{const o=[];(sh.emps||[]).forEach(e=>{const r=(sh.d||{})[e.k]||{};Object.keys(r).sort().forEach(dt=>{const c=r[dt];if(c&&c.rv&&c.rv.s==='chg')o.push({e,dt,c})});const a=(sh.dlg||{})[e.k];if(a)o.push({e,dt:'adj',c:{v:a.v,rv:{s:'chg',by:a.by,at:a.at,f:{v:a.f},why:a.why||''}}})});return o};
+const addLg=(sh,k,dt,f,n,why,at)=>{sh.lg=sh.lg||{};sh.lg[at+'_'+k+'_'+dt+'_'+Math.random().toString(36).slice(2,6)]={k,dt,f:{t:f.t||'',v:f.v==null?'':f.v},n:{t:n.t||'',v:n.v==null?'':n.v},by:who(),at,why}};
+const rvChg=sh=>{const o=[],E=new Map((sh.emps||[]).map(e=>[String(e.k),e])),had=new Set();
+ Object.values(sh.lg||{}).forEach(x=>{const e=x&&E.get(String(x.k));if(!e)return;had.add(x.k+'|'+x.dt+'|'+x.at);o.push({e,dt:x.dt,c:{t:x.n.t,v:x.n.v,rv:{s:'chg',by:x.by,at:x.at,f:x.f,why:x.why}}})});
+ /* changes saved before this update */
+ E.forEach(e=>{const r=(sh.d||{})[e.k]||{};Object.keys(r).forEach(dt=>{const c=r[dt];if(c&&c.rv&&c.rv.s==='chg'&&!had.has(e.k+'|'+dt+'|'+c.rv.at))o.push({e,dt,c})});const a=(sh.dlg||{})[e.k];if(a)o.push({e,dt:'adj',c:{v:a.v,rv:{s:'chg',by:a.by,at:a.at,f:{v:a.f},why:a.why||''}}})});return o};
 const rvWhen=dt=>dt==='adj'?'Days adj.':rvDate(dt);
 const rvTx=(dt,t,v)=>dt==='adj'?String(+v||0):rvLb(t,v);
 const rvUnseen=(key,sh)=>hrx()?[]:rvChg(sh).filter(x=>!isSeen(key,x.e.k,x.dt,x.c.rv));
@@ -12291,10 +12308,7 @@ function rvAsk(i,dt){const sh=S(),e=sh&&sh.emps[i];if(!e)return;const k=e.k+'|'+
  const c=(sh.d[e.k]||{})[dt]||{},nt=c.t||'',nv=c.v==null?'':c.v,same=x=>nt===(x.t||'')&&String(nv)===String(x.v==null?'':x.v);
  /* no real change: put back the earlier stamp and HR note */
  if(same(p)){if(p.u||p.rv){const q=getC(sh,e.k,dt,1);q.u=p.u;q.ts=p.ts;if(p.rv)q.rv=p.rv;upCell(i,dt);upPanel()}delete PRE[k];return}
- /* if HR already changed it once, compare with what the Admin first entered */
- const o=p.rv&&p.rv.s==='chg'&&p.rv.f?p.rv.f:p;
- if(o!==p&&same(o)){const q=getC(sh,e.k,dt,1);q.u=o.u;delete q.rv;delete PRE[k];upCell(i,dt);upPanel();return}
- p.o=o;rvDlg(i,dt,p)}
+ p.o=p;rvDlg(i,dt,p)}
 const RVR=['Wrong leave type (VL / SL)','No leave credits left (no pay)','No filed / approved leave form','Employee was present','Employee was absent','Wrong number of days'];
 function rvDlg(i,dt,p){const sh=S(),e=sh.emps[i],c=(sh.d[e.k]||{})[dt]||{},d=ovl('atrv');d.onclick=null;
  d.innerHTML=`<div class="atbox"><h3 style="margin:0 0 2px">You changed an attendance entry</h3><div class="sub" style="margin:0;font-size:13px">${esc(e.n)} · ${esc(rvDate(dt))}</div>
@@ -12311,15 +12325,16 @@ window.atRvCancel=(i,dt)=>{const sh=S(),e=sh&&sh.emps[i],k=e&&(e.k+'|'+dt),p=k&&
  const o=$('atrv');if(o)o.remove();drawSheet()};
 window.atRvSave=async(i,dt)=>{const sh=S(),e=sh&&sh.emps[i],k=e&&(e.k+'|'+dt),p=k&&PRE[k],w=(($('atrvt')||{}).value||'').trim();if(!p)return;
  if(w.length<3){const t=$('atrvt');if(t){t.focus();t.style.borderColor='#b3392f'}return toast('Please type the reason for the change.')}
- const c=getC(sh,e.k,dt,1);c.rv={s:'chg',by:who(),at:nowISO(),f:{t:p.o.t,v:p.o.v,u:p.o.u},why:w};delete PRE[k];
+ const c=getC(sh,e.k,dt,1),at=nowISO();c.rv={s:'chg',by:who(),at,f:{t:p.o.t,v:p.o.v,u:p.o.u},why:w};addLg(sh,e.k,dt,p.o,c,w,at);delete PRE[k];
  const o=$('atrv');if(o)o.remove();drawSheet();svk();
  const ok=await commit();if(ok)toast('Saved ✔ — the Admin of '+sh.dept+' will be notified of this change.')};
 /* --- what the department staff see --- */
-function rvPanelH(sh){/* newest change first (latest changed is at the top) */const L=rvChg(sh).slice().sort((a,b)=>String((b.c.rv&&b.c.rv.at)||'').localeCompare(String((a.c.rv&&a.c.rv.at)||'')));if(!L.length)return'';const hr=hrx(),un=hr?0:L.filter(x=>!isSeen(A.key,x.e.k,x.dt,x.c.rv)).length;
- return`<div class="atrvp no-print" id="atrvp"><div class="atrvph"><b>${hr?'🔔 Changes by HR Head / Payroll Master':'🔔 HR changed some entries in this attendance'}</b><span class="atsm">${L.length} change${L.length>1?'s':''}</span><span style="flex:1"></span>${un?`<button class="btn ok sm" onclick="atRvSeenAll()">✔ Got it · mark all as read</button>`:''}</div>${L.map(x=>{const r=x.c.rv,nw=!hr&&!isSeen(A.key,x.e.k,x.dt,r);
-  return`<div class="atrvi${nw?' new':''}"><div><b>${esc(x.e.n)}</b> · ${esc(rvWhen(x.dt))}: <span class="atrvf">${esc(rvTx(x.dt,r.f&&r.f.t,r.f&&r.f.v))}</span> → <span class="atrvt">${esc(rvTx(x.dt,x.c.t,x.c.v))}</span></div><div class="atrvy">Reason: ${esc(r.why||'—')}</div><div class="atsm">Changed by ${esc(r.by||'HR')}${r.at?' · '+esc(lkWhen(r.at)):''}${nw?`<button class="atq" data-e="${esc(x.e.k)}" data-d="${x.dt}" onclick="atRvSeen(this.dataset.e,this.dataset.d)">Got it</button>`:''}</div></div>`}).join('')}</div>`}
+function rvPanelH(sh){const L=rvChg(sh).slice().sort((a,b)=>String(b.c.rv.at||'').localeCompare(String(a.c.rv.at||'')));if(!L.length)return'';const hr=hrx(),un=hr?0:L.filter(x=>!isSeen(A.key,x.e.k,x.dt,x.c.rv)).length;
+ const ini=n=>String(n||'HR').split(/[ ,]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+ return`<div class="atrvp no-print" id="atrvp"><div class="atrvph"><span class="atrvic">🔔</span><div><b>${hr?'Changes by HR Head / Payroll Master':'HR changed your attendance'}</b><div class="atsm">${L.length} change${L.length>1?'s':''} · latest first</div></div><span style="flex:1"></span>${un?`<button class="btn ok sm" onclick="atRvSeenAll()">✔ Mark all as read</button>`:''}</div><div class="atrvl">${L.map((x,n)=>{const r=x.c.rv,nw=!hr&&!isSeen(A.key,x.e.k,x.dt,r);
+  return`<div class="atrvi${nw?' new':''}"><span class="atrvav">${esc(ini(r.by))}</span><div class="atrvm"><div class="atrvt1"><b>${esc(x.e.n)}</b><span class="atrvd">${esc(rvWhen(x.dt))}</span>${n?'':'<span class="atrvlt">Latest</span>'}</div><div class="atrvch"><span class="atrvf">${esc(rvTx(x.dt,r.f&&r.f.t,r.f&&r.f.v))}</span><span>→</span><span class="atrvt">${esc(rvTx(x.dt,x.c.t,x.c.v))}</span></div><div class="atrvy">${esc(r.why||'No reason recorded')}</div><div class="atsm">${esc(r.by||'HR')}${r.at?' · '+esc(lkWhen(r.at)):''}${nw?`<button class="atq" data-e="${esc(x.e.k)}" data-d="${x.dt}" onclick="atRvSeen(this.dataset.e,this.dataset.d)">Got it</button>`:''}</div></div></div>`}).join('')}</div></div>`}
 window.atRvPanel=()=>{const p=$('atrvp');if(p)p.scrollIntoView({behavior:'smooth',block:'center'})};
-window.atRvSeen=(k,dt)=>{const sh=S();if(!sh)return;const x=rvChg(sh).find(z=>String(z.e.k)===String(k)&&z.dt===dt),c=x&&x.c;if(!c||!c.rv)return;markSeen([sKey(A.key,k,dt,c.rv)]);drawSheet();rvNav(1)};
+window.atRvSeen=(k,dt)=>{const sh=S();if(!sh)return;const L=rvChg(sh).filter(z=>String(z.e.k)===String(k)&&z.dt===dt);if(!L.length)return;markSeen(L.map(z=>sKey(A.key,k,dt,z.c.rv)));drawSheet();rvNav(1)};
 window.atRvSeenAll=()=>{const sh=S();if(!sh)return;markSeen(rvUnseen(A.key,sh).map(x=>sKey(A.key,x.e.k,x.dt,x.c.rv)));drawSheet();rvNav(1)};
 const rvB=(k,s)=>{const n=rvUnseen(k,s).length;return n?`<div class="atrvbd" title="HR changed some entries. Open it to see what changed and why.">🔔 ${n} HR change${n>1?'s':''}</div>`:''};
 const rvBan=()=>{const n=hrx()?0:rvTotal();return n?`<div class="atrvban no-print">🔔 HR changed <b>${n}</b> entr${n>1?'ies':'y'} in your attendance. Open the sheet marked 🔔 to see what was changed and why.</div>`:''};
@@ -12508,15 +12523,14 @@ window.atDadj=(i,el)=>{const sh=S(),e=sh&&sh.emps[i];if(!e)return;if(hrx()&&!(e.
 const setAdj=(sh,k,v)=>{sh.dadj=sh.dadj||{};if(v)sh.dadj[k]=v;else delete sh.dadj[k]};
 window.atDadjAsk=i=>{const sh=S(),e=sh&&sh.emps[i];if(!e||!(e.k in PA))return;const old=PA[e.k],now=+((sh.dadj||{})[e.k])||0;delete PA[e.k];if(now===old)return;
  whyBox('You changed Days adj.',`${esc(e.n)}<br>Before: <b>${old}</b> → Now: <b style="color:#b3392f">${now}</b>`,
-  w=>{sh.dlg=sh.dlg||{};const f=sh.dlg[e.k]?sh.dlg[e.k].f:old;if(now===f)delete sh.dlg[e.k];else sh.dlg[e.k]={f,v:now,by:who(),at:nowISO(),why:w}},
+  w=>addLg(sh,e.k,'adj',{v:old},{v:now},w,nowISO()),
   ()=>setAdj(sh,e.k,old))};
 /* the ✓ fill buttons (whole day / whole row) */
 ['atFillCol','atFillRow'].forEach(n=>{const fn=window[n];if(!fn)return;window[n]=(...a)=>{const sh=S(),b=sh&&hrx()?clone(sh.d||{}):null;fn(...a);if(!b)return;const L=[],val=z=>(z.t||'')+'|'+(z.v==null?'':z.v);
  sh.emps.forEach(e=>{const B=b[e.k]||{},C=sh.d[e.k]||{};new Set([...Object.keys(B),...Object.keys(C)]).forEach(dt=>{const x=B[dt]||{};if(val(x)!==val(C[dt]||{}))L.push({e,dt,x:B[dt]})})});
  if(!L.length)return;
  whyBox('You changed '+L.length+' attendance entr'+(L.length>1?'ies':'y'),L.map(({e,dt,x})=>{const y=(sh.d[e.k]||{})[dt]||{};return`${esc(e.n)} · ${esc(rvDate(dt))}: ${esc(rvLb(x&&x.t,x?x.v:''))} → <b>${esc(rvLb(y.t,y.v))}</b>`}).join('<br>'),
-  w=>L.forEach(({e,dt,x})=>{x=x||{};const o=x.rv&&x.rv.s==='chg'&&x.rv.f?x.rv.f:{t:x.t||'',v:x.v==null?'':x.v,u:x.u||''},q=getC(sh,e.k,dt,1);
-   if(val(o)===val(q))delete q.rv;else q.rv={s:'chg',by:who(),at:nowISO(),f:{t:o.t||'',v:o.v,u:o.u||''},why:w}}),
+  w=>{const at=nowISO();L.forEach(({e,dt,x})=>{x=x||{};const f={t:x.t||'',v:x.v==null?'':x.v,u:x.u||''},q=getC(sh,e.k,dt,1);q.rv={s:'chg',by:who(),at,f,why:w};addLg(sh,e.k,dt,f,q,w,at)})},
   ()=>L.forEach(({e,dt,x})=>{const r=sh.d[e.k]=sh.d[e.k]||{};if(x)r[dt]=x;else delete r[dt]}))}});
 window.atRemove=i=>{const sh=S(),e=sh.emps[i];if(!e||!confirm('Remove '+e.n+' from this attendance? Their days here will be deleted.'))return;delete sh.d[e.k];if(sh.rm)delete sh.rm[e.k];if(sh.adj)delete sh.adj[e.k];if(sh.dadj)delete sh.dadj[e.k];sh.emps.splice(i,1);drawSheet();sv()};
 /* v635: BREEDER / LAYERS (incl. EXTRA): option to add ONLY the electricity remarks of the previous cutoff (e.g. Nov 4-10) into this attendance (e.g. Nov 11-17). */
