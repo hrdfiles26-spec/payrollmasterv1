@@ -3853,6 +3853,36 @@ async function empXlsxExport(){
  }catch(err){console.error('[201 Excel export]',err);toast('Export failed: '+(err&&err.message||err))}
  finally{window.EXRUN=0;bx.remove()}}
 
+/* 201 Files: by length of service (oldest to newest), Regular and 1 Year Below on separate sheets */
+function empServiceExport(){
+ const t=T0(),cut=new Date(t.getFullYear()-1,t.getMonth(),t.getDate()),dep=e=>nd(e.dept||'No Department');
+ const L=E.filter(e=>!SEP.includes(e.emp_status)&&(ef.d==='all'||dep(e)===ef.d));
+ if(!L.length)return toast('No employees to export.');
+ const below=e=>e.hired?dd(e.hired)>cut:catOf(e)!=='Regular';
+ const rem=e=>!e.hired?'No date hired':below(e)?'1 Year Below'+(stage(e)==='Regular'?' · Regular':''):stage(e)==='Regular'?'Regular':lb(catOf(e)==='—'?'No status':catOf(e));
+ const svc=e=>{if(!e.hired)return'—';const h=dd(e.hired);let m=(t.getFullYear()-h.getFullYear())*12+t.getMonth()-h.getMonth()-(t.getDate()<h.getDate()?1:0);if(m<0)m=0;const y=Math.floor(m/12),r=m%12;return((y?y+' yr'+(y>1?'s':'')+' ':'')+(r?r+' mo'+(r>1?'s':''):'')).trim()||'Below 1 mo'};
+ L.sort((a,b)=>String(a.hired||'9999').localeCompare(String(b.hired||'9999'))||String(a.name).localeCompare(String(b.name)));
+ const NV='FF12305C',GD='FFB8923A',ln='FFD3D9E6',bd={bl:'thin:'+ln,br:'thin:'+ln,bt:'thin:'+ln,bb:'thin:'+ln};
+ const today=new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}),used={};
+ const sn=(d,x)=>{const b=String(d).replace(/[\[\]:*?\/\\']/g,' ').trim().slice(0,31-x.length);let n=b+x,i=2;while(used[n.toLowerCase()])n=b.slice(0,28-x.length)+' '+(i++)+x;used[n.toLowerCase()]=1;return n};
+ const mk=(name,title,A,withDept)=>{const H=['No.','Date Started','Employee Name','Designation',...(withDept?['Department']:[]),'Length of Service','Remarks'],W=[6,17,36,28,...(withDept?[24]:[]),18,24],n=H.length,S=xgSheet(name);
+  S.freeze=4;S.cols=W;S.paper=9;S.orient='landscape';S.fit=1;
+  S.put(1,1,n,'Rayanton Farms & Livestock Corp.',{sz:16,b:1,col:NV,fn:'Georgia',h:'left'});S.hts[1]=26;
+  S.put(2,1,n,title+' · '+A.length+' employee'+(A.length===1?'':'s')+' · as of '+today,{sz:11,col:'FF66738A',h:'left'});S.hts[2]=18;S.hts[3]=6;
+  H.forEach((h,j)=>S.put(4,j+1,j+1,h,{b:1,col:'FFFFFFFF',fill:NV,h:'center',wrap:1,...bd,bb:'medium:'+GD}));S.hts[4]=30;
+  A.forEach((e,k)=>{const r=5+k,z=k%2?'FFF6F8FC':null,R=rem(e);S.hts[r]=22;
+   [k+1,e.hired?fdS(e.hired):'—',e.name,e.position||'',...(withDept?[dep(e)]:[]),svc(e),R].forEach((v,j)=>{const o={...bd,sz:10,fill:z,wrap:1,h:(j===2||j===3||(withDept&&j===4))?'left':'center'};
+    if(j===2)o.b=1;if(j===n-1){o.b=1;o.fill=below(e)?'FFFFF3D6':R==='Regular'?'FFE2F4E8':z;o.col=below(e)?'FF8A5A00':R==='Regular'?'FF1E6B3A':'FF66738A'}
+    S.put(r,j+1,j+1,v,o)})});
+  S.af='A4:'+pColL(n)+(4+A.length);return S};
+ const ds=[...new Set(L.map(dep))].sort(dsort),one=ds.length===1;
+ const sheets=[mk(sn(one?'Combined':'All Departments',''),one?ds[0]+' · All':'All Departments',L,true)];
+ ds.forEach(d=>[[' - Regular','Regular',e=>!below(e)],[' - 1Yr Below','1 Year Below',e=>below(e)]].forEach(([x,lab,f])=>{const A=L.filter(e=>dep(e)===d&&f(e));if(A.length)sheets.push(mk(sn(d,x),d+' · '+lab,A,false))}));
+ sheets.media=[];
+ const a=document.createElement('a');a.href=URL.createObjectURL(xgBuild(sheets));a.download='201-by-Service'+(one?'-'+ds[0].replace(/[^\w-]+/g,'-'):'')+'-'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000);
+ try{logAct('Exported 201 by length of service','201 Files',L.length+' employee(s), '+ds.length+' department(s)')}catch(x){}
+ toast('Exported ✔ '+L.length+' employees')}
+
 function empNamesExport(){const ks=Object.keys(EXG||{}).sort(dsort);if(!ks.length)return toast('No employees to export.');
   const rows=[['Department','No.','Employee Name']];let n=0;
   ks.forEach(d=>{EXG[d].slice().sort((a,b)=>a.e.name.localeCompare(b.e.name)).forEach((x,i)=>{rows.push([d,i+1,x.e.name]);n++})});
@@ -3883,7 +3913,7 @@ function drawE(){EV='list';if(EPEND){EPEND=false;setTimeout(()=>{try{liveSync('h
 <select id="ecat" onchange="ef.f=this.value;drawE()">${CO}</select>
 <select onchange="ef.d=this.value;drawE()"><option value="all">All Departments</option>${depts.map(d=>`<option${ef.d===d?' selected':''}>${esc(d)}</option>`).join('')}</select>
 <select onchange="ef.s=this.value;drawE()">${[['name','Name: A–Z'],['new','Newest hired'],['stage','Status']].map(([v,t])=>`<option value="${v}"${ef.s===v?' selected':''}>${t}</option>`).join('')}</select>
-<button class="btn o" onclick="empXlsxExport()" title="Download ALL 201 details to Excel with photos: one sheet per status (Regular, Returnee, Probationary, End of Contract, Resigned, AWOL ...)">⬇ Export Excel (All)</button><button class="btn o" onclick="empNamesExport()" title="Download the employee names per department (follows the Status / Department / Search filters on screen)">⬇ Export Names</button><button class="btn on" onclick="formE(null)">+ Add Employee</button></div>
+<button class="btn o" onclick="empXlsxExport()" title="Download ALL 201 details to Excel with photos: one sheet per status (Regular, Returnee, Probationary, End of Contract, Resigned, AWOL ...)">⬇ Export Excel (All)</button><button class="btn o" onclick="empServiceExport()" title="Excel: all departments combined, then Regular and 1 Year Below sheets per department (follows the Department filter)">⬇ Export by Service</button><button class="btn o" onclick="empNamesExport()" title="Download the employee names per department (follows the Status / Department / Search filters on screen)">⬇ Export Names</button><button class="btn on" onclick="formE(null)">+ Add Employee</button></div>
 <div id="elist">${LH}</div>`;loadPhotosLazy()}
 // ===== Employee fields = columns of fm.xlsx (extra ones are stored as "Label: value" lines in notes) =====
 const XL={rate:'Rate',startsal:'Starting Salary',cutoff:'Cut off',pend:'Probationary End',extst:'Extension Start',ext:'Probation Extension',birth:'Birthdate',civil:'Civil Status',addr:'Address',contact:'Contact No.',emerg:'Emergency Contact Name',emergno:'Emergency Contact No.',email:'Email Address',remarks:'Remarks',rsstat:'Clearance Status',rsground:'Dismissal Grounds',rscash:'Total Cash',rslast:'Last Pay',rsoth:'Others/Tax',rsfh:'FH',rscoop:'Coop & Bond',rsint:'Interest',rsrate:'Interest Rate %',rs13:'13th/AC',rsrem:'Resignation Remarks',rsrel:'Release Remarks',rsvale:'Deduction - Vale',rsrfc:'Deduction - RFC Savings',rsar:'Deduction - A/R',rsdo:'Deduction - Others',rsdon:'Deduction - Others (specify)',hist:'Employment History',xfer:'Transfer History',lastwork:'Last Day of Work'};
