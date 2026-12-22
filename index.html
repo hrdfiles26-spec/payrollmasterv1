@@ -3903,11 +3903,19 @@ function empServiceExport(sel,withAll){
  try{logAct('Exported 201 by length of service','201 Files',L.length+' employee(s), '+gs.length+' group(s)')}catch(x){}
  toast('Exported ✔ '+L.length+' employees')}
 
-function empNamesExport(){const ks=Object.keys(EXG||{}).sort(dsort);if(!ks.length)return toast('No employees to export.');
-  const rows=[['Department','No.','Employee Name']];let n=0;
-  ks.forEach(d=>{EXG[d].slice().sort((a,b)=>a.e.name.localeCompare(b.e.name)).forEach((x,i)=>{rows.push([d,i+1,x.e.name]);n++})});
-  cxCsv('Employee-Names-per-Department'+(ef.d&&ef.d!=='all'?'-'+ef.d:'')+'.csv',rows);
-  try{logAct('Exported employee names','201 Files',n+' name(s), '+ks.length+' department(s)')}catch(e){}toast('Exported ✔')}
+function empNamesExport(){const ks=Object.keys(EXG||{}).sort((a,b)=>svcOrd(a)-svcOrd(b)||a.localeCompare(b));if(!ks.length)return toast('No employees to export.');
+  const NV='FF12305C',GD='FFB8923A',ln='FFD3D9E6',bd={bl:'thin:'+ln,br:'thin:'+ln,bt:'thin:'+ln,bb:'thin:'+ln};
+  const S=xgSheet('Employee Names'),N=ks.reduce((t,d)=>t+EXG[d].length,0);S.freeze=4;S.cols=[8,46,34];S.paper=9;S.orient='portrait';S.fit=1;
+  S.put(1,1,3,'Rayanton Farms & Livestock Corp.',{sz:16,b:1,col:NV,fn:'Georgia',h:'center'});S.hts[1]=26;
+  S.put(2,1,3,'Employee Names per Department · '+N+' employee'+(N===1?'':'s')+' · as of '+new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}),{sz:11,col:'FF66738A',h:'center'});S.hts[2]=18;S.hts[3]=6;
+  ['No.','Employee Name','Designation'].forEach((h,j)=>S.put(4,j+1,j+1,h,{b:1,col:'FFFFFFFF',fill:NV,h:'center',...bd,bb:'medium:'+GD}));S.hts[4]=24;
+  let r=4;ks.forEach((d,k)=>{if(k){r++;S.hts[r]=10}
+   r++;S.put(r,1,3,d+'  ('+EXG[d].length+')',{b:1,sz:12,fn:'Georgia',col:'FF7A5A12',fill:'FFF3ECE0',h:'left',...bd,bb:'medium:'+GD});S.hts[r]=24;
+   EXG[d].slice().sort((a,b)=>a.e.name.localeCompare(b.e.name)).forEach((x,i)=>{r++;S.hts[r]=20;const z=i%2?'FFF6F8FC':null;
+    [i+1,x.e.name,x.e.position||''].forEach((v,j)=>S.put(r,j+1,j+1,v,{...bd,sz:10,fill:z,h:j?'left':'center',b:j===1?1:0,wrap:1}))})});
+  S.breaks=[];const sh=[S];sh.media=[];
+  const a=document.createElement('a');a.href=URL.createObjectURL(xgBuild(sh));a.download='Employee-Names-per-Department'+(ef.d&&ef.d!=='all'?'-'+String(ef.d).replace(/[^\w-]+/g,'-'):'')+'-'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000);
+  try{logAct('Exported employee names','201 Files',N+' name(s), '+ks.length+' department(s)')}catch(e){}toast('Exported ✔')}
 const inCat=(e,k)=>k==='all'||(k==='New'?isNew(e):k==='Returnee'?isReturnee(e):k==='—'?(catOf(e)==='—'&&!isReturnee(e)):catOf(e)===k);
 function brdBanner(){return brdMissing().length?`<div class="panel" style="max-width:none;margin:0 0 20px"><h3>Employees available to add</h3><p class="sub" style="margin:0 0 12px;font-size:14px">${brdSum().map(([d,n])=>`<b>${esc(d)}</b>: ${n} employee(s)`).join(' &nbsp;·&nbsp; ')}. They are not in 201 Files yet. Includes position, dates, SSS, PhilHealth, Pag-IBIG and more.</p><button class="btn" onclick="brdImport()">⬆ Add ${brdMissing().length} employees</button> <button class="btn o" onclick="brdHide()" title="Do not offer these names again">Don't show again</button></div>`:''}
 /* 201 Files name search: redraw once after typing pauses (was redrawing the whole page on every keystroke = lag) */
