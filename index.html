@@ -3172,12 +3172,14 @@ function presMsg(d,send){if(d.topic!=='realtime:hrd')return;
   Object.keys(J).forEach(k=>{const was=!!PRES[k];if(!was)PRES[k]={metas:[]};PRES[k].metas=PRES[k].metas.concat(J[k].metas||[]);
    if(!was&&k!==ME.sub&&presReady){const m=(J[k].metas||[])[0]||{};toast('🟢 '+(nickOf(k)||m.name||m.email||'A user')+' signed in')}});
   refreshOnline()}}
+function isCr(k){const v=PRES[k],m=v&&v.metas&&v.metas[v.metas.length-1];return RMAP[k]==='admin'||(m&&m.rk==='admin')||(k===ME.sub&&SUPER)?1:0}
+const CR_TAG=' <em style="font-style:normal;font-size:10.5px;font-weight:700;margin-left:6px;padding:1px 8px;border-radius:99px;background:#f6efdc;color:#8a6a1c;border:1px solid #ead9a8">★ Creator</em>';
 function onlineUsers(){const L=[];Object.entries(PRES).forEach(([k,v])=>{const ms=v.metas||[],m=ms[ms.length-1]||{};L.push({k,email:m.email||'',name:m.name||'',role:roleOfM(m,k),st:m.st||'online',at:m.at,n:ms.length})});
  if(!L.some(u=>u.k===ME.sub))L.unshift({k:ME.sub,email:ME.email||'',name:(MYA&&MYA.full_name)||'',role:roleLbl(),st:stat(),at:null,n:1});
- L.forEach(u=>u.nick=nickOf(u.k));L.sort((a,b)=>(b.k===ME.sub)-(a.k===ME.sub)||(a.nick||a.name||a.email).localeCompare(b.nick||b.name||b.email));return L}
+ L.forEach(u=>u.nick=nickOf(u.k));L.sort((a,b)=>isCr(b.k)-isCr(a.k)||(b.k===ME.sub)-(a.k===ME.sub)||(a.nick||a.name||a.email).localeCompare(b.nick||b.name||b.email));return L}
 const dn=(name,email)=>String(name||'').trim()||String(email||'').split('@')[0]||'user';
 const myName=()=>dn(MYA&&MYA.full_name,ME.email);
-function onlineHtml(){const L=onlineUsers();return L.map((u,i)=>`<div class="onr"><span class="ona"${cavSty(cavOf(u.k))}>${cavOf(u.k)?'':esc(String(u.nick||dn(u.name,u.email)).charAt(0).toUpperCase())}<span class="on-dot"${(u.k===ME.sub?stat():u.st)==='busy'?' style="background:#d9962b"':''}></span></span><div style="flex:1;min-width:0"><b title="${esc(dn(u.name,u.email))}">${esc(u.nick||dn(u.name,u.email))}</b>${u.k===ME.sub?' <em class="pn" style="margin:0 0 0 6px">You</em>':''}<br><small style="color:var(--mu)">${esc(u.role||'')}${(u.k===ME.sub?stat():u.st)==='busy'?' · Busy':''}</small></div><small style="color:var(--mu);white-space:nowrap">${u.at?'since '+new Date(u.at).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):''}${u.n>1?' · '+u.n+' tabs':''}</small></div>`).join('')||'<p class="empty" style="padding:10px 0">Nobody is online.</p>'}
+function onlineHtml(){const L=onlineUsers();return L.map((u,i)=>`<div class="onr"><span class="ona"${cavSty(cavOf(u.k))}>${cavOf(u.k)?'':esc(String(u.nick||dn(u.name,u.email)).charAt(0).toUpperCase())}<span class="on-dot"${(u.k===ME.sub?stat():u.st)==='busy'?' style="background:#d9962b"':''}></span></span><div style="flex:1;min-width:0"><b title="${esc(dn(u.name,u.email))}">${esc(u.nick||dn(u.name,u.email))}</b>${isCr(u.k)?CR_TAG:''}${u.k===ME.sub?' <em class="pn" style="margin:0 0 0 6px">You</em>':''}<br><small style="color:var(--mu)">${esc(u.role||'')}${(u.k===ME.sub?stat():u.st)==='busy'?' · Busy':''}</small></div><small style="color:var(--mu);white-space:nowrap">${u.at?'since '+new Date(u.at).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):''}${u.n>1?' · '+u.n+' tabs':''}</small></div>`).join('')||'<p class="empty" style="padding:10px 0">Nobody is online.</p>'}
 function onlineOpen(){if($('onov'))return;RMT=Date.now();rolesRefresh();const o=document.createElement('div');o.className='ov no-print';o.id='onov';cavLoad().then(()=>{const a=$('onl');if(a)a.innerHTML=onlineHtml()}).catch(()=>{});o.onclick=e=>{if(e.target===o)o.remove()};
  o.innerHTML=`<div style="min-width:min(420px,92vw)"><div style="display:flex;align-items:center;gap:10px;margin:0 0 6px"><h3 style="margin:0;flex:1;font-family:Georgia,serif;color:var(--h)">Online now <span id="onn" class="pn" style="margin:0 0 0 6px">${onlineUsers().length}</span></h3><button class="btn o sm" onclick="$('onov').remove()">Close</button></div><p class="sub" style="margin:0 0 6px;font-size:13px">Users currently signed in.</p><div id="onl">${onlineHtml()}</div></div>`;document.body.appendChild(o)}
 function refreshOnline(){if(Date.now()-RMT>60000){RMT=Date.now();rolesRefresh()}if(CW){drawList();drawHead()}if(PG!=='dash')return;const a=$('onl'),c=$('onc'),n=$('onn');if(a)a.innerHTML=onlineHtml();if(c)c.textContent=onlineUsers().length;if(n)n.textContent=onlineUsers().length}
@@ -8656,9 +8658,11 @@ window.chatFind=v=>{window.CQ=String(v||'');drawList()};
 function drawList(){const el=$('cl');if(!el)return;const o={online:0,busy:1,offline:2};
  const hadF=!!(document.activeElement&&document.activeElement.id==='csq'),q=String(window.CQ||'').trim().toLowerCase();
  const L=CU.filter(u=>u.user_id!==ME.sub).map(u=>({id:u.user_id,n:cname(u.user_id),s:cst(u.user_id)})).sort((a,b)=>o[a.s]-o[b.s]||a.n.localeCompare(b.n));
+ Object.keys(PRES).forEach(k=>{if(k===ME.sub||!isCr(k)||L.some(u=>u.id===k))return;const m=PRES[k].metas.slice(-1)[0]||{};L.push({id:k,n:m.nick||dn(m.name,m.email),s:m.st==='busy'?'busy':'online'})});
+ L.sort((a,b)=>(b.s!=='offline'&&isCr(b.id))-(a.s!=='offline'&&isCr(a.id)));
  const row=(id,n,s,po)=>{const c=CSL[s]||['#2e9e5b'],u=po?0:cUnread(id),lm=po?null:cMsgs(id).slice(-1)[0],pv=lm?(lm.from_id===ME.sub?'You: ':(id==='all'?cname(lm.from_id)+': ':''))+cPv(lm.body).replace(/\s+/g,' ').slice(0,44):(s?c[1]:'Everyone'),tm=lm?cTs(lm.created_at):'';
   const dk=lm?` data-k="${id}"`:'';
-  return `<div class="cr${id===CP?' on':''}${u?' un':''}"${dk} onclick="chatPick('${id}')"><span class="cav${id==='all'?' tm':''}${cavOf(id)?' pic':''}"${cavSty(cavOf(id))} title="${s?c[1]:''}">${id==='all'?C_TEAM:cavOf(id)?'':esc(String(n).trim().charAt(0).toUpperCase())}${s?`<i style="background:${c[0]}"></i>`:''}</span><div class="crt"><div class="crn"><b>${esc(n)}</b>${tm?`<time>${esc(tm)}</time>`:''}</div><div class="crp"><small class="pv">${esc(pv)}</small>${u?`<i class="cb" title="Unread messages">${u}</i>`:''}</div></div></div>`};
+  return `<div class="cr${id===CP?' on':''}${u?' un':''}"${dk} onclick="chatPick('${id}')"><span class="cav${id==='all'?' tm':''}${cavOf(id)?' pic':''}"${cavSty(cavOf(id))} title="${s?c[1]:''}">${id==='all'?C_TEAM:cavOf(id)?'':esc(String(n).trim().charAt(0).toUpperCase())}${s?`<i style="background:${c[0]}"></i>`:''}</span><div class="crt"><div class="crn"><b>${esc(n)}</b>${id!=='all'&&isCr(id)?CR_TAG:''}${tm?`<time>${esc(tm)}</time>`:''}</div><div class="crp"><small class="pv">${esc(pv)}</small>${u?`<i class="cb" title="Unread messages">${u}</i>`:''}</div></div></div>`};
  const HI=L.filter(u=>cMsgs(u.id).length).sort((a,b)=>String((cMsgs(b.id).slice(-1)[0]||{}).created_at||'').localeCompare(String((cMsgs(a.id).slice(-1)[0]||{}).created_at||''))),ON=L.filter(u=>u.s!=='offline'),on=window.CTAB==='on',un=HI.reduce((t,u)=>t+cUnread(u.id),cUnread('all'));
  const tab=(k,t,n)=>`<button type="button" class="${(k==='on')===on?'sel':''}" onclick="window.CTAB='${k}';drawList()">${t}${n?` <i class="${k==='ch'?'u':''}">${n}</i>`:''}</button>`;
  let body;
@@ -18125,15 +18129,4 @@ function vblUse(id,c){const s=STF.find(x=>String(x.id)===id);if(!s)return;PP.ope
 #svcov .ft{padding:14px 24px 18px;border-top:1px solid #8883}
 #svcov .ft .ac{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
 </style>
-<script id="creatorOnline">
-/* users and admins see whether the Creator is online (hidden from the Creator) */
-(function(){const el=document.createElement('div');el.id='crpill';el.className='no-print';el.setAttribute('role','status');
-el.style.cssText='position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:900;display:none;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:var(--sf,#fff);border:1px solid #c9a44c88;box-shadow:0 8px 24px #0003;font-size:12.5px;font-weight:600;pointer-events:none';
-function draw(){try{
- if(!SES||!SES.tok||!ME||!ME.sub||!presReady||roleLbl()==='Creator'){el.style.display='none';return}
- let st='';Object.entries(PRES).forEach(([k,v])=>{const ms=v.metas||[],m=ms[ms.length-1]||{};if(k!==ME.sub&&(m.rk==='admin'||RMAP[k]==='admin'))st=m.st==='busy'?'busy':'online'});
- const h='<span style="width:9px;height:9px;border-radius:50%;background:'+(st==='busy'?'#d9962b':st?'#22a35a':'#9aa3b2')+'"></span>Creator is '+(st||'offline');
- if(el.innerHTML!==h)el.innerHTML=h;el.style.display='flex'}catch(e){el.style.display='none'}}
-document.body.appendChild(el);setInterval(draw,2000);draw()})();
-</script>
 </body></html>
