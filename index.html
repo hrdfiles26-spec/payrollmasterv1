@@ -18200,4 +18200,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 #onov .onc-go:hover{background:#245a3e;color:#fff}
 #onov #onl>p{margin:0 0 10px;text-align:center;font-size:12px;opacity:.65}
 </style>
+<script>
+/* Summary grid: keep the cutoff dates on screen when the whole PAGE is scrolled too (CSS sticky only covers the table's own scroll) */
+(()=>{let q=0;const fix=()=>{q=0;document.querySelectorAll('.psg-w').forEach(w=>{const h=w.querySelector('.psg th');if(!h)return;const r=w.getBoundingClientRect(),y=Math.max(0,Math.min(-r.top,r.height-h.offsetHeight*2));w.querySelectorAll('.psg th').forEach(t=>{t.style.transform=y?'translateY('+y+'px)':''})})};
+const run=()=>{if(!q)q=requestAnimationFrame(fix)};addEventListener('scroll',run,true);addEventListener('resize',run)})();
+</script>
+<style>@media print{.psg th{transform:none!important}}</style>
 </body></html>
